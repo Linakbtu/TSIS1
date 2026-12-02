@@ -139,7 +139,8 @@
     set: set,
     t: t,
     content: content,
-    apply: apply
+    apply: apply,
+    updateSwitcher: updateSwitcher // journey.js calls it after replacing the #hash with the current chapter
   };
 
   /* Keep switcher hrefs in sync with the current chapter/section. */

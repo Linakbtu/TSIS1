@@ -119,6 +119,57 @@
     container.appendChild(groups);
   }
 
+  /* Journey version of the courses chapter (FR-09, AC-07): one card per completed course, so each can be
+   * "collected" as it scrolls into view, then the current and next semesters. */
+  function coursesJourney(container, c) {
+    var co = c.courses;
+    var h = headingTag(container);
+    var sub = "h" + Math.min(parseInt(h.slice(1), 10) + 1, 6);
+
+    var done = el("div", "course-run course-run--done");
+    done.appendChild(el(h, "panel__subtitle", co.completedTitle));
+    var cards = el("ul", "course-cards");
+    co.completed.forEach(function (course, i) {
+      var li = el("li", "card course-card");
+      li.setAttribute("data-course-item", String(i));
+      li.appendChild(el("span", "course-card__num", String(i + 1).padStart(2, "0"))).setAttribute("aria-hidden", "true");
+      li.appendChild(el("span", "course-card__stamp", "✓")).setAttribute("aria-hidden", "true");
+      li.appendChild(el(sub, "course-card__name", course.name));
+      li.appendChild(el("p", "course-card__desc", course.desc));
+      cards.appendChild(li);
+    });
+    done.appendChild(cards);
+    container.appendChild(done);
+
+    [[co.currentTitle, co.current], [co.nextTitle, co.next]].forEach(function (g) {
+      var box = el("div", "card course-run course-run--list");
+      box.appendChild(el(h, null, g[0]));
+      var ul = el("ul", "course-list");
+      g[1].forEach(function (name) {
+        var li = el("li", "course-list__item");
+        li.appendChild(el("span", "course-list__name", name));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      container.appendChild(box);
+    });
+  }
+
+  /* Decorative ticker (aria-hidden in HTML): skills + completed course names, rendered twice so a
+   * -50% translate loops seamlessly. The same words are real text in the courses chapter. */
+  function marquee(container, c) {
+    var words = c.skills.items.concat(c.courses.completed.map(function (co) { return co.name; }));
+    for (var g = 0; g < 2; g++) {
+      var group = el("div", "marquee__group");
+      words.forEach(function (w) {
+        var item = el("span", "marquee__item", w);
+        item.appendChild(el("span", "marquee__sep", "✦"));
+        group.appendChild(item);
+      });
+      container.appendChild(group);
+    }
+  }
+
   function skills(container, c) {
     container.appendChild(tagList(c.skills.items));
   }
@@ -231,7 +282,8 @@
     container.appendChild(ul);
   }
 
-  /* Chapter nav for the journey: anchor links that work without JS (iteration 2 may enhance them). */
+  /* Chapter nav for the journey: anchor links that work without JS; journey.js enhances them.
+   * The accessible name is the visible "01 Start" text (label is only visually hidden on phones, WCAG 2.5.3). */
   function chapterNav(container, c) {
     var ol = el("ol", "chapter-nav__list");
     c.journey.chapters.forEach(function (ch, i) {
@@ -239,8 +291,8 @@
       var a = el("a", "chapter-nav__link");
       a.href = "#" + ch.id;
       a.setAttribute("data-chapter-link", ch.id);
-      a.setAttribute("aria-label", LK.i18n.t("ui.goToChapter", { name: ch.navLabel }));
-      a.appendChild(el("span", "chapter-nav__num", String(i + 1)));
+      a.title = LK.i18n.t("ui.goToChapter", { name: ch.navLabel });
+      a.appendChild(el("span", "chapter-nav__num", String(i + 1).padStart(2, "0")));
       a.appendChild(el("span", "chapter-nav__label", ch.navLabel));
       li.appendChild(a);
       ol.appendChild(li);
@@ -261,6 +313,8 @@
     "school": school,
     "university": university,
     "courses": courses,
+    "courses-journey": coursesJourney,
+    "marquee": marquee,
     "skills": skills,
     "projects": projects,
     "activities": activities,

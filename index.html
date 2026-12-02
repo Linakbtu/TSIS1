@@ -16,6 +16,10 @@
   <script defer src="assets/js/i18n.js"></script>
   <script defer src="assets/js/render.js"></script>
   <script defer src="assets/js/contact.js"></script>
+  <!-- GSAP 3.15.1 core + ScrollTrigger, self-hosted (DD-05, THIRD_PARTY.md). journey.js falls back to the static layout without them. -->
+  <script defer src="assets/vendor/gsap.min.js"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/journey.js"></script>
   <script defer src="assets/js/main.js"></script>
 </head>
 <body data-page="journey">
@@ -49,108 +53,150 @@
           <li><a class="lang-switcher__link" href="?lang=en" hreflang="en" data-lang-link="en"></a></li>
         </ul>
       </nav>
+      <!-- Pause control for the marquee + badge (WCAG 2.2.2); journey.js shows it and sets its label. -->
+      <button class="motion-btn" type="button" hidden data-motion-toggle><span class="motion-btn__icon" aria-hidden="true" data-motion-icon></span><span class="visually-hidden" data-motion-label></span></button>
       <button class="terminal-btn" type="button" data-terminal-open data-i18n-attr="aria-label:ui.openTerminal; title:ui.openTerminal"><span aria-hidden="true">&gt;_</span></button>
     </div>
   </header>
 
-  <!-- Journey: 8 stacked chapters (iteration 1). Hooks for iteration 2 (GSAP):
-       [data-journey] track, [data-chapter] panels, [data-scene] sky/scene layer, [data-coin] LK coin,
-       [data-road] road, [data-course-item] cards, [data-course-counter] counter, [data-chapter-link] nav. -->
+  <!-- Journey (FR-09). Default CSS = static stacked layout (reduced motion, no GSAP, fallback).
+       journey.js adds html.is-pinned on desktop with motion: #school…#future become a pinned horizontal track. -->
   <main id="main" class="journey" tabindex="-1" data-journey>
     <nav class="chapter-nav" data-i18n-attr="aria-label:ui.chapterNav" data-render="chapter-nav"></nav>
 
-    <div class="journey__road" aria-hidden="true" data-road></div>
-
-    <section class="chapter chapter--start" id="start" data-chapter="start" data-scene="morning" aria-labelledby="start-title">
-      <div class="chapter__scene" aria-hidden="true"></div>
-      <div class="container chapter__inner">
-        <div class="chapter__card hero">
-          <p class="hero__hello" data-i18n="hero.hello"></p>
-          <h1 class="hero__name" id="start-title" data-i18n="hero.name"></h1>
-          <p class="hero__role" data-i18n="hero.role"></p>
+    <section class="hero" id="start" data-chapter="start" aria-labelledby="start-title">
+      <div class="container hero__inner">
+        <p class="hero__kicker"><span aria-hidden="true">(01) — </span><span data-i18n="hero.kicker"></span></p>
+        <h1 class="hero__name" id="start-title" tabindex="-1">
+          <span class="hero__line"><span class="hero__word" data-i18n="hero.firstName"></span></span>
+          <span class="hero__line"><span class="hero__word hero__word--last" data-i18n="hero.lastName"></span></span>
+        </h1>
+        <p class="hero__role" data-i18n="hero.role"></p>
+        <div class="hero__row">
           <p class="hero__intro" data-i18n="hero.intro"></p>
-          <p class="hero__actions">
-            <a class="btn" href="cv.html" data-skip-journey data-i18n="ui.skipJourney"></a>
-          </p>
-          <p class="hero__hint" data-i18n="ui.scrollHint"></p>
+          <div class="hero__actions">
+            <a class="hero__cta" href="#school"><span data-i18n="ui.startJourney"></span> <span aria-hidden="true">↘</span></a>
+            <div class="badge" aria-hidden="true">
+              <svg class="badge__ring" viewBox="0 0 200 200" focusable="false">
+                <defs><path id="badge-ring-path" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
+                <text class="badge__text"><textPath href="#badge-ring-path" textLength="500" lengthAdjust="spacing" data-i18n="hero.ring"></textPath></text>
+              </svg>
+              <span class="badge__mono">LK</span>
+            </div>
+          </div>
         </div>
-        <div class="coin" aria-hidden="true" data-coin>
-          <svg class="coin__svg" viewBox="0 0 64 64" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" fill="#FBF6F0">LK</text></svg>
+        <p class="hero__skip"><a href="cv.html" data-i18n="ui.skipJourney"></a></p>
+      </div>
+    </section>
+
+    <!-- Decorative ticker: the same skills and course names are real text in #courses. -->
+    <div class="band">
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track" data-render="marquee"></div>
+      </div>
+    </div>
+
+    <!-- The road: pin target. Track = 6 chapter panels; line + coin show progress. -->
+    <div class="road" data-road>
+      <div class="road__track" data-track>
+      <section class="panel" id="school" data-chapter="school" aria-labelledby="school-title">
+        <div class="panel__intro">
+          <span class="panel__num" aria-hidden="true">02</span>
+          <p class="panel__place" data-render="chapter-place" data-chapter-id="school"></p>
+          <h2 class="panel__title" id="school-title" tabindex="-1" data-i18n="education.school.title"></h2>
         </div>
-      </div>
-    </section>
-
-    <section class="chapter" id="school" data-chapter="school" data-scene="steppe" aria-labelledby="school-title">
-      <div class="chapter__scene" aria-hidden="true"></div>
-      <div class="container chapter__inner">
-        <p class="chapter__place" data-render="chapter-place" data-chapter-id="school"></p>
-        <h2 id="school-title" data-i18n="education.school.title"></h2>
-        <div class="chapter__card" data-render="school" data-heading="3"></div>
-        <h3 class="chapter__subtitle" data-i18n="activities.title"></h3>
-        <div data-render="activities" data-heading="4"></div>
-      </div>
-    </section>
-
-    <section class="chapter" id="kbtu" data-chapter="kbtu" data-scene="city" aria-labelledby="kbtu-title">
-      <div class="chapter__scene" aria-hidden="true"></div>
-      <div class="container chapter__inner">
-        <p class="chapter__place" data-render="chapter-place" data-chapter-id="kbtu"></p>
-        <h2 id="kbtu-title" data-i18n="education.title"></h2>
-        <div class="chapter__card" data-render="university" data-heading="3"></div>
-      </div>
-    </section>
-
-    <section class="chapter" id="courses" data-chapter="courses" data-scene="cards" aria-labelledby="courses-title">
-      <div class="chapter__scene" aria-hidden="true"></div>
-      <div class="container chapter__inner">
-        <p class="chapter__place" data-render="chapter-place" data-chapter-id="courses"></p>
-        <h2 id="courses-title" data-i18n="courses.title"></h2>
-        <!-- Iteration 2: journey.js fills this with ui.coursesCollected and shows it (AC-07). -->
-        <p class="course-counter is-hidden" aria-live="polite" data-course-counter></p>
-        <div data-render="courses" data-heading="3"></div>
-        <h3 class="chapter__subtitle" data-i18n="skills.title"></h3>
-        <div data-render="skills"></div>
-      </div>
-    </section>
-
-    <section class="chapter" id="projects" data-chapter="projects" data-scene="cinema" aria-labelledby="projects-title">
-      <div class="chapter__scene" aria-hidden="true"></div>
-      <div class="container chapter__inner">
-        <p class="chapter__place" data-render="chapter-place" data-chapter-id="projects"></p>
-        <h2 id="projects-title" data-i18n="projects.title"></h2>
-        <div data-render="projects" data-heading="3"></div>
-      </div>
-    </section>
-
-    <section class="chapter" id="hobbies" data-chapter="hobbies" data-scene="evening" aria-labelledby="hobbies-title">
-      <div class="chapter__scene" aria-hidden="true"></div>
-      <div class="container chapter__inner">
-        <p class="chapter__place" data-render="chapter-place" data-chapter-id="hobbies"></p>
-        <h2 id="hobbies-title" data-i18n="hobbies.title"></h2>
-        <p class="section__lead" data-i18n="hobbies.text"></p>
-        <div data-render="hobbies" data-heading="3"></div>
-      </div>
-    </section>
-
-    <section class="chapter" id="future" data-chapter="future" data-scene="sunset" aria-labelledby="future-title">
-      <div class="chapter__scene" aria-hidden="true"></div>
-      <div class="container chapter__inner">
-        <p class="chapter__place" data-render="chapter-place" data-chapter-id="future"></p>
-        <h2 id="future-title" data-i18n="future.title"></h2>
-        <p class="section__lead" data-i18n="future.text"></p>
-        <div class="chapter__card card">
-          <h3 data-i18n="future.pathTitle"></h3>
-          <div data-render="future"></div>
+        <div class="panel__body">
+          <div class="panel__group" data-render="school" data-heading="3"></div>
+          <div class="panel__group">
+            <h3 class="panel__subtitle" data-i18n="activities.title"></h3>
+            <div data-render="activities" data-heading="4"></div>
+          </div>
         </div>
+      </section>
+      <section class="panel" id="kbtu" data-chapter="kbtu" aria-labelledby="kbtu-title">
+        <div class="panel__intro">
+          <span class="panel__num" aria-hidden="true">03</span>
+          <p class="panel__place" data-render="chapter-place" data-chapter-id="kbtu"></p>
+          <h2 class="panel__title" id="kbtu-title" tabindex="-1" data-i18n="education.title"></h2>
+        </div>
+        <div class="panel__body">
+          <div class="panel__group" data-render="university" data-heading="3"></div>
+        </div>
+      </section>
+      <section class="panel" id="courses" data-chapter="courses" aria-labelledby="courses-title">
+        <div class="panel__intro">
+          <span class="panel__num" aria-hidden="true">04</span>
+          <p class="panel__place" data-render="chapter-place" data-chapter-id="courses"></p>
+          <h2 class="panel__title" id="courses-title" tabindex="-1" data-i18n="courses.title"></h2>
+          <p class="panel__lead" data-i18n="courses.note"></p>
+        </div>
+        <!-- AC-07: visible counter (not live) + 9 slots; journey.js moves this block into the road HUD while pinned. -->
+        <div class="collected" data-collected>
+          <p class="collected__count" data-course-counter></p>
+          <ol class="collected__slots" aria-hidden="true" data-course-slots></ol>
+        </div>
+        <!-- Announced once, when all completed courses are collected. -->
+        <p class="visually-hidden" aria-live="polite" data-course-live></p>
+        <div class="panel__body">
+          <div class="panel__row" data-render="courses-journey" data-heading="3"></div>
+          <div class="panel__group panel__group--skills">
+            <h3 class="panel__subtitle" data-i18n="skills.title"></h3>
+            <div data-render="skills"></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="projects" data-chapter="projects" aria-labelledby="projects-title">
+        <div class="panel__intro">
+          <span class="panel__num" aria-hidden="true">05</span>
+          <p class="panel__place" data-render="chapter-place" data-chapter-id="projects"></p>
+          <h2 class="panel__title" id="projects-title" tabindex="-1" data-i18n="projects.title"></h2>
+        </div>
+        <div class="panel__body">
+          <div class="panel__group" data-render="projects" data-heading="3"></div>
+        </div>
+      </section>
+      <section class="panel" id="hobbies" data-chapter="hobbies" aria-labelledby="hobbies-title">
+        <div class="panel__intro">
+          <span class="panel__num" aria-hidden="true">06</span>
+          <p class="panel__place" data-render="chapter-place" data-chapter-id="hobbies"></p>
+          <h2 class="panel__title" id="hobbies-title" tabindex="-1" data-i18n="hobbies.title"></h2>
+          <p class="panel__lead" data-i18n="hobbies.text"></p>
+        </div>
+        <div class="panel__body">
+          <div class="panel__group" data-render="hobbies" data-heading="3"></div>
+        </div>
+      </section>
+      <section class="panel" id="future" data-chapter="future" aria-labelledby="future-title">
+        <div class="panel__intro">
+          <span class="panel__num" aria-hidden="true">07</span>
+          <p class="panel__place" data-render="chapter-place" data-chapter-id="future"></p>
+          <h2 class="panel__title" id="future-title" tabindex="-1" data-i18n="future.title"></h2>
+          <p class="panel__lead" data-i18n="future.text"></p>
+        </div>
+        <div class="panel__body">
+          <article class="card future-card">
+            <h3 data-i18n="future.pathTitle"></h3>
+            <div data-render="future"></div>
+          </article>
+        </div>
+      </section>
       </div>
-    </section>
+      <!-- Pinned mode: soft fade + arrow while the current chapter still has content to its right (D-06). -->
+      <div class="road__more" aria-hidden="true" data-more><span class="road__more-cue">→</span></div>
+      <div class="road__line" aria-hidden="true">
+        <div class="road__coin" data-coin><svg class="road__coin-svg" viewBox="0 0 64 64" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" fill="#FBF6F0">LK</text></svg></div>
+      </div>
+      <div class="road__hud" data-hud></div>
+    </div>
 
-    <section class="chapter" id="contact" data-chapter="contact" data-scene="postcard" aria-labelledby="contact-title">
-      <div class="chapter__scene" aria-hidden="true"></div>
-      <div class="container chapter__inner" data-contact>
-        <p class="chapter__place" data-render="chapter-place" data-chapter-id="contact"></p>
-        <h2 id="contact-title" data-i18n="contact.title"></h2>
-        <p class="section__lead" data-i18n="contact.text"></p>
+    <section class="panel panel--contact" id="contact" data-chapter="contact" aria-labelledby="contact-title">
+      <div class="container" data-contact>
+        <div class="panel__intro">
+          <span class="panel__num" aria-hidden="true">08</span>
+          <p class="panel__place" data-render="chapter-place" data-chapter-id="contact"></p>
+          <h2 class="panel__title" id="contact-title" tabindex="-1" data-i18n="contact.title"></h2>
+          <p class="panel__lead" data-i18n="contact.text"></p>
+        </div>
 
         <p class="email-row">
           <span class="email-row__address" data-email-address data-i18n="contact.emailAddress"></span>
@@ -189,7 +235,7 @@
           <p class="form-status" role="status" data-form-status></p>
         </form>
 
-        <p class="chapter__back"><a href="#start" data-i18n="ui.backToTop"></a></p>
+        <p class="panel__back"><a href="#start" data-i18n="ui.backToTop"></a></p>
       </div>
     </section>
   </main>
