@@ -1,0 +1,1910 @@
+
+❯ <ide_opened_file>The user opened the file
+  /Users/linakaldanova/Desktop/TSIS1/docs/ai-transcripts/01-initial-build.txt
+  in the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+❯ Iteration 2, task 1: turn index.html into the interactive "Road" journey in
+  the Editorial Motion style Lina chose.
+
+  Context. Read first:
+  - AGENTS.md: the "Concept" section has the section table, look and
+  interactions.
+  - docs/design-reference/editorial-motion.dc.html: the visual reference for
+  the hero, marquee and cards.
+    It's a mockup made in a design tool, so don't copy its runtime syntax ({{
+  }}, <x-dc>, <sc-for>, DCLogic).
+    Reproduce its look with our own HTML, CSS and JS, and take every text from
+  content/*.js.
+  - docs/design.md (DD-05, DD-07) and docs/requirements.md (FR-09, AC-05,
+  AC-07, AC-12).
+
+  Setup
+  - Download GSAP 3 core and ScrollTrigger (minified UMD builds from the
+  official gsap npm package or gsap.com) into assets/vendor/.
+    If you can't download, tell me exactly which files to put where and
+  continue. Fill in the version and license in THIRD_PARTY.md.
+    Load them with defer on index.html only.
+
+  Build
+  1. Hero (#start). Copy the reference's look: the kicker line, the giant
+  two-line name (first name ink, surname burgundy) and the circular-text badge
+  with "LK" in the centre.
+     Add the intro and the round burgundy "Start the journey ↘" button, which
+  scrolls to #school.
+     Use fluid type (clamp()) so the surname fits at 360 px in all three
+  languages.
+     The badge ring text comes from content: add the keys to all three content
+  files with the same meaning, and tell me which keys you added.
+  2. Marquee band. Under the hero, add a blue band tilted −1.2° with an endless
+  ticker of skills.items and the completed course names, separated by ✦.
+     It's decorative, so use aria-hidden="true". The same information must also
+  exist as real text in the courses chapter.
+  3. The road (#school … #future).
+     - Desktop (≥ 900 px, motion allowed): pin the section and scrub a
+  horizontal track of 6 chapter panels with ScrollTrigger as the user scrolls
+  vertically.
+     - Each panel: a huge outlined chapter number (02…07, CSS text-stroke), a
+  place label, a title, text and outlined cards with hard offset shadows, in
+  the reference's style.
+     - Progress road: a thin line along the bottom of the pinned area. The
+  burgundy LK coin rolls (translate + rotate) along it in sync with the scroll.
+     - Courses panel (AC-07): each completed course card animates into a small
+  "collected" row as it comes into view. The counter uses ui.coursesCollected
+  and goes 0 → 9 / 9.
+       It's an aria-live="polite" region that announces only when the count
+  reaches 9.
+     - Mobile (< 900 px): no pinning and no horizontal scroll. Panels stack
+  vertically, the road is a vertical line on the left, and the coin moves down
+  it with scroll.
+     - Reduced motion: no pinning, scrubbing or rolling. Show static stacked
+  panels with all content visible, and show the counter as 9 / 9.
+  4. Contact (#contact): keep the existing postcard form and restyle it as an
+  outlined card with an offset shadow and a "stamp".
+  5. Chapter nav: keep the 8 buttons with an active state and
+  aria-current="step". They scroll to the right chapter in all three modes,
+  including the right position inside the pinned horizontal track.
+     The arrow keys and PageUp/PageDown move between chapters when focus isn't
+  in a form field.
+  6. Robustness: use gsap.matchMedia() for the 3 modes. Re-render on
+  lk:langchange, then call ScrollTrigger.refresh().
+     If GSAP fails to load, use the reduced-motion layout so nothing is blank.
+  Animate only transform and opacity, and keep every file well under 1 MB.
+
+  Acceptance criteria: AC-01 (still true), AC-05, AC-07, AC-12, FR-09, NFR-01
+  and NFR-03.
+  Leave the cursor follower, magnetic buttons, card tilt and fonts for a later
+  task (prompt 04).
+
+  Show a short plan first and wait for my OK. When done, tell me how to test
+  each AC at 360, 768 and 1280 px and with reduced motion emulated in DevTools.
+  Also suggest commit messages.
+
+⏺ I'll start by reading the project's current state.
+
+  Searched for 1 pattern, read 8 files, listed 1 directory, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/pasted-content-id-d475-iterat-groovy-prism-o
+     f-39b42305-47b2-4c8d-8757-766a7fd71b14.md · /plan to edit
+     Plan: Iteration 2, task 1, "The Road" journey (Editorial Motion)
+
+     Context
+
+     Right now index.html is the iteration-1 version: 8 stacked chapters with no
+     motion. This task turns it into the Editorial Motion journey Lina chose
+     (DD-07). It needs a hero with a giant name and a rotating badge, a marquee
+     band, a pinned horizontal track on desktop with an LK coin rolling along
+     the road, a course counter, and a vertical road on mobile. Reduced motion,
+     and the case where GSAP fails to load, must both fall back to a static
+     stacked layout.
+     ACs: AC-01, AC-05, AC-07, AC-12, FR-09, NFR-01, NFR-03. The cursor
+     follower, magnetic buttons, tilt, heading reveals and fonts are left for
+     prompt 04.
+
+     Files
+
+     File: assets/vendor/gsap.min.js, ScrollTrigger.min.js
+     Change: new. Latest GSAP 3.x UMD from the official npm package (via npm
+       view gsap version, then the jsDelivr/unpkg dist/ files). If I can't
+       download, I'll tell you the exact paths.
+     ────────────────────────────────────────
+     File: THIRD_PARTY.md
+     Change: fill in the GSAP version and license (GSAP Standard "No Charge"
+       License)
+     ────────────────────────────────────────
+     File: content/en.js, ru.js, kk.js
+     Change: new keys, same in all 3: hero.kicker, hero.firstName,
+       hero.lastName, hero.ring, ui.startJourney, ui.pauseMotion,
+       ui.playMotion. The wording comes from the approved mockup, e.g. ring
+       = "3RD-YEAR STUDENT • KBTU • ALMATY • INFORMATION SYSTEMS •". No
+       existing facts change.
+     ────────────────────────────────────────
+     File: index.html
+     Change: new hero markup, marquee band, a .road wrapper (pin target)
+       holding the track of 6 panels + road line + coin + HUD, contact
+       section. Chapter nav becomes a fixed bottom bar. GSAP and journey.js
+       are loaded with defer on this page only.
+     ────────────────────────────────────────
+     File: assets/js/render.js
+     Change: new renderers: marquee (skills + completed course names with ✦,
+       duplicated for a seamless loop) and courses-journey (9
+       completed-course cards + current/next cards). The classic-view
+       courses renderer is unchanged.
+     ────────────────────────────────────────
+     File: assets/js/journey.js
+     Change: new, described below
+     ────────────────────────────────────────
+     File: assets/js/main.js
+     Change: after rendering, call LK.journey.init(). Handle the initial
+       #hash via LK.journey.goTo() when it exists.
+     ────────────────────────────────────────
+     File: assets/js/i18n.js
+     Change: expose updateSwitcher, so the language links keep the current
+       chapter while the hash is updated with replaceState
+     ────────────────────────────────────────
+     File: assets/css/journey.css
+     Change: rewritten: hero, badge, marquee, panels, outlined numbers,
+       road/coin, HUD, the 3 layouts, reduced motion
+     ────────────────────────────────────────
+     File: assets/css/base.css
+     Change: new tokens (--border: 1.5px solid var(--ink), --shadow-hard:
+       8px 10px 0 var(--ink), --radius-lg: 20px). .card and .postcard get
+       the editorial outline and offset shadow, so cv.html cards change look
+       too, as AGENTS.md wants.
+
+     Key design decisions
+
+     1. The default CSS is the stacked layout. That gives reduced motion, the
+        no-GSAP case and mobile a working page with nothing hidden. journey.js
+        adds html.is-pinned only in desktop-motion mode, and that class switches
+        on the horizontal-track CSS.
+     2. gsap.matchMedia() has 3 contexts:
+        - pinned: (min-width: 900px) and (min-height: 620px) and
+          (prefers-reduced-motion: no-preference). The height guard means short
+          windows and 200 % zoom get the stacked layout instead of clipped
+          panels.
+        - mobile-motion: (max-width: 899px), (max-height: 619px) with motion
+          allowed.
+        - reduced: everything static, counter at 9 / 9.
+          If window.gsap or ScrollTrigger is missing, the page uses the reduced
+          layout.
+     3. Pinned track: one scrubbed timeline (ease none) moves the track's x, the
+        coin's x, and the coin's rotation = distance / (π·d) · 360 so it truly
+        rolls. start is offset by the measured header height. end is +=
+        trackWidth − viewport with invalidateOnRefresh. Panels are as wide as
+        their content and laid out as rows of cards. For example, the courses
+        panel has an intro column and then 9 course cards in a row, so it
+        doesn't need to scroll vertically inside.
+     4. Mobile road: a vertical line on the left of the stacked panels. The
+        coin's y and rotation are scrubbed from road top center to bottom
+        center, so the coin stays near the middle of the screen as it moves
+        down.
+     5. Counter (AC-07): collection is one-way: a course stays collected and the
+        count never goes down. Each completed-course card gets a ScrollTrigger:
+        containerAnimation (horizontal) when pinned, vertical on mobile, once:
+        true. Collecting a card adds a pop-in ✓ stamp on it and fills one of 9
+        slots next to the counter.
+        - The visible counter is not live. A separate visually hidden
+          aria-live="polite" node is set once, at 9 / 9.
+        - When pinned, the counter and its slots move into a HUD above the road
+          line so they stay visible while the cards pass. When the mode is
+          reverted, they move back into the courses panel (on mobile they're
+          sticky at the top of the panel).
+     6. One function maps a chapter or element to a scroll position:
+        - stacked: the element's top minus the header height
+        - pinned: st.start + (offsetX / maxX)·(st.end − st.start)
+          The same function drives nav clicks, the initial hash, the
+          active-chapter detection (rAF-throttled scroll listener that sets
+          aria-current="step" and replaces the hash), and a focusin guard:
+          tabbing into a card in an off-screen panel scrolls it into view (WCAG
+          2.4.7). After a nav jump, focus moves to the chapter's h2
+          (tabindex="-1", preventScroll).
+     7. Keyboard: keys are ignored when focus is in input, textarea, select or
+        contenteditable, or when a modifier key is held. When pinned: ←/↑/PageUp
+        go to the previous chapter and →/↓/PageDown go to the next. In stacked
+        modes my recommendation is that only ←/→ and PageUp/PageDown change
+        chapter, and ↑/↓ keep native line scrolling. Otherwise keyboard users
+        can't read a chapter that's taller than the screen. Tell me if you'd
+        rather have all 4 keys everywhere.
+     8. Badge and marquee are CSS keyframes that don't need GSAP, with
+        animation: none under reduced motion. The ring text uses textLength set
+        to the path length, so every language fills the circle exactly. I'm
+        adding a small "pause animation" toggle on the marquee band, using
+        ui.pauseMotion and ui.playMotion. WCAG 2.2.2 (Level A) requires a pause
+        control for auto-moving content that runs for more than 5 seconds, and
+        reduced motion alone doesn't cover that.
+     9. Hero (AC-01): the name is clamp(2.75rem, 13vw, 9.5rem), uppercase via
+        CSS, and «КАЛДАНОВА» fits in the 328 px content width at 360 px. Below
+        it come hero.role, hero.intro, the round CTA (scrolls to #school via
+        goTo), the badge, and a small "classic view" text link. Even with the
+        2-row mobile header, the name, role, intro and language switcher fit
+        above the fold at 360×640. The slide-up of the name is a CSS animation
+        on load, not scroll-linked.
+     10. Language change: render.js re-renders → journey.js reverts and rebuilds
+         the matchMedia contexts (so triggers aren't left on stale DOM) →
+         ScrollTrigger.refresh() → goTo(currentChapter, instant).
+     11. Smaller details:
+         - scroll-behavior is set to auto while pinned, because CSS smooth
+           scrolling fights ScrollTrigger.
+         - Only transform and opacity are animated.
+         - I'll check that the CSP meta (default-src 'self') produces no
+           violations from GSAP's inline styles.
+
+     Verification
+
+     - node -e key-parity check across the 3 content files (tools/check-i18n.js
+       doesn't exist yet), plus wc -c on every file (each well under 1 MB; GSAP
+       + ST ≈ 115 kB).
+     - Local python3 -m http.server 8000, then hand checks at 360 / 768 / 1280
+       px, reduced motion emulated, ?lang=kk|ru|en, keyboard-only pass, and a
+       block on assets/vendor/* in DevTools to simulate GSAP failing.
+     - At the end I'll give you a per-AC test checklist for each width, plus
+       commit messages, e.g.:
+       - chore(vendor): add GSAP 3.x core + ScrollTrigger, self-hosted (DD-05)
+       - feat(i18n): hero kicker, name parts, ring text, CTA and motion toggle
+         keys in kk/ru/en (FR-02)
+       - feat(journey): Editorial Motion hero, marquee and pinned road with LK
+         coin (FR-09, AC-01, AC-05, AC-12)
+       - feat(journey): courses collected counter 0→9 (AC-07)
+       - style: editorial cards and postcard outline (FR-09, NFR-03)
+
+⏺ Plan approved. I'll start by downloading GSAP.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've downloaded GSAP 3.15.1. Next I'll check whether ScrollTrigger writes
+  inline styles in a way the page's CSP would block.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ CSSOM writes are allowed under the CSP. There is one setAttribute("style","")
+  call, used only on revert, and it is harmless. Next I'll add the content keys.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Content keys are in place. Before writing the page I'll check how contact.js
+  handles its links and focus, so the new chapter-link handler doesn't fight it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now I'll write the new index.html.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Next, render.js: the marquee and journey-course renderers, plus the
+  chapter-nav label change.
+
+⏺ Update(assets/js/render.js)
+  ⎿  Added 51 lines
+      119      container.appendChild(groups);
+      120    }
+      121 
+      122 +  /* Journey version of the courses chapter (FR-09, AC-07): on
+          +e card per completed course, so each can be                   
+      123 +   * "collected" as it scrolls into view, then the current and
+          + next semesters. */                                           
+      124 +  function coursesJourney(container, c) {                     
+      125 +    var co = c.courses;                                       
+      126 +    var h = headingTag(container);                            
+      127 +    var sub = "h" + Math.min(parseInt(h.slice(1), 10) + 1, 6);
+      128 +                                                              
+      129 +    var done = el("div", "course-run course-run--done");      
+      130 +    done.appendChild(el(h, "panel__subtitle", co.completedTitl
+          +e));                                                          
+      131 +    var cards = el("ul", "course-cards");                     
+      132 +    co.completed.forEach(function (course, i) {               
+      133 +      var li = el("li", "card course-card");                  
+      134 +      li.setAttribute("data-course-item", String(i));         
+      135 +      li.appendChild(el("span", "course-card__num", String(i +
+          + 1).padStart(2, "0"))).setAttribute("aria-hidden", "true");   
+      136 +      li.appendChild(el("span", "course-card__stamp", "✓")).se
+          +tAttribute("aria-hidden", "true");                            
+      137 +      li.appendChild(el(sub, "course-card__name", course.name)
+          +);                                                            
+      138 +      li.appendChild(el("p", "course-card__desc", course.desc)
+          +);                                                            
+      139 +      cards.appendChild(li);                                  
+      140 +    });                                                       
+      141 +    done.appendChild(cards);                                  
+      142 +    container.appendChild(done);                              
+      143 +                                                              
+      144 +    [[co.currentTitle, co.current], [co.nextTitle, co.next]].f
+          +orEach(function (g) {                                         
+      145 +      var box = el("div", "card course-run course-run--list");
+      146 +      box.appendChild(el(h, null, g[0]));                     
+      147 +      var ul = el("ul", "course-list");                       
+      148 +      g[1].forEach(function (name) {                          
+      149 +        var li = el("li", "course-list__item");               
+      150 +        li.appendChild(el("span", "course-list__name", name));
+      151 +        ul.appendChild(li);                                   
+      152 +      });                                                     
+      153 +      box.appendChild(ul);                                    
+      154 +      container.appendChild(box);                             
+      155 +    });                                                       
+      156 +  }                                                           
+      157 +                                                              
+      158 +  /* Decorative ticker (aria-hidden in HTML): skills + complet
+          +ed course names, rendered twice so a                          
+      159 +   * -50% translate loops seamlessly. The same words are real 
+          +text in the courses chapter. */                               
+      160 +  function marquee(container, c) {                            
+      161 +    var words = c.skills.items.concat(c.courses.completed.map(
+          +function (co) { return co.name; }));                          
+      162 +    for (var g = 0; g < 2; g++) {                             
+      163 +      var group = el("div", "marquee__group");                
+      164 +      words.forEach(function (w) {                            
+      165 +        var item = el("span", "marquee__item", w);            
+      166 +        item.appendChild(el("span", "marquee__sep", "✦"));    
+      167 +        group.appendChild(item);                              
+      168 +      });                                                     
+      169 +      container.appendChild(group);                           
+      170 +    }                                                         
+      171 +  }                                                           
+      172 +                                                              
+      173    function skills(container, c) {
+      174      container.appendChild(tagList(c.skills.items));
+      175    }
+
+⏺ Update(assets/js/render.js)
+  ⎿  Added 4 lines, removed 3 lines
+      282      container.appendChild(ul);
+      283    }
+      284 
+      285 -  /* Chapter nav for the journey: anchor links that work witho
+          -ut JS (iteration 2 may enhance them). */                      
+      285 +  /* Chapter nav for the journey: anchor links that work witho
+          +ut JS; journey.js enhances them.                              
+      286 +   * The accessible name is the visible "01 Start" text (label
+          + is only visually hidden on phones, WCAG 2.5.3). */           
+      287    function chapterNav(container, c) {
+      288      var ol = el("ol", "chapter-nav__list");
+      289      c.journey.chapters.forEach(function (ch, i) {
+     ...
+      291        var a = el("a", "chapter-nav__link");
+      292        a.href = "#" + ch.id;
+      293        a.setAttribute("data-chapter-link", ch.id);
+      293 -      a.setAttribute("aria-label", LK.i18n.t("ui.goToChapter",
+          - { name: ch.navLabel }));                                     
+      294 -      a.appendChild(el("span", "chapter-nav__num", String(i + 
+          -1)));                                                         
+      294 +      a.title = LK.i18n.t("ui.goToChapter", { name: ch.navLabe
+          +l });                                                         
+      295 +      a.appendChild(el("span", "chapter-nav__num", String(i + 
+          +1).padStart(2, "0")));                                        
+      296        a.appendChild(el("span", "chapter-nav__label", ch.navLab
+           el));
+      297        li.appendChild(a);
+      298        ol.appendChild(li);
+
+⏺ Update(assets/js/render.js)
+  ⎿  Added 2 lines
+      313      "school": school,
+      314      "university": university,
+      315      "courses": courses,
+      316 +    "courses-journey": coursesJourney,                        
+      317 +    "marquee": marquee,                                       
+      318      "skills": skills,
+      319      "projects": projects,
+      320      "activities": activities,
+
+⏺ Update(assets/js/i18n.js)
+  ⎿  Added 2 lines, removed 1 line
+      139      set: set,
+      140      t: t,
+      141      content: content,
+      142 -    apply: apply                                              
+      142 +    apply: apply,                                             
+      143 +    updateSwitcher: updateSwitcher // journey.js calls it afte
+          +r replacing the #hash with the current chapter                
+      144    };
+      145 
+      146    /* Keep switcher hrefs in sync with the current chapter/sect
+           ion. */
+
+⏺ Now journey.js, the core of this task:
+
+⏺ Write(assets/js/journey.js)
+  ⎿  Wrote 401 lines to assets/js/journey.js
+      1 /* journey.js — home page "The Road" (FR-09, AC-05, AC-07, AC-12,
+         NFR-03).
+      2  * Three modes via gsap.matchMedia():
+      3  *   pinned  — desktop with motion: #school…#future become a pinn
+        ed horizontal track scrubbed by vertical
+      4  *             scroll; the LK coin rolls along the road line (htm
+        l.is-pinned switches on that CSS).
+      5  *   flow    — narrow or short screens with motion: stacked panel
+        s, the coin moves down a vertical road.
+      6  *   static  — prefers-reduced-motion, or GSAP failed to load: st
+     … +396 lines (~15 KB) (ctrl+o to expand)
+
+⏺ I'll cache the header height so the scroll handler doesn't touch styles on
+  every frame, and I'll clear the coin transform when pinned mode is torn down:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Next, main.js hands off to the journey:
+
+⏺ Update(assets/js/main.js)
+  ⎿  Added 6 lines
+      21      var termBtn = document.querySelector("[data-terminal-open]"
+          );
+      22      if (termBtn) termBtn.setAttribute("aria-haspopup", "dialog"
+          );
+      23 
+      24 +    /* Home page: journey.js sets up the road and handles the i
+         +nitial #hash itself (pinned track positions). */               
+      25 +    if (LK.journey && document.querySelector("[data-journey]"))
+         + {                                                             
+      26 +      LK.journey.init();                                       
+      27 +      return;                                                  
+      28 +    }                                                          
+      29 +                                                               
+      30      /* Content was rendered after load, so re-apply a #hash tar
+          get (e.g. ?lang=kk#projects). */
+      31      if (window.location.hash) {
+      32        var target = document.getElementById(window.location.hash
+          .slice(1));
+
+⏺ Next is CSS. First the shared tokens, cards and postcard in base.css:
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Now the journey stylesheet:
+
+⏺ Write(assets/css/journey.css)
+  ⎿  Added 347 lines, removed 67 lines
+       1 -/* journey.css — home page "The Road", iteration 1: stacked ful
+         -l-height chapters, no animation.                               
+       2 - * Scene colours are light sky tints so ink/blue text keeps ≥ 4
+         -.5:1 contrast.                                                 
+       3 - * Iteration 2 (GSAP) builds on the hooks: .journey, .chapter, 
+         -.chapter__scene, .coin, .journey__road. */                     
+       1 +/* journey.css — home page "The Road" in the Editorial Motion s
+         +tyle (FR-09, DD-07).                                           
+       2 + * Mobile-first. The DEFAULT layout is the static stacked road:
+         + it is what phones, reduced motion and                         
+       3 + * "GSAP failed to load" get, so content is never hidden. journ
+         +ey.js adds html.is-pinned on desktop with                      
+       4 + * motion, which turns #school…#future into one horizontal trac
+         +k (see the last section of this file).                         
+       5 + * Contrast: ink on cream ~16:1, muted on cream ~8.9:1, blue on
+         + cream ~10.6:1, burgundy on cream ~10:1,                       
+       6 + * cream on burgundy ~10:1, cream on blue ~10.6:1, cream on ink
+         + ~16:1. Only transform/opacity animate. */                     
+       7 
+       5 -.journey { position: relative; }                               
+       8 +:root {                                                        
+       9 +  --nav-h: 3.75rem;      /* fixed chapter nav (bottom) */      
+      10 +  --road-foot: 8.5rem;   /* pinned mode: room under the track f
+         +or the HUD, road line, coin and nav */                         
+      11 +  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);              
+      12 +}                                                              
+      13 
+       7 -/* Chapter nav: one row that scrolls inside itself on narrow sc
+         -reens (no page-level horizontal scroll). */                    
+      14 +body[data-page="journey"] { padding-bottom: var(--nav-h); }    
+      15 +                                                               
+      16 +/* ---------- Chapter nav: fixed bar (phones) / floating pill (
+         +desktop) ---------- */                                         
+      17  .chapter-nav {
+       9 -  position: relative;                                          
+      10 -  z-index: 2;                                                  
+      11 -  border-bottom: 1px solid var(--line);                        
+      18 +  position: fixed;                                             
+      19 +  z-index: 40;                                                 
+      20 +  left: 0;                                                     
+      21 +  right: 0;                                                    
+      22 +  bottom: 0;                                                   
+      23    background: var(--cream);
+      24 +  border-top: var(--border);                                   
+      25  }
+      26  .chapter-nav__list {
+      27    display: flex;
+      28    gap: var(--space-1);
+      17 -  max-width: var(--max-width);                                 
+      29 +  width: max-content;                                          
+      30 +  max-width: 100%;                                             
+      31    margin: 0 auto;
+      19 -  padding: var(--space-1) var(--space-4);                      
+      32 +  padding: 0.375rem 0.75rem;                                   
+      33    list-style: none;
+      21 -  overflow-x: auto;                                            
+      22 -  scrollbar-width: thin;                                       
+      34 +  overflow-x: auto;          /* scrolls inside itself, never th
+         +e page (NFR-01) */                                             
+      35 +  scrollbar-width: none;                                       
+      36  }
+      37  .chapter-nav__link {
+      38 +  position: relative;                                          
+      39    display: inline-flex;
+      40    align-items: center;
+      27 -  gap: var(--space-2);                                         
+      41 +  justify-content: center;                                     
+      42 +  gap: 0.375rem;                                               
+      43 +  min-width: var(--tap);                                       
+      44    min-height: var(--tap);
+      29 -  padding: 0 var(--space-3);                                   
+      45 +  padding: 0 0.625rem;                                         
+      46    border-radius: 999px;
+      47    color: var(--ink);
+      48    font-size: var(--fs-small);
+     ...
+       51    white-space: nowrap;
+       52  }
+       53  .chapter-nav__link:hover { color: var(--burgundy); text-decora
+           tion: underline; }
+       38 -.chapter-nav__num {                                           
+       54 +.chapter-nav__link[aria-current="step"] { background: var(--in
+          +k); color: var(--cream); text-decoration: none; }             
+       55 +.chapter-nav__link:focus-visible { outline-offset: 2px; }     
+       56 +.chapter-nav__num { font-weight: 800; font-variant-numeric: ta
+          +bular-nums; }                                                 
+       57 +                                                              
+       58 +/* Phones: numbers only; the label stays in the accessible nam
+          +e. */                                                         
+       59 +.chapter-nav__label {                                         
+       60 +  position: absolute;                                         
+       61 +  width: 1px;                                                 
+       62 +  height: 1px;                                                
+       63 +  overflow: hidden;                                           
+       64 +  clip: rect(0 0 0 0);                                        
+       65 +  white-space: nowrap;                                        
+       66 +}                                                             
+       67 +@media (min-width: 600px) {                                   
+       68 +  .chapter-nav__label { position: static; width: auto; height:
+          + auto; overflow: visible; clip: auto; }                       
+       69 +}                                                             
+       70 +@media (min-width: 900px) {                                   
+       71 +  :root { --nav-h: 4.75rem; }                                 
+       72 +  .chapter-nav {                                              
+       73 +    left: 50%;                                                
+       74 +    right: auto;                                              
+       75 +    bottom: 0.75rem;                                          
+       76 +    max-width: calc(100% - 2rem);                             
+       77 +    transform: translateX(-50%);                              
+       78 +    border: var(--border);                                    
+       79 +    border-radius: 999px;                                     
+       80 +    box-shadow: 4px 5px 0 var(--ink);                         
+       81 +  }                                                           
+       82 +  .chapter-nav__list { padding: 0.25rem 0.375rem; }           
+       83 +}                                                             
+       84 +                                                              
+       85 +/* ---------- Hero (#start) — AC-01: name, role, intro visible
+          + without scrolling at 360 and 1280 px ---------- */           
+       86 +.hero { position: relative; padding: var(--space-6) 0 var(--sp
+          +ace-4); scroll-margin-top: var(--header-h, 6rem); }           
+       87 +.hero__inner { position: relative; }                          
+       88 +.hero__kicker {                                               
+       89 +  margin-bottom: var(--space-3);                              
+       90 +  color: var(--blue);                                         
+       91 +  font-size: 0.875rem;                                        
+       92 +  font-weight: 700;                                           
+       93 +  letter-spacing: 0.12em;                                     
+       94 +  text-transform: uppercase;                                  
+       95 +}                                                             
+       96 +.hero__name {                                                 
+       97 +  margin: 0 0 var(--space-4);                                 
+       98 +  color: var(--ink);                                          
+       99 +  font-size: clamp(2.75rem, 12.5vw, 9rem);  /* «КАЛДАНОВА» fit
+          +s 328 px at 360 px wide */                                    
+      100 +  font-weight: 800;                                           
+      101 +  line-height: 0.9;                                           
+      102 +  letter-spacing: -0.045em;                                   
+      103 +  text-transform: uppercase;                                  
+      104 +  overflow-wrap: normal;                                      
+      105 +}                                                             
+      106 +.hero__name:focus, .panel__title:focus { outline: none; } /* t
+          +abindex="-1": focus target for chapter jumps only */          
+      107 +/* Masked line: the word slides up out of it. Padding keeps Cy
+          +rillic Д feet from being clipped. */                          
+      108 +.hero__line { display: block; overflow: hidden; padding-bottom
+          +: 0.08em; margin-bottom: -0.08em; }                           
+      109 +.hero__word { display: block; animation: hero-up 1.1s var(--ea
+          +se-out) both; }                                               
+      110 +.hero__word--last { color: var(--burgundy); animation-delay: 0
+          +.12s; }                                                       
+      111 +@keyframes hero-up {                                          
+      112 +  from { opacity: 0; transform: translateY(60%); }            
+      113 +  to { opacity: 1; transform: none; }                         
+      114 +}                                                             
+      115 +                                                              
+      116 +.hero__role { max-width: 38rem; margin-bottom: var(--space-3);
+          + color: var(--blue); font-size: 1.125rem; font-weight: 700; li
+          +ne-height: 1.35; }                                            
+      117 +.hero__row { display: flex; flex-wrap: wrap; align-items: flex
+          +-end; justify-content: space-between; gap: var(--space-6) var(
+          +--space-8); }                                                 
+      118 +.hero__intro { flex: 1 1 20rem; max-width: 34rem; margin: 0; c
+          +olor: var(--muted); font-size: clamp(1rem, 1.5vw, 1.1875rem); 
+          +line-height: 1.55; }                                          
+      119 +.hero__actions { display: flex; align-items: center; gap: 1.25
+          +rem; }                                                        
+      120 +.hero__cta {                                                  
+      121    display: inline-flex;
+      122    align-items: center;
+      123    justify-content: center;
+       42 -  width: 1.6rem;                                              
+       43 -  height: 1.6rem;                                             
+      124 +  flex: 0 0 auto;                                             
+      125 +  width: 7.5rem;                                              
+      126 +  height: 7.5rem;                                             
+      127 +  padding: var(--space-3);                                    
+      128    border-radius: 50%;
+      129    background: var(--burgundy);
+      130    color: var(--cream);
+       47 -  font-size: 0.8125rem;                                       
+      131 +  font-weight: 700;                                           
+      132 +  line-height: 1.25;                                          
+      133 +  text-align: center;                                         
+      134 +  text-decoration: none;                                      
+      135 +  transition: transform 0.3s var(--ease-out);                 
+      136  }
+      137 +.hero__cta:hover { color: var(--cream); background: var(--blue
+          +); transform: scale(1.06); }                                  
+      138 +.hero__cta:focus-visible { outline-offset: 4px; border-radius:
+          + 50%; }                                                       
+      139 +.hero__skip { margin: var(--space-4) 0 0; font-size: var(--fs-
+          +small); }                                                     
+      140 
+       50 -/* Road hook (drawn in iteration 2). */                       
+       51 -.journey__road { display: none; }                             
+      141 +/* Rotating ring badge with "LK" (decorative) */              
+      142 +.badge { position: relative; flex: 0 0 auto; width: 6.5rem; he
+          +ight: 6.5rem; }                                               
+      143 +.badge__ring { display: block; width: 100%; height: 100%; anim
+          +ation: spin 20s linear infinite; }                            
+      144 +.badge__text { fill: var(--blue); font-size: 15px; font-weight
+          +: 700; }                                                      
+      145 +.badge__mono {                                                
+      146 +  position: absolute;                                         
+      147 +  inset: 27.5%;                                               
+      148 +  display: flex;                                              
+      149 +  align-items: center;                                        
+      150 +  justify-content: center;                                    
+      151 +  border-radius: 50%;                                         
+      152 +  background: var(--burgundy);                                
+      153 +  color: var(--cream);                                        
+      154 +  font-size: 1.125rem;                                        
+      155 +  font-weight: 800;                                           
+      156 +}                                                             
+      157 +@keyframes spin { to { transform: rotate(360deg); } }         
+      158 
+       53 -/* Chapters */                                                
+       54 -.chapter {                                                    
+       55 -  position: relative;                                         
+       56 -  min-height: 100vh;                                          
+       57 -  min-height: 100svh;                                         
+       58 -  padding: var(--space-8) 0 var(--space-12);                  
+       59 -  scroll-margin-top: 10rem; /* sticky header on mobile wraps t
+          -o 2–3 rows */                                                 
+       60 -  overflow: hidden;                                           
+      159 +@media (min-width: 900px) {                                   
+      160 +  .hero { padding: var(--space-12) 0 var(--space-6); }        
+      161 +  .hero__cta { width: 9.5rem; height: 9.5rem; font-size: 1.062
+          +5rem; }                                                       
+      162 +  .badge { position: absolute; top: -0.5rem; right: var(--spac
+          +e-4); width: 11.875rem; height: 11.875rem; }                  
+      163 +  .badge__mono { font-size: 1.75rem; }                        
+      164  }
+       62 -.chapter__scene {                                             
+       63 -  position: absolute;                                         
+       64 -  inset: 0;                                                   
+       65 -  z-index: 0;                                                 
+       66 -  pointer-events: none;                                       
+      165 +                                                              
+      166 +/* ---------- Marquee band (decorative, aria-hidden) ---------
+          +- */                                                          
+      167 +.band { position: relative; padding: var(--space-6) 0 var(--sp
+          +ace-4); overflow: hidden; overflow: clip; }                   
+      168 +.marquee {                                                    
+      169 +  width: calc(100% + 4rem);   /* wider than the screen so the 
+          +tilted ends don't show gaps */                                
+      170 +  margin-left: -2rem;                                         
+      171 +  padding: var(--space-3) 0;                                  
+      172 +  background: var(--blue);                                    
+      173 +  color: var(--cream);                                        
+      174 +  transform: rotate(-1.2deg);                                 
+      175  }
+       68 -.chapter__inner { position: relative; z-index: 1; }           
+       69 -.chapter__place {                                             
+       70 -  margin-bottom: var(--space-2);                              
+       71 -  color: var(--muted);                                        
+      176 +.marquee__track { display: flex; width: max-content; animation
+          +: marquee 70s linear infinite; }                              
+      177 +.marquee__group { display: flex; flex: 0 0 auto; }            
+      178 +.marquee__item {                                              
+      179 +  padding-right: 2.5rem;                                      
+      180 +  font-size: clamp(1.25rem, 2.6vw, 1.875rem);                 
+      181 +  font-weight: 800;                                           
+      182 +  letter-spacing: -0.02em;                                    
+      183 +  white-space: nowrap;                                        
+      184 +}                                                             
+      185 +.marquee__sep { margin-left: 2.5rem; color: var(--lilac); }   
+      186 +@keyframes marquee { to { transform: translateX(-50%); } }    
+      187 +                                                              
+      188 +/* Pause control for the moving band and badge (WCAG 2.2.2). *
+          +/                                                             
+      189 +.motion-toggle {                                              
+      190 +  display: block;                                             
+      191 +  min-height: var(--tap);                                     
+      192 +  margin: var(--space-4) var(--space-4) 0 auto;               
+      193 +  padding: 0 var(--space-4);                                  
+      194 +  border: var(--border);                                      
+      195 +  border-radius: 999px;                                       
+      196 +  background: var(--cream);                                   
+      197 +  color: var(--ink);                                          
+      198 +  font: inherit;                                              
+      199    font-size: var(--fs-small);
+      200 +  font-weight: 600;                                           
+      201 +  cursor: pointer;                                            
+      202 +}                                                             
+      203 +.motion-toggle:hover { background: var(--ink); color: var(--cr
+          +eam); }                                                       
+      204 +.motion-toggle[hidden] { display: none; }                     
+      205 +.is-motion-paused .marquee__track,                            
+      206 +.is-motion-paused .badge__ring { animation-play-state: paused;
+          + }                                                            
+      207 +                                                              
+      208 +/* ---------- The road: stacked layout (default) ---------- */
+      209 +.road { position: relative; max-width: var(--max-width); margi
+          +n: 0 auto; padding: 0 var(--space-4) 0 3.25rem; }             
+      210 +.road__line { position: absolute; top: 0; bottom: 0; left: 1.5
+          +rem; width: 2px; background: var(--ink); }                    
+      211 +.road__coin { position: absolute; top: 0; left: 50%; width: 2.
+          +25rem; height: 2.25rem; margin-left: -1.125rem; }             
+      212 +.road__coin-svg { display: block; width: 100%; height: 100%; }
+      213 +.road__hud { display: none; }                                 
+      214 +                                                              
+      215 +.panel { position: relative; padding: var(--space-8) 0 var(--s
+          +pace-12); scroll-margin-top: var(--header-h, 6rem); }         
+      216 +.road .panel + .panel { border-top: 1px solid var(--line); }  
+      217 +.panel__intro { max-width: 40rem; margin-bottom: var(--space-6
+          +); }                                                          
+      218 +.panel__num {                                                 
+      219 +  display: block;                                             
+      220 +  margin-bottom: var(--space-3);                              
+      221 +  color: var(--lilac);                                        
+      222 +  font-size: clamp(4.5rem, 20vw, 8rem);                       
+      223 +  font-weight: 800;                                           
+      224 +  line-height: 0.8;                                           
+      225 +  letter-spacing: -0.05em;                                    
+      226 +}                                                             
+      227 +@supports (-webkit-text-stroke: 1px) {                        
+      228 +  .panel__num { color: transparent; -webkit-text-stroke: 1.5px
+          + var(--ink); }                                                
+      229 +}                                                             
+      230 +.panel__place {                                               
+      231 +  margin-bottom: var(--space-2);                              
+      232 +  color: var(--burgundy);                                     
+      233 +  font-size: 0.875rem;                                        
+      234    font-weight: 700;
+       74 -  letter-spacing: 0.04em;                                     
+      235 +  letter-spacing: 0.1em;                                      
+      236    text-transform: uppercase;
+      237  }
+       77 -.chapter__subtitle { margin-top: var(--space-8); }            
+       78 -.chapter__card { margin-bottom: var(--space-4); }             
+       79 -.chapter__back { margin-top: var(--space-6); }                
+      238 +.panel__title {                                               
+      239 +  margin-bottom: var(--space-4);                              
+      240 +  color: var(--ink);                                          
+      241 +  font-size: clamp(2rem, 6vw, 3.5rem);                        
+      242 +  font-weight: 800;                                           
+      243 +  line-height: 1.02;                                          
+      244 +  letter-spacing: -0.03em;                                    
+      245 +}                                                             
+      246 +.panel__lead { max-width: 36rem; color: var(--muted); font-siz
+          +e: 1.0625rem; }                                               
+      247 +.panel__body { display: grid; gap: var(--space-8); }          
+      248 +.panel__body > * { min-width: 0; }                            
+      249 +.panel__subtitle { color: var(--ink); font-size: 1.375rem; fon
+          +t-weight: 800; letter-spacing: -0.01em; }                     
+      250 +.panel__row { display: grid; gap: var(--space-8); }           
+      251 +.panel__back { margin-top: var(--space-8); }                  
+      252 
+       81 -/* Sky by scene: morning blue → day → lilac evening → warm sun
+          -set (light tints for text contrast). */                       
+       82 -[data-scene="morning"]  .chapter__scene { background: linear-g
+          -radient(180deg, #DCE8F7 0%, var(--cream) 100%); }             
+       83 -[data-scene="steppe"]   .chapter__scene { background: linear-g
+          -radient(180deg, #E4EEF8 0%, #F6F0DF 100%); }                  
+       84 -[data-scene="city"]     .chapter__scene { background: linear-g
+          -radient(180deg, #E6EEF9 0%, var(--cream) 100%); }             
+       85 -[data-scene="cards"]    .chapter__scene { background: linear-g
+          -radient(180deg, #EEF2FA 0%, var(--cream) 100%); }             
+       86 -[data-scene="cinema"]   .chapter__scene { background: linear-g
+          -radient(180deg, #ECE8F4 0%, var(--cream) 100%); }             
+       87 -[data-scene="evening"]  .chapter__scene { background: linear-g
+          -radient(180deg, #E7DEF5 0%, #F3EEF9 100%); }                  
+       88 -[data-scene="sunset"]   .chapter__scene { background: linear-g
+          -radient(180deg, #F6E1DF 0%, #FBEBDD 100%); }                  
+       89 -[data-scene="postcard"] .chapter__scene { background: linear-g
+          -radient(180deg, #F3E3E6 0%, var(--cream) 100%); }             
+      253 +.card h3, .card h4 { color: var(--ink); letter-spacing: -0.01e
+          +m; }                                                          
+      254 
+       91 -/* Hero (#start): must fit with the header at 360 px (AC-01). 
+          -*/                                                            
+       92 -.chapter--start { display: flex; align-items: flex-start; padd
+          -ing-top: var(--space-6); }                                    
+       93 -.chapter--start .chapter__inner { display: flex; flex-wrap: wr
+          -ap; align-items: center; gap: var(--space-6); }               
+       94 -.hero { flex: 1 1 22rem; margin: 0; }                         
+       95 -.hero__hello { margin-bottom: var(--space-1); font-size: 1.125
+          -rem; color: var(--muted); }                                   
+       96 -.hero__name { margin-bottom: var(--space-2); color: var(--burg
+          -undy); }                                                      
+       97 -.hero__role { margin-bottom: var(--space-3); font-size: 1.125r
+          -em; font-weight: 700; color: var(--blue); }                   
+       98 -.hero__intro { max-width: 36rem; }                            
+       99 -.hero__actions { margin: var(--space-4) 0; }                  
+      100 -.hero__hint { color: var(--muted); font-size: var(--fs-small);
+          - }                                                            
+      255 +/* ---------- Courses (AC-07) ---------- */                   
+      256 +.collected {                                                  
+      257 +  position: sticky;            /* stays in view while the cour
+          +se cards scroll past (stacked layout) */                      
+      258 +  top: calc(var(--header-h, 6rem) + var(--space-2));          
+      259 +  z-index: 3;                                                 
+      260 +  display: flex;                                              
+      261 +  flex-wrap: wrap;                                            
+      262 +  align-items: center;                                        
+      263 +  gap: var(--space-2) var(--space-4);                         
+      264 +  width: fit-content;                                         
+      265 +  max-width: 100%;                                            
+      266 +  margin-bottom: var(--space-6);                              
+      267 +  padding: var(--space-2) var(--space-4);                     
+      268 +  background: var(--white);                                   
+      269 +  border: var(--border);                                      
+      270 +  border-radius: 999px;                                       
+      271 +  box-shadow: 4px 5px 0 var(--ink);                           
+      272 +}                                                             
+      273 +.collected__count { margin: 0; font-weight: 700; font-variant-
+          +numeric: tabular-nums; }                                      
+      274 +.collected__slots { display: flex; gap: 0.3rem; margin: 0; pad
+          +ding: 0; list-style: none; }                                  
+      275 +.collected__slot { width: 0.75rem; height: 0.75rem; border: 1.
+          +5px solid var(--burgundy); border-radius: 50%; }              
+      276 +.collected__slot::after {                                     
+      277 +  content: "";                                                
+      278 +  display: block;                                             
+      279 +  width: 100%;                                                
+      280 +  height: 100%;                                               
+      281 +  border-radius: 50%;                                         
+      282 +  background: var(--burgundy);                                
+      283 +  transform: scale(0);                                        
+      284 +  transition: transform 0.45s var(--ease-back);               
+      285 +}                                                             
+      286 +.collected__slot.is-filled::after { transform: scale(1); }    
+      287 
+      102 -.coin { flex: 0 0 auto; display: none; }                      
+      103 -.coin__svg { display: block; width: 160px; height: 160px; filt
+          -er: drop-shadow(0 6px 12px rgba(31, 26, 36, 0.2)); }          
+      288 +.course-cards { display: grid; gap: var(--space-6); margin: 0;
+          + padding: 0; list-style: none; }                              
+      289 +.course-card { position: relative; }                          
+      290 +.course-card__num { display: block; margin-bottom: var(--space
+          +-2); color: var(--burgundy); font-size: 0.875rem; font-weight:
+          + 800; letter-spacing: 0.1em; }                                
+      291 +.course-card__name { margin-bottom: var(--space-2); font-size:
+          + 1.125rem; }                                                  
+      292 +.course-card__desc { margin: 0; color: var(--muted); }        
+      293 +.course-card__stamp {                                         
+      294 +  position: absolute;                                         
+      295 +  top: -0.6rem;                                               
+      296 +  right: -0.5rem;                                             
+      297 +  display: flex;                                              
+      298 +  align-items: center;                                        
+      299 +  justify-content: center;                                    
+      300 +  width: 2.25rem;                                             
+      301 +  height: 2.25rem;                                            
+      302 +  border: var(--border);                                      
+      303 +  border-radius: 50%;                                         
+      304 +  background: var(--burgundy);                                
+      305 +  color: var(--cream);                                        
+      306 +  font-weight: 800;                                           
+      307 +  opacity: 0;                                                 
+      308 +  transform: scale(0.3) rotate(-30deg);                       
+      309 +  transition: opacity 0.25s, transform 0.5s var(--ease-back); 
+      310 +}                                                             
+      311 +.course-card.is-collected .course-card__stamp { opacity: 1; tr
+          +ansform: none; }                                              
+      312 +.course-run .course-list__item { padding: 0.4rem 0; }         
+      313 
+      105 -@media (min-width: 768px) {                                   
+      106 -  .chapter { scroll-margin-top: 5rem; }                       
+      107 -  .chapter--start { align-items: center; }                    
+      108 -  .coin { display: block; }                                   
+      314 +@media (min-width: 600px) { .course-cards { grid-template-colu
+          +mns: repeat(2, minmax(0, 1fr)); } }                           
+      315 +@media (min-width: 900px) {                                   
+      316 +  .course-cards { grid-template-columns: repeat(3, minmax(0, 1
+          +fr)); }                                                       
+      317 +  .panel__row { grid-template-columns: repeat(2, minmax(0, 1fr
+          +)); }                                                         
+      318 +  .panel__row > .course-run--done { grid-column: 1 / -1; }    
+      319  }
+      320 
+      111 -.course-counter { font-weight: 700; color: var(--blue); }     
+      321 +/* ---------- Contact (#contact) ---------- */                
+      322 +.panel--contact .postcard { margin-top: var(--space-6); }     
+      323 +                                                              
+      324 +/* ---------- Desktop with motion: pinned horizontal track (ht
+          +ml.is-pinned, set by journey.js) ---------- */                
+      325 +.is-pinned { scroll-behavior: auto; } /* CSS smooth scrolling 
+          +fights ScrollTrigger's scroll restoration */                  
+      326 +.is-pinned .road {                                            
+      327 +  max-width: none;                                            
+      328 +  height: calc(100vh - var(--header-h));                      
+      329 +  height: calc(100svh - var(--header-h));                     
+      330 +  margin: 0;                                                  
+      331 +  padding: 0;                                                 
+      332 +  overflow: hidden;                                           
+      333 +}                                                             
+      334 +.is-pinned .road__track {                                     
+      335 +  display: flex;                                              
+      336 +  flex-wrap: nowrap;                                          
+      337 +  width: max-content;                                         
+      338 +  height: calc(100% - var(--road-foot));                      
+      339 +  will-change: transform;                                     
+      340 +}                                                             
+      341 +.is-pinned .road .panel {                                     
+      342 +  flex: 0 0 auto;                                             
+      343 +  display: flex;                                              
+      344 +  align-items: flex-start;                                    
+      345 +  gap: var(--space-12);                                       
+      346 +  min-width: 100vw;                                           
+      347 +  height: 100%;                                               
+      348 +  padding: var(--space-6) 6rem var(--space-2) 4rem;           
+      349 +  overflow: hidden;                                           
+      350 +}                                                             
+      351 +.is-pinned .road .panel + .panel { border-top: 0; border-left:
+          + var(--border); }                                             
+      352 +.is-pinned .road .panel__intro { flex: 0 0 24rem; margin: 0; }
+      353 +.is-pinned .road .panel__num { font-size: clamp(5rem, 16vh, 10
+          +rem); }                                                       
+      354 +.is-pinned .road .panel__title { font-size: clamp(2.25rem, 4vw
+          +, 3.5rem); }                                                  
+      355 +.is-pinned .road .panel__body,                                
+      356 +.is-pinned .road .panel__row { display: flex; align-items: fle
+          +x-start; gap: var(--space-8); }                               
+      357 +.is-pinned .road .grid,                                       
+      358 +.is-pinned .road .course-cards { display: flex; flex-wrap: now
+          +rap; align-items: flex-start; gap: var(--space-6); }          
+      359 +.is-pinned .road .card { flex: 0 0 auto; width: 19rem; padding
+          +: 1.25rem; }                                                  
+      360 +.is-pinned .road .project { width: 30rem; }                   
+      361 +.is-pinned .road [data-render="school"] .card { width: 22rem; 
+          +}                                                             
+      362 +.is-pinned .road [data-render="university"] .card { width: 34r
+          +em; }                                                         
+      363 +.is-pinned .road .course-card { width: 16rem; }               
+      364 +.is-pinned .road .course-run--list { width: 21rem; }          
+      365 +.is-pinned .road .future-card { width: 32rem; }               
+      366 +.is-pinned .road .panel__group--skills { flex: 0 0 16rem; }   
+      367 +                                                              
+      368 +/* Road line + rolling coin along the bottom of the pinned are
+          +a */                                                          
+      369 +.is-pinned .road__line { top: auto; right: 4rem; bottom: 5rem;
+          + left: 4rem; width: auto; height: 2px; }                      
+      370 +.is-pinned .road__coin { top: 50%; left: 0; width: 2.5rem; hei
+          +ght: 2.5rem; margin: -1.25rem 0 0; }                          
+      371 +                                                              
+      372 +/* HUD: the courses counter rides above the road while the cou
+          +rses panel passes */                                          
+      373 +.is-pinned .road__hud {                                       
+      374 +  position: absolute;                                         
+      375 +  left: 4rem;                                                 
+      376 +  bottom: 6.5rem;                                             
+      377 +  display: block;                                             
+      378 +  opacity: 0;                                                 
+      379 +  visibility: hidden;                                         
+      380 +  transform: translateY(0.5rem);                              
+      381 +  transition: opacity 0.3s, transform 0.3s var(--ease-out), vi
+          +sibility 0.3s;                                                
+      382 +}                                                             
+      383 +.is-pinned .road__hud.is-visible { opacity: 1; visibility: vis
+          +ible; transform: none; }                                      
+      384 +.road__hud .collected { position: static; margin: 0; }        
+      385 +                                                              
+      386 +/* ---------- Reduced motion (AC-05): nothing moves, everythin
+          +g is visible ---------- */                                    
+      387 +@media (prefers-reduced-motion: reduce) {                     
+      388 +  .hero__word, .badge__ring, .marquee__track { animation: none
+          +; }                                                           
+      389 +  .motion-toggle { display: none; }                           
+      390 +  .hero__cta:hover { transform: none; }                       
+      391 +}                                                             
+
+⏺ I'll check that no other page depends on the old journey classes, and look for
+  a headless browser to verify the page with:
+
+  Searched for 1 pattern, listed 1 directory · 1 failed (ctrl+o to expand)
+
+⏺ Google Chrome is installed. I'll drive it headless over the DevTools protocol
+  from a small Node script in the scratchpad, so I can check real layouts,
+  console errors and modes.
+
+  Made 1 scratchpad edit +33, ran 4 shell commands (ctrl+o to expand)
+
+⏺ Pinned mode is active, there is no horizontal page scroll (scrollWidth 1280),
+  and the counter and active chapter track the scroll. Now the screenshots:
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ The pinned track, outlined number, stamps, HUD counter, road line, coin and
+  nav pill all render correctly. Next I'll check panel overflow on desktop with
+  kk and ru, then on 360 and 768. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ kk and ru at 1280×720 fell back to the stacked "flow" layout because the
+  overflow guard tripped, and at 768 px there is a 1 px horizontal overflow.
+  I'll find both causes.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Two things are causing it: the AlmaPass card is 8 px too tall for a 720 px
+  window, and the rotating badge's bounding box pokes out at 768 px. I'm
+  widening the project cards, tightening the panel padding, and clipping the
+  badge to its circle. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All three languages now pin at 1280×720, and no width from 360 to 1920 has
+  horizontal page scroll. Now the mobile screenshots:
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ The 360 px layout looks good, with the hero above the fold and the road, coin
+  and counter all in place. Chapter "08" is clipped in the phone nav bar, so I'm
+  removing the gaps so 8 × 44 px fits exactly. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ With reduced motion and the GSAP-blocked case both falling back to static, the
+  counter shows 9 of 9 and the deep link still lands on the right chapter. Next
+  I'm testing the pinned-mode interactions: deep link, arrow keys, language
+  switch, and the focus guard. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Everything passes except the last step: after the contact jump, the "Start the
+  journey" click landed at the wrong horizontal position. I'll reproduce it
+  from a fresh load:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ A fresh load works: the page lands on st.start, with the school panel at left
+  0. Next I'll replay the exact failing sequence:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ That sequence works too, so the difference must be the earlier language
+  switch. I'll test the CTA after LK.i18n.set("kk"):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ That works too, and there are no leftover triggers after the rebuild (1 pin +
+  9 cards + HUD = 11). I'll rerun the original full sequence to see whether the
+  failure reproduces:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The off-screen track scrolls horizontally when a card gets focus, shifting
+  everything, so I'm switching it to overflow: clip and resetting scrollLeft,
+  with the focus guard moved a frame later. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ scrollLeft stays 0 now and the CTA lands correctly. But the guard still didn't
+  scroll to the focused card. I'll instrument scrollTo to see what happens:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The rAF callback never called scrollTo. I'll check whether headless Chrome is
+  running rAF at all in this tab:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ rAF works. I'll add temporary logging to the guard to see where it exits:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ No logs at all, so the browser was probably serving a cached journey.js. I'll
+  turn off the cache in the driver and rerun:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Still the same. The likely cause is headless Chrome itself: it doesn't fire
+  focus/focusin events in an unfocused tab. I'll turn on focus emulation in the
+  driver:
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The focus guard now brings the focused card into view at left 48 px, and the
+  earlier misses were a headless-Chrome quirk plus a real sideways scroll bug,
+  now fixed with overflow: clip. I'm checking flow mode at 360 px next.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Coin and counter work in flow mode, but two small issues remain: no nav item
+  is active at y = 0, and some links are under 44 px. I'm finding which links
+  those are next. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Now the remaining screenshots:
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Both layouts check out, with the kk projects panel unclipped and the sticky
+  counter visible on mobile. I'm softening the pill radius for when the counter
+  wraps, then moving on to THIRD_PARTY.md. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The translation keys match across all three languages at 250 each, and the
+  site's code totals about 257 kB, with GSAP the largest file at 73 kB. Next
+  I'll load every page and mode and watch the console for errors, including CSP
+  violations. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ There are no console errors or CSP violations on any page or in any mode, and
+  no horizontal overflow anywhere. I'll check how the new card style looks on
+  the classic view:
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ The classic view picks up the new outlined cards with hard shadows and still
+  reads well. I'll stop the local server and headless Chrome:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The Road journey is built and tested. I checked it in headless Chrome at 360,
+  768, 1280 and 1920 px, in all three languages, with reduced motion, and with
+  GSAP blocked. There were no console errors or CSP violations on any page, and
+  no horizontal page scroll at any width. Nothing is committed.
+
+  Setup: GSAP 3.15.1 core and ScrollTrigger came from the official npm package.
+  They're in assets/vendor/, loaded with defer on index.html only, and recorded
+  with version and license in THIRD_PARTY.md.
+
+  What changed
+
+  - index.html: new hero, marquee band, the road (6 panels, road line, LK coin,
+    counter box), and the contact section with your existing postcard form
+    unchanged inside it. The chapter nav is now a fixed bar on phones and a
+    floating pill on desktop.
+  - assets/js/journey.js (new): the three modes:
+    - Pinned: horizontal track; the coin rolls along the road.
+    - Flow: vertical road; the coin moves down.
+    - Static: used for reduced motion or when GSAP fails.
+
+    It also handles the course counter, the chapter nav, the keys, the pause
+    button, and rebuilding after a language switch.
+  - render.js: two new renderers, courses-journey (one card per completed
+    course) and marquee. The chapter nav now gets its accessible name from the
+    visible "01 Start" text.
+  - i18n.js: exposes updateSwitcher, so the language links remember the current
+    chapter.
+  - main.js: hands the home page over to LK.journey.init().
+  - base.css / journey.css: the outlined, hard-shadow style. Cards and the
+    postcard on cv.html now have it too, as AGENTS.md asks.
+
+  Content keys added to all three files with the same meaning: hero.kicker,
+  hero.firstName, hero.lastName, hero.ring, ui.startJourney, ui.pauseMotion,
+  ui.playMotion. The wording is from the mockup you approved. No existing facts
+  were changed. hero.hello and ui.scrollHint are no longer shown on the home
+  page, but I kept them.
+
+  What I settled during the build:
+  - Pause button: I added a "Pause animation" button under the band. WCAG 2.2.2
+    needs a pause control for anything that moves for more than 5 seconds, and
+    reduced motion alone doesn't cover it.
+  - Arrow keys: ↑/↓ change chapter only on the pinned desktop track. In the
+    stacked layouts they still scroll normally, so long chapters stay readable.
+    ←/→ and PageUp/PageDown change chapter everywhere.
+  - Bug fixed: tabbing into an off-screen card made the browser shift the whole
+    track sideways. The road is now clipped so it can't scroll, and focused
+    cards are brought into view.
+  - Safety net: if any panel's text would be cut off on a short desktop window,
+    the page uses the vertical layout instead. kk, ru and en all fit at
+    1280×720.
+
+  Acceptance criteria covered
+
+  AC-01, AC-05, AC-07, AC-12, FR-09, NFR-01 and NFR-03. For NFR-03, my checks
+  cover keyboard use, focus, 44 px targets and reduced motion. Lighthouse and a
+  screen reader still need your check.
+
+  How to test
+
+  Run python3 -m http.server 8000, open http://localhost:8000, and use the
+  DevTools device toolbar.
+
+  AC: AC-01
+  360 px: ?lang=kk: name, role, intro and language switcher show without
+    scrolling, and «КАЛДАНОВА» isn't cut off
+  768 px: same
+  1280 px: same, with the badge spinning top-right
+  ────────────────────────────────────────
+  AC: FR-09
+  360 px: vertical line on the left; the coin moves down as you scroll
+  768 px: same
+  1280 px: scrolling down moves the panels sideways; the LK coin rolls along
+    the bottom line; the nav pill highlights the current chapter
+  ────────────────────────────────────────
+  AC: AC-07
+  360 px: the counter stays at the top of the courses chapter and goes up to 9
+    / 9
+  768 px: same
+  1280 px: the counter appears above the road while the course cards pass;
+    each card gets a ✓ stamp
+  ────────────────────────────────────────
+  AC: AC-12 / NFR-01
+  360 px: no horizontal scrollbar; all 8 nav buttons visible; buttons at least
+    44 px tall
+  768 px: no horizontal scrollbar
+  1280 px: only the track moves sideways, never the page
+
+  Reduced motion (AC-05): in DevTools, open Rendering and set "Emulate CSS
+  prefers-reduced-motion" to reduce, then reload. At every width you should see
+  stacked panels, no pinning, a still badge and marquee, no pause button, and
+  the counter already at 9 / 9.
+
+  Keyboard:
+  - Tab reaches the skip link, header, nav and cards. Cards inside the sideways
+    track slide into view.
+  - ←/→ and PageUp/PageDown jump between chapters. They do nothing while you're
+    typing in the form.
+  - Nav buttons and "Start the journey" land on the right panel.
+
+  Other checks:
+  - GSAP failing: in the Network panel, block gsap.min.js, then reload. You
+    should get the reduced-motion layout with nothing blank.
+  - Language keeps the chapter: scroll to Projects, then click RU. The URL
+    should end in ?lang=ru#projects, and the page should open on Projects.
+  - Your own check: a real phone, Safari and Firefox, Lighthouse, and the Kazakh
+    letters once the fonts land in prompt 04.
+
+  Suggested commits
+
+  1. chore(vendor): self-host GSAP 3.15.1 core + ScrollTrigger (DD-05), with
+     assets/vendor/ and THIRD_PARTY.md
+  2. feat(i18n): hero kicker, name parts, ring text, CTA and motion-toggle keys
+     in kk/ru/en (FR-02), with content/*.js
+  3. feat(journey): Editorial Motion hero, marquee and pinned road with rolling
+     LK coin (FR-09, AC-01, AC-05, AC-12), with index.html, journey.js,
+     render.js, main.js, i18n.js and journey.css
+  4. style: outlined cards and postcard with hard offset shadows (FR-09,
+     NFR-03), with base.css
+
+  The courses counter (AC-07) is in the same files as commit 3, so it goes in
+  that commit unless you split it out with git add -p.
+
+❯ I tested the journey at 1440 px wide in Safari. It looks great, but please
+  fix these 4 bugs. Find the cause of each before changing code:
+
+  1. Chapter panels (02–07): content sits at the top of the pinned area and the
+  bottom half of the screen is empty. Vertically centre each panel's content
+  inside the pinned viewport (between the header and the chapter nav), keeping
+  it readable on short screens.
+  2. The "Pause animation" button is cut off at the right edge of the viewport
+  ("Pause animat"). Place it so it is always fully visible (e.g. fixed
+  bottom-left, or inside the header next to the terminal button) and doesn't
+  overlap other controls.
+  3. On desktop, a thin black vertical line appears along the left edge of the
+  screen in the pinned road (visible at chapter 07). It looks like the mobile
+  vertical road showing on desktop. It should only exist below 900 px.
+  4. In "Achievements and activities", the cards have an empty band above the
+  title. Remove it. Also the fixed chapter nav at the bottom overlaps card
+  text: add enough bottom space so content is never hidden behind it.
+
+  After fixing, tell me the root cause of each bug, what you changed, and how I
+  can re-test it. Add the 4 bugs as D-01 to D-04 in the Defects table in
+  docs/testing.md.
+  Bug 5 (add as D-05): in chapter 04 Courses on desktop, all 9 completed-course
+  cards are in one horizontal row inside the panel. Cards 6–9 are cut off at
+  the right edge of the screen, are never visible, and the counter stops at
+  "Courses collected: 5 / 9". Fix: lay out the completed courses so all 9 are
+  visible inside the pinned panel (e.g. a 3×3 grid of compact cards, or make
+  the courses panel wider than the viewport so the horizontal scroll passes
+  over every card). Then make sure the counter reliably reaches 9 / 9 while
+  scrolling through chapter 04, in all three languages. The "Studying now" and
+  "Next semester" groups must also be visible.
+
+⏺ I'll start by reproducing. You tested in Safari, so I'll check whether
+  Safari's WebDriver is available to drive it directly. If not, I'll reproduce
+  at 1440 px in Chrome and reason about the Safari differences from the code.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Safari remote automation isn't enabled, so I can't drive Safari. I'll
+  reproduce in headless Chrome at 1440 px with a typical Safari viewport height
+  and measure each bug.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Chrome confirms the causes of bugs 1 and 4, but the courses panel is 4113 px
+  there, so bug 5 may differ. I'm scrolling through chapter 04 step by step and
+  watching the counter next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ In Chrome the counter hits 9 / 9 in both en and kk and all cards scroll, so
+  bugs 2 and 5 seem engine-specific. I'm installing Playwright's WebKit build in
+  the scratchpad to reproduce them. · summary
+
+  Made 1 scratchpad edit +18, ran 4 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ The WebKit probe hung. The build for macOS 14 is an older frozen one, so I'll
+  stop it and run a minimal launch test with timeouts:
+
+⏺ Stop Task
+  ⎿  SP=/private/tmp/claude-501/-Users-linakaldanova-Desktop-TSIS1/39b42305
+     -47b2-4c8d-8757-766a7fd71b14/scratchpad; cd $SP/pw && node wk.mjs
+     '{"url":"http://localhos… · stopped
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ WebKit hangs on pages in this macOS version, so I can't test Safari's engine
+  here. I'll uninstall the WebKit build, find the Safari-specific causes in the
+  code, and verify fixes in Chrome. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've diagnosed each bug. I'll fix them in order, starting with the markup: the
+  pause button moves into the header next to the terminal button, and it comes
+  out of the marquee band.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the JS: the toggle label and icon, nav-height measurement, and the counter
+  safety net.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ I'll also make the safety net fire on load or a deep link past the courses
+  chapter, not only while scrolling past it:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the CSS. First the h4 reset in base.css:
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+⏺ I'm restoring the min-width: 0 guard on the phone grid so long words can't
+  overflow, and keeping the terminal button right-aligned when the pause button
+  is hidden. · summary
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'm checking the layout in Chrome at both screen sizes and all three
+  languages, covering centring, widths, card visibility, counters, toggles, line
+  visibility, margins and spacing near the nav. · summary
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ That was a zsh word-splitting slip in my test loop, not a site problem. I'll
+  move the probe into a file and loop in Node instead:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The layout checks all pass: panels are centred, nothing is clipped, the
+  counter reaches 9 through real card triggers in all three languages, and the
+  h4 margin and toggle placement are correct. Next I'm taking screenshots of the
+  pinned school panel and the courses chapter. · summary
+
+  Read 3 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ The pause icon renders as one block because of the negative letter-spacing, so
+  I'm fixing that next, then checking 360 px and reduced motion at 1440.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ That was another quoting slip in my test command. I'll put this probe in a
+  file as well:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The toggle is in the header and viewport at every size, and the vertical line
+  appears only under 900 px with nav height matching bottom padding. Next I'll
+  check the 360 px header. · summary
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ The phone header checks out, with the pause and terminal buttons side by side
+  and all 8 nav buttons fitting. I'm running a regression on the toggle, deep
+  links, language switch, and console errors next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All checks pass, covering pause/play, the deep link, language switching with
+  the 9/9 count, and horizontal scroll and console errors. Next I'm updating the
+  defects table in docs/testing.md. · summary
+
+⏺ Update(docs/testing.md)
+  ⎿  Added 5 lines, removed 1 line
+      71 
+      72  | ID | Found by (test / person / AI review) | Description | Fix
+           (commit) | Re-tested |
+      73  |---|---|---|---|---|
+      74 -| D-01 | | | | |                                               
+      74 +| D-01 | Manual test, Lina (Safari, 1440 px) | Journey panels 0
+         +2–07: content sat at the top of the pinned area, bottom half em
+         +pty. Cause: pinned panels used `align-items: flex-start` and fi
+         +lled the whole track height. | Panels are a one-row grid with `
+         +align-content: safe center` (centred between header and road, n
+         +ever pushed above the top on short screens; too-tall content st
+         +ill falls back to the stacked road). `journey.css` — commit: `f
+         +ix(journey): centre pinned panels, header pause button, desktop
+         + road line, h4 spacing, nav clearance, courses layout (D-01…D-0
+         +5)` | Chrome 1280×720 / 1440×790, kk/ru/en: equal space above a
+         +nd below content in all 6 panels. Safari: Lina to re-test |    
+      75 +| D-02 | Manual test, Lina (Safari, 1440 px) | "Pause animation
+         +" button cut off at the right edge ("Pause animat"). Cause: it 
+         +was a full-width block button pushed right with `margin-left: a
+         +uto` inside the full-bleed marquee band, which clips overflow (
+         +`overflow: clip`). Its position depended on how the engine size
+         +s block-level buttons, and anything extra was clipped instead o
+         +f wrapping. Not reproducible in Chrome (button ended 16 px from
+         + the edge). | Moved into the header next to the terminal button
+         + as a 44×44 icon button (accessible name and tooltip from `ui.p
+         +auseMotion` / `ui.playMotion`), laid out by the header's flexbo
+         +x. `index.html`, `journey.css`, `journey.js` — same commit | Ch
+         +rome 360 / 768 / 1440 px: fully inside the viewport, no overlap
+         +; hidden under reduced motion. Safari: Lina to re-test |       
+      76 +| D-03 | Manual test, Lina (Safari, 1440 px) | Thin black verti
+         +cal line along the left edge of the pinned road (visible at cha
+         +pter 07). Cause: pinned panels had a 1.5 px `border-left` separ
+         +ator; when a panel is scrolled into place its border sits exact
+         +ly at the screen's left edge. Also, the mobile vertical road li
+         +ne was shown on desktop in the static (reduced-motion) layout. 
+         +| Removed the pinned panel separators. The vertical road line +
+         + coin are hidden at ≥ 900 px except as the horizontal line in p
+         +inned mode. `journey.css` — same commit | Chrome 1440 px pinned
+         + (chapter 07) and 1440 px reduced motion: no vertical line; 360
+         + / 768 px: vertical road still shown |                         
+      77 +| D-04 | Manual test, Lina (Safari, 1440 px) | (a) Empty band a
+         +bove titles of the "Achievements and activities" cards. Cause: 
+         +those titles are `h4` and `base.css` reset only h1–h3, so h4 ke
+         +pt the browser's default ~1.33em top margin. (b) Fixed chapter 
+         +nav overlapped content. Cause: the space reserved for the nav w
+         +as a guessed constant (`--road-foot: 8.5rem`, `--nav-h`), not t
+         +he nav's real height, which varies by browser, font and zoom. |
+         + (a) `h4` reset in `base.css`. (b) `journey.js` measures the na
+         +v (`--nav-space`) on load/resize; the pinned track ends above t
+         +he road line + nav, the page has matching bottom padding, and `
+         +scroll-padding` keeps focused/linked elements clear of the head
+         +er and nav. Same commit | Chrome: h4 margin-top 0; card bottoms
+         + above the nav in all panels at 1280×720 and 1440×790 (kk/ru/en
+         +); body padding = measured nav height at 360 / 768 / 1440 px | 
+      78 +| D-05 | Manual test, Lina (Safari, 1440 px) | Chapter 04: comp
+         +leted-course cards 6–9 cut off and never visible; counter stopp
+         +ed at 5 / 9. Cause: the courses panel's width depended on the b
+         +rowser computing the max-content width of three nested flex row
+         +s whose middle items could shrink (`flex-shrink: 1` + `min-widt
+         +h: 0`), inside a panel that clips overflow. Chrome sized it cor
+         +rectly (4113 px), but Safari/WebKit produced a narrower panel, 
+         +so cards 6–9 were clipped. The counter HUD hides once the panel
+         + has passed, so it looked stuck at 5. Safari diagnosis is from 
+         +the code: WebKit automation was unavailable for this run. | Eve
+         +ry pinned row (panel, body, row, card list) is now a one-row CS
+         +S grid of `max-content` columns with explicit card widths, so p
+         +anel width is the plain sum of card widths in every engine. Saf
+         +ety net: when the visitor scrolls past the whole courses chapte
+         +r, any card not yet counted is collected. Same commit | Chrome 
+         +1280×720 and 1440×790 in kk, ru, en: counter rises 0→9 within c
+         +hapter 04 from the card triggers; all 9 cards plus "Studying no
+         +w" and "Next semester" are fully visible above the nav at some 
+         +point. Safari: Lina to re-test |                               
+      79 
+      80  ## 6. Security and dependability review
+      81 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've fixed all 5 bugs and added them as D-01 to D-05 in docs/testing.md. I
+  checked the fixes in Chrome at 360, 768, 1280×720 and 1440×790, in kk, ru and
+  en. I couldn't run Safari: its remote automation is turned off, and the WebKit
+  test build I tried hangs on this macOS version, so I removed it again. The
+  causes of D-02 and D-05 are therefore worked out from the code, not seen in
+  Safari. Please re-test those two in Safari.
+
+  Root causes and fixes
+
+  D-01: panel content stuck at the top
+  - Cause: pinned panels used align-items: flex-start and filled the whole track
+    height, so everything sat at the top.
+  - Fix: each panel's content is now centred vertically, with safe center so a
+    tall panel is never pushed above the top edge. If the content still doesn't
+    fit, the page switches to the stacked layout.
+
+  D-02: Pause button cut off
+  - Cause: it was a block-level button pushed right with margin-left: auto,
+    inside the full-width marquee band, which clips anything that sticks out.
+    Where it ends up depends on how the browser sizes buttons, and anything
+    extra gets clipped. In Chrome it sat 16 px from the edge, so I couldn't
+    reproduce it there.
+  - Fix: it's now a 44×44 icon button in the header, next to the terminal
+    button. Its label and tooltip come from ui.pauseMotion / ui.playMotion. It's
+    hidden under reduced motion.
+
+  D-03: black vertical line at the left edge
+  - Cause: pinned panels had a 1.5 px left border as a separator. When a panel
+    lines up with the screen, that border sits exactly on the left edge
+    (clearest at 07). Also, the reduced-motion layout on desktop still showed
+    the phone's vertical road.
+  - Fix: I removed the separators. The vertical road now only exists below 900
+    px.
+
+  D-04: empty band above titles, and the nav covering content
+  - Cause (empty band): those card titles are h4, and base.css only reset h1–h3,
+    so h4 kept the browser's default top margin of about 21 px.
+  - Cause (overlap): the space kept free for the nav was a guessed fixed number,
+    not the nav's real height, which varies by browser, font and zoom.
+  - Fix: I added an h4 reset. journey.js now measures the nav as --nav-space,
+    and the pinned track, road line and page bottom padding are all based on
+    that. scroll-padding keeps anything you tab to or link to clear of the
+    header and the nav.
+
+  D-05: course cards 6–9 cut off, counter stuck at 5 / 9
+  - Cause: the courses panel's width depended on the browser working out the
+    natural width of three nested flex rows. Some of the items in those rows
+    were allowed to shrink, and the panel clips overflow. Chrome sized it
+    correctly (4113 px). WebKit very likely sized it narrower, clipping cards
+    6–9. The counter box hides once the chapter has passed, so it looked stuck
+    at 5.
+  - Fix: every row in a pinned panel is now a single-row CSS grid with fixed
+    card widths, so the panel's width is simply the sum of its cards in any
+    browser. As a safety net, any card not yet counted is collected once you've
+    scrolled past the whole chapter. In Chrome the count reaches 9 from the
+    cards themselves in all three languages, before that safety net is needed.
+
+  Files changed: assets/css/journey.css, assets/css/base.css,
+  assets/js/journey.js, index.html, docs/testing.md.
+
+  How to re-test in Safari at 1440 px
+
+  1. D-01: step through chapters 02–07. Each one should be centred between the
+     header and the road line.
+  2. D-02: the pause button (❚❚) sits next to >_ in the header. Click it: the
+     marquee and badge stop, and the label becomes "Play animation". Check this
+     at 360 px too.
+  3. D-03: go to chapter 07. There should be no vertical line at the left edge.
+     Then turn on reduced motion (System Settings → Accessibility → Display →
+     Reduce motion) and reload: the left-hand road line should be gone at 1440
+     px.
+  4. D-04: in chapter 02, the activities card titles start right at the top
+     padding. No card text should ever sit behind the bottom nav.
+  5. D-05: scroll slowly through chapter 04 in kk, ru and en. All 9 cards,
+     "Studying now" and "Next semester" should go past fully visible, and the
+     counter should reach 9 / 9 while you're still in the chapter.
+
+  If you turn on Safari → Develop → Allow Remote Automation, I can run these
+  checks in real Safari myself next time.
+
+  Suggested commit message, together with the earlier iteration-2 commits:
+  fix(journey): centre pinned panels, header pause button, desktop road line, h4
+  spacing, nav clearance, courses layout (D-01…D-05)
+
+❯ Bug D-06 (add to docs/testing.md): in the pinned desktop track, chapters
+  wider than the viewport (02 School, 04 Courses) can't be fully seen. I
+  recorded it in Chrome on a MacBook trackpad:
+  - Swiping left/right with two fingers does not move the track. Instead Chrome
+  runs its "swipe to go back" gesture (the whole page slides away and the
+  previous page/new tab appears behind it).
+  - The → key (and PageDown, and ↓ in pinned mode) jumps straight from 02 to
+  the start of 03, so the right part of 02 is skipped. Same for 04 → 05.
+  - Only normal vertical two-finger scrolling moves the track.
+    Cause found in journey.js: onKey() maps ArrowRight/PageDown and pinned-mode
+  ArrowDown/ArrowUp to step(), which goes to the next chapter's start.
+
+  Please fix:
+  1. ArrowDown/ArrowUp must NOT be hijacked: let the browser scroll normally
+  (the track moves smoothly).
+  2. ArrowRight/PageDown and ArrowLeft/PageUp move by "stops": inside a panel
+  wider than the viewport, first move about 80% of the viewport width at a time
+  until the panel's right edge is visible, then go to the next chapter. Same
+  in reverse.
+  3. In pinned mode, while the pointer is over the road: a horizontal
+  wheel/trackpad gesture (deltaX, and Shift+wheel) scrolls the page vertically
+  by the same amount, so swiping left/right moves the track. Use a non-passive
+  wheel listener and preventDefault only for mostly-horizontal gestures, and
+  set overscroll-behavior-x: none on html/body in pinned mode so Chrome's
+  back-swipe doesn't fire there. Don't block normal vertical scrolling.
+  4. Add a small hint while a panel still has hidden content to its right: a
+  soft fade on the right edge plus a "→" scroll cue (decorative, aria-hidden;
+  off under reduced motion).
+  5. Chapter-nav buttons still jump to a chapter's start — that's fine.
+     Then tell me the root cause, what you changed and how to re-test with the
+  keyboard, mouse wheel and trackpad.
+
+⏺ I'll read the current keyboard and scroll code in journey.js first.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Found the cause, plus a second one: the road is overflow: clip, so a
+  horizontal swipe has nothing to scroll and Chrome runs its back gesture. I'm
+  starting on the five changes with the hint markup next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+❯ Extra for D-06: when I swipe left/right on the trackpad, Chrome runs its
+  "swipe back" navigation gesture instead of moving the track (the page slides
+  away). In pinned mode, while the pointer is over the road, convert
+  mostly-horizontal wheel gestures (deltaX) into vertical page scroll with a
+  non-passive wheel listener + preventDefault, and set overscroll-behavior-x:
+  none on html/body so the back-swipe can't fire.
+
+⏺ Your new message repeats item 3, which is already part of this fix, so I'll
+  carry on. Next, journey.js:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Next the CSS: overscroll-behavior-x in pinned mode and the fade-and-arrow
+  hint.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The hint arrow loops forever, so the existing pause button (WCAG 2.2.2) should
+  stop it too:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'll add wheel-event support to the test driver, then run a key-by-key walk
+  through the track:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The keys now behave as specified: the 02 move stops at the visible right edge
+  before reaching 03, 04 moves in 80% steps before 05, PageUp enters wide panels
+  from the right, and ↓ is no longer intercepted. Next I'll test real wheel
+  events: horizontal over the road, vertical, Shift+wheel, and horizontal
+  outside the road. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Every wheel case is handled now, and I'm taking a screenshot of the hint plus
+  a regression check in the stacked modes next. · summary
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The fade hint works, but the counter box is missing from this deep-link
+  screenshot. I'm checking whether that's real or just screenshot timing.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ The HUD stays hidden after a #courses deep link even with a small scroll,
+  because the page-load refresh leaves ScrollTrigger's toggleClass unapplied.
+  I'm setting the class from the trigger's active state and re-syncing it on
+  every refresh. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Still hidden on the first load. I'll inspect that trigger's state directly:
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Every containerAnimation trigger (the 9 cards plus the HUD) comes out as 0–0
+  after a deep link. I'll compare with a load without a hash:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ ScrollTrigger's start/end values for containerAnimation triggers read 0–0, so
+  my HUD re-sync and catch-up logic was comparing against meaningless numbers.
+  I'm switching to driving everything from the track's x position and looking at
+  setupPinned first. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The safety net now runs on every frame once you're past the courses chapter,
+  so it needs to return early when everything is already collected:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the full re-check: deep links, the counter progression in all three
+  languages, keys, wheel, and the other modes.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Everything passes now, including the deep-link counts and keyboard stops at
+  1280 in kk. A final regression run of the wheel conversion and stacked modes
+  is next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Everything passes and there were no console errors. Now the defects table. I'm
+  adding D-06, plus the deep-link HUD and counter bug I found while testing it,
+  as D-07:
+
+⏺ Update(docs/testing.md)
+  ⎿  Added 2 lines
+      76  | D-03 | Manual test, Lina (Safari, 1440 px) | Thin black verti
+          cal line along the left edge of the pinned road (visible at cha
+          pter 07). Cause: pinned panels had a 1.5 px `border-left` separ
+          ator; when a panel is scrolled into place its border sits exact
+          ly at the screen's left edge. Also, the mobile vertical road li
+          ne was shown on desktop in the static (reduced-motion) layout.
+          | Removed the pinned panel separators. The vertical road line +
+           coin are hidden at ≥ 900 px except as the horizontal line in p
+          inned mode. `journey.css` — same commit | Chrome 1440 px pinned
+           (chapter 07) and 1440 px reduced motion: no vertical line; 360
+           / 768 px: vertical road still shown |
+      77  | D-04 | Manual test, Lina (Safari, 1440 px) | (a) Empty band a
+          bove titles of the "Achievements and activities" cards. Cause:
+          those titles are `h4` and `base.css` reset only h1–h3, so h4 ke
+          pt the browser's default ~1.33em top margin. (b) Fixed chapter
+          nav overlapped content. Cause: the space reserved for the nav w
+          as a guessed constant (`--road-foot: 8.5rem`, `--nav-h`), not t
+          he nav's real height, which varies by browser, font and zoom. |
+           (a) `h4` reset in `base.css`. (b) `journey.js` measures the na
+          v (`--nav-space`) on load/resize; the pinned track ends above t
+          he road line + nav, the page has matching bottom padding, and `
+          scroll-padding` keeps focused/linked elements clear of the head
+          er and nav. Same commit | Chrome: h4 margin-top 0; card bottoms
+           above the nav in all panels at 1280×720 and 1440×790 (kk/ru/en
+          ); body padding = measured nav height at 360 / 768 / 1440 px |
+      78  | D-05 | Manual test, Lina (Safari, 1440 px) | Chapter 04: comp
+          leted-course cards 6–9 cut off and never visible; counter stopp
+          ed at 5 / 9. Cause: the courses panel's width depended on the b
+          rowser computing the max-content width of three nested flex row
+          s whose middle items could shrink (`flex-shrink: 1` + `min-widt
+          h: 0`), inside a panel that clips overflow. Chrome sized it cor
+          rectly (4113 px), but Safari/WebKit produced a narrower panel,
+          so cards 6–9 were clipped. The counter HUD hides once the panel
+           has passed, so it looked stuck at 5. Safari diagnosis is from
+          the code: WebKit automation was unavailable for this run. | Eve
+          ry pinned row (panel, body, row, card list) is now a one-row CS
+          S grid of `max-content` columns with explicit card widths, so p
+          anel width is the plain sum of card widths in every engine. Saf
+          ety net: when the visitor scrolls past the whole courses chapte
+          r, any card not yet counted is collected. Same commit | Chrome
+          1280×720 and 1440×790 in kk, ru, en: counter rises 0→9 within c
+          hapter 04 from the card triggers; all 9 cards plus "Studying no
+          w" and "Next semester" are fully visible above the nav at some
+          point. Safari: Lina to re-test |
+      79 +| D-06 | Manual test, Lina (Chrome, MacBook trackpad) | Pinned 
+         +track: chapters wider than the screen (02 School, 04 Courses) c
+         +ould not be fully seen. → / PageDown (and ↓ in pinned mode) jum
+         +ped from the start of 02 straight to the start of 03 (same 04 →
+         + 05), skipping the right part. A two-finger horizontal swipe di
+         +d not move the track; Chrome ran its "swipe back" navigation in
+         +stead. Cause: `onKey()` in `journey.js` sent ArrowRight/PageDow
+         +n and pinned ArrowDown/ArrowUp to `step()`, which always goes t
+         +o the next chapter's start. The track only reacts to vertical s
+         +croll and the road clips overflow, so nothing used a horizontal
+         + gesture and Chrome treated it as an overscroll, i.e. "go back"
+         +. | ↑/↓ are no longer intercepted (native scrolling moves the t
+         +rack). In pinned mode, →/PageDown and ←/PageUp move by stops: i
+         +nside a panel wider than the screen, about 80 % of the screen w
+         +idth at a time until its right edge is visible, then to the nex
+         +t chapter; backwards the same, entering the previous panel at i
+         +ts right end. A non-passive `wheel` listener on the road turns 
+         +mostly-horizontal gestures (deltaX, Shift+wheel) into vertical 
+         +page scroll 1:1 and calls `preventDefault` only for those. `ove
+         +rscroll-behavior-x: none` on html/body in pinned mode. Right-ed
+         +ge fade + "→" cue (aria-hidden, paused by the pause button, off
+         + under reduced motion) while the current panel has hidden conte
+         +nt to the right. Chapter-nav buttons still jump to a chapter's 
+         +start. `journey.js`, `journey.css`, `index.html` — commit: `fix
+         +(journey): keyboard stops, horizontal swipe and edge hint in th
+         +e pinned track (D-06, D-07)` | Chrome 1280×720 (kk) and 1440×79
+         +0 (en): → from 02 shows its right end (x 496 / 656) before 03; 
+         +04 moves in stops 3376→4528→5680→6048 before 05; PageUp reverse
+         +s; ↓ not intercepted. Wheel: deltaX ±300/−120 over the road mov
+         +es the page 1:1, deltaY stays native, Shift+wheel converts, ges
+         +tures over the header are left alone. Stacked layouts: PageDown
+         + still changes chapter, no horizontal page scro … [+47 chars]  
+      80 +| D-07 | AI test run (Claude Code, Chrome headless) while re-te
+         +sting D-06 | After a deep link such as `?lang=kk#courses`, the 
+         +courses counter HUD stayed hidden, and "already passed" cards w
+         +ere not counted on refresh. Cause: the pinned-mode card and HUD
+         + triggers used ScrollTrigger `containerAnimation`, and the refr
+         +esh code compared `window.scrollY` against those triggers' `sta
+         +rt`/`end`, which read 0 for container-animation triggers. The r
+         +e-sync after a refresh was therefore wrong. | Removed the conta
+         +iner-animation triggers. The track tween's `onUpdate` (and ever
+         +y refresh) now uses the track's visible x in layout pixels to c
+         +ollect cards (left edge reaches 85 % of the screen), show the H
+         +UD while the courses panel is on screen, run the D-05 safety ne
+         +t and toggle the D-06 hint. Same commit as D-06 | Chrome: `#cou
+         +rses` deep link shows the HUD with 3 / 9 (cards on screen); `#p
+         +rojects` deep link shows 9 / 9; counter still rises 0→9 while s
+         +crolling in en/kk/ru |                                         
+      81 
+      82  ## 6. Security and dependability review
+      83 
+
+⏺ D-06 is fixed and tested in headless Chrome at 1280×720 (kk) and 1440×790
+  (en). While testing it I found a related bug, which I fixed and logged as
+  D-07. Both are in the defects table in docs/testing.md. Your extra note about
+  swipe-back was already item 3 of this fix. I couldn't trigger Chrome's real
+  swipe-back gesture in a headless browser, so please confirm that part on your
+  trackpad.
+
+  Root cause (D-06)
+
+  - Keyboard: as you found, onKey() sent →/PageDown, and ↓/↑ in pinned mode, to
+    step(), which always goes to the next chapter's start. Anything in a wide
+    panel past the first screen was skipped.
+  - Trackpad: the track only moves with vertical scrolling, and the road clips
+    its overflow. Nothing on the page used a horizontal swipe, so Chrome treated
+    it as an overscroll and ran "swipe back".
+
+  What changed
+
+  - ↓/↑ are left to the browser. Normal scrolling moves the track smoothly.
+  - →/PageDown and ←/PageUp move by stops in pinned mode.
+    - Inside a panel wider than the screen they move about 80 % of the screen
+      width at a time until the panel's right edge is visible, then go to the
+      next chapter.
+    - Going back works the same way in reverse, entering the previous panel at
+      its right end.
+    - Quick repeated presses add up instead of restarting from the current
+      position.
+    - In the stacked layouts they still change whole chapters.
+  - Horizontal swipes move the track.
+    - In pinned mode a non-passive wheel listener on the road turns
+      mostly-horizontal gestures (deltaX, and Shift+wheel) into the same amount
+      of vertical scroll. It calls preventDefault only for those gestures.
+    - Ctrl+wheel (pinch zoom) and vertical scrolling are untouched.
+    - overscroll-behavior-x: none is set on html and body in pinned mode, so the
+      back-swipe can't start.
+  - New hint at the right edge. A soft fade with a "→" circle shows while the
+    current panel still has content to the right. It's hidden from screen
+    readers, stops with the header pause button, and is off under reduced
+    motion.
+  - Chapter-nav buttons still jump to a chapter's start.
+  - D-07, found while testing. After a deep link such as ?lang=kk#courses, the
+    counter box stayed hidden and cards you'd already passed weren't counted.
+    - The cause was my refresh code: it compared the scroll position with the
+      start/end values of ScrollTrigger's horizontal-track triggers, and those
+      read 0.
+    - I removed those triggers. The track's actual horizontal position on each
+      frame now drives the card counter, the counter box, the 9 / 9 safety net
+      and the hint.
+
+  Files changed: assets/js/journey.js, assets/css/journey.css, index.html,
+  docs/testing.md.
+
+  How to re-test (Chrome or Safari, about 1280–1440 px wide)
+
+  Keyboard, with focus not in the form:
+  1. Click "Start the journey". In 02, press →: the track should first slide to
+     show the right end of 02, and only the next → goes to 03.
+  2. In 04, → should move through the cards in about three steps, then on to
+     "Studying now", "Next semester" and the skills, and only then to 05. The
+     counter should reach 9 / 9 on the way.
+  3. ←/PageUp go back the same way, entering 04 at its right end.
+  4. ↓/↑ scroll smoothly and never jump a whole chapter.
+
+  Mouse wheel
+  5. The normal wheel moves the track as before.
+  6. Shift+wheel over the road also moves it.
+
+  Trackpad
+  7. A two-finger swipe left or right over the road moves the track in that
+  direction. The page should never slide away, and no back or new-tab view
+  should appear.
+  8. Vertical two-finger scrolling still works as usual.
+
+  Hint
+  9. The "→" circle and fade show in 02, 04, 05 and 06 while there's more to the
+  right, and disappear once each panel's right edge is visible.
+
+  Deep link (D-07)
+  10. Open ?lang=kk#courses: the counter box shows at the top right.
+
+  Regression checks
+  - At 360 and 768 px, and with reduced motion: PageDown still changes chapter,
+    nothing moves sideways, and there's no hint.
+
+  Suggested commit message:
+  fix(journey): keyboard stops, horizontal swipe and edge hint in the pinned
+  track (D-06, D-07)
