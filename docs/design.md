@@ -232,6 +232,14 @@ classDiagram
 - *Why:* it protects privacy (no photo), is original (not a copy of a game character) and matches the brand colours.
 - *Trade-off:* it feels less personal than a portrait. The hobbies and future chapters carry the personality instead.
 
+**DD-07: Editorial Motion as the visual direction, instead of Night Road (cinematic) or Pixel Quest (game).**
+- *How it was chosen:* three interactive mockups of the home page were made (2 Dec 2026), and Lina picked option C.
+  The reference is in `docs/design-reference/editorial-motion.dc.html`.
+- *Why:* it stays readable at every width and in all three languages (pixel fonts often lack Kazakh letters such as ә, қ, ң).
+  It needs no large illustrated scenes, so it's lighter and faster, and it still feels distinctive through type, motion and micro-interactions.
+- *Trade-off:* it's less playful than a game-style site. The very large display type also needs fluid sizing so long Kazakh and Russian words don't overflow.
+  Some effects (cursor follower, magnetic buttons, tilt) don't exist on touch devices, so mobile relies on reveals and the vertical road.
+
 ## 5. Reuse and licensing
 
 | Reused component | License | Where |

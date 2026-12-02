@@ -48,7 +48,7 @@ Project: personal website of Lina Kaldanova · Course: Software Engineering, TSI
 | FR-06 | A section presents hobbies, achievements and extracurricular activities (volunteering, math competitions). | Must |
 | FR-07 | A Future section presents study and career plans, including the IT-and-business course path. | Must |
 | FR-08 | A Contact section offers a validated form that opens a pre-filled email, a copy-email button, and LinkedIn and GitHub links. A privacy statement page is linked from every page. | Must |
-| FR-09 | The home page is an interactive scroll-driven journey of 8 chapters. The LK monogram moves along a road, a chapter navigation is shown, and a counter shows collected courses. | Should |
+| FR-09 | The home page is an interactive scroll-driven journey of 8 chapters in the Editorial Motion style. It has an animated hero name, a skills marquee, a pinned horizontal chapter track on desktop (vertical on mobile), a progress road with the LK coin, a chapter navigation and a course counter. | Should |
 | FR-10 | A classic view shows the same content without animation. It's reachable from every page's navigation and from a "skip the journey" link. | Must |
 | FR-11 | A terminal opens from a header button or the `` ` `` key. It supports `help`, `about`, `education`, `courses`, `projects`, `skills`, `hobbies`, `future`, `contact`, `lang`, `clear` and `exit`, plus easter eggs, with output in the current language. Clickable command chips work on touch devices. | Should |
 | FR-12 | A 404 page in the current language links back to the journey and the classic view. | Must |

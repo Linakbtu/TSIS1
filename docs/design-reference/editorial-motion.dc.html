@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C · Editorial Motion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;800&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7A1F3D}a:hover{color:#1E3A6E}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes up{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+.spin{animation:spin 14s linear infinite}
+.marq{animation:marq 26s linear infinite}
+.up{animation:up 1.1s cubic-bezier(.16,1,.3,1) both}
+.card{transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s}.card:hover{transform:perspective(900px) rotateX(5deg) rotateY(-7deg) translateY(-8px);box-shadow:18px 24px 0 #B9A6E0}
+.cta{transition:transform .3s cubic-bezier(.16,1,.3,1),background .3s}.cta:hover{transform:scale(1.06);background:#1E3A6E}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div onMouseMove="{{ move }}" style="position: relative; width: 100%; height: 1000px; overflow: hidden; background: #FBF6F0; color: #1F1A24; font-family: Inter, system-ui, sans-serif">
+  <div aria-hidden="true" style="{{ cursor }}"></div>
+
+  <header style="max-width: 1240px; margin: 0 auto; padding: 28px 40px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap">
+    <div style="display: flex; align-items: center; gap: 28px">
+      <div style="font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 22px; color: #7A1F3D">LK©</div>
+      <nav style="display: flex; gap: 22px; font-size: 15px; font-weight: 600">
+        <a href="#" style="text-decoration: none">{{ t.nav1 }}</a>
+        <a href="#" style="text-decoration: none; color: #1F1A24">{{ t.nav2 }}</a>
+        <a href="#" style="text-decoration: none; color: #1F1A24">{{ t.nav3 }}</a>
+      </nav>
+    </div>
+    <div style="display: flex; gap: 6px; align-items: center">
+      <sc-for list="{{ langs }}" as="l" hint-placeholder-count="3">
+        <button onClick="{{ l.pick }}" style="{{ l.style }}">{{ l.label }}</button>
+      </sc-for>
+      <button aria-label="Open terminal" style="margin-left: 6px; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #1F1A24; background: transparent; font-family: monospace; font-size: 14px; cursor: pointer">&gt;_</button>
+    </div>
+  </header>
+
+  <main style="position: relative; max-width: 1240px; margin: 0 auto; padding: 24px 40px 0">
+    <p style="margin: 0 0 18px; font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #1E3A6E">(01) — {{ t.kicker }}</p>
+    <h1 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 150px; line-height: .88; letter-spacing: -0.045em; color: #1F1A24">
+      <span style="display: block; overflow: hidden"><span class="up" style="display: block">{{ t.first }}</span></span>
+      <span style="display: block; overflow: hidden"><span class="up" style="display: block; color: #7A1F3D; animation-delay: .12s">{{ t.last }}</span></span>
+    </h1>
+
+    <div aria-hidden="true" style="position: absolute; right: 48px; top: 40px; width: 190px; height: 190px">
+      <svg class="spin" viewBox="0 0 200 200" style="width: 190px; height: 190px">
+        <defs><path id="ring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"></path></defs>
+        <text style="font: 600 15px Inter, sans-serif; letter-spacing: 3px; fill: #1E3A6E"><textPath href="#ring">{{ t.ring }}</textPath></text>
+      </svg>
+      <div style="position: absolute; inset: 55px; border-radius: 50%; background: #7A1F3D; display: flex; align-items: center; justify-content: center; font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 28px; color: #FBF6F0">LK</div>
+    </div>
+
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; margin-top: 30px">
+      <p style="margin: 0; max-width: 520px; font-size: 19px; line-height: 1.55; color: #3A3342">{{ t.intro }}</p>
+      <a href="#" class="cta" style="display: inline-flex; align-items: center; justify-content: center; width: 150px; height: 150px; border-radius: 50%; background: #7A1F3D; color: #FBF6F0; font-weight: 600; text-align: center; text-decoration: none; font-size: 16px; line-height: 1.3; padding: 18px; box-sizing: border-box">{{ t.cta }} ↘</a>
+    </div>
+  </main>
+
+  <div aria-hidden="true" style="margin-top: 40px; background: #1E3A6E; color: #FBF6F0; overflow: hidden; padding: 18px 0; transform: rotate(-1.2deg)">
+    <div class="marq" style="display: flex; width: max-content; gap: 40px; font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 30px; white-space: nowrap">
+      <sc-for list="{{ ticker }}" as="w" hint-placeholder-count="16"><span>{{ w }} <span style="color: #B9A6E0">✦</span></span></sc-for>
+    </div>
+  </div>
+
+  <section style="max-width: 1240px; margin: 44px auto 0; padding: 0 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <sc-for list="{{ cards }}" as="c" hint-placeholder-count="3">
+      <article class="card" onMouseEnter="{{ c.grow }}" onMouseLeave="{{ c.shrink }}" style="background: #FFFFFF; border: 1.5px solid #1F1A24; border-radius: 20px; padding: 24px; min-height: 170px; box-sizing: border-box; box-shadow: 8px 10px 0 #1F1A24">
+        <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #7A1F3D">{{ c.tag }}</p>
+        <h2 style="margin: 10px 0 8px; font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.02em">{{ c.title }}</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3A3342">{{ c.text }}</p>
+      </article>
+    </sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lang: 'en', mx: -100, my: -100, big: false };
+  }
+  renderVals() {
+    const T = {
+      en: { nav1: 'Journey', nav2: 'Classic view', nav3: 'Privacy', kicker: 'Information Systems · KBTU · Almaty', first: 'LINA', last: 'KALDANOVA', ring: '3RD-YEAR STUDENT • KBTU • ALMATY • INFORMATION SYSTEMS • ', intro: "My road goes from a school in Kaskelen, through IT at KBTU, toward a master's degree in management.", cta: 'Start the journey',
+        cards: [['Completed · team of 3', 'MoodFlix', 'Movies picked by mood: watchlist, ratings, reviews. Angular + Django REST.'], ['In progress · team', 'AlmaPass', 'Almaty events with QR check-in and NFT proof of attendance.'], ['KBTU · 2024 →', '9 courses', 'Completed so far — 6 more this autumn, 5 next spring.']] },
+      ru: { nav1: 'Путешествие', nav2: 'Классический вид', nav3: 'Конфиденциальность', kicker: 'Информационные системы · КБТУ · Алматы', first: 'ЛИНА', last: 'КАЛДАНОВА', ring: 'СТУДЕНТКА 3 КУРСА • КБТУ • АЛМАТЫ • ИНФОРМАЦИОННЫЕ СИСТЕМЫ • ', intro: 'Мой путь ведёт от школы в Каскелене через IT в КБТУ к магистратуре по менеджменту.', cta: 'Начать путешествие',
+        cards: [['Завершён · команда из 3', 'MoodFlix', 'Фильмы по настроению: списки, оценки, отзывы. Angular + Django REST.'], ['В разработке · команда', 'AlmaPass', 'События Алматы с QR-регистрацией и NFT как подтверждением посещения.'], ['КБТУ · с 2024', '9 курсов', 'Уже пройдено — ещё 6 этой осенью и 5 весной.']] },
+      kk: { nav1: 'Саяхат', nav2: 'Классикалық көрініс', nav3: 'Құпиялылық', kicker: 'Ақпараттық жүйелер · ҚБТУ · Алматы', first: 'ЛИНА', last: 'КАЛДАНОВА', ring: '3-КУРС СТУДЕНТІ • ҚБТУ • АЛМАТЫ • АҚПАРАТТЫҚ ЖҮЙЕЛЕР • ', intro: 'Менің жолым Қаскелеңдегі мектептен басталып, ҚБТУ-дегі IT арқылы менеджмент магистратурасына қарай жалғасады.', cta: 'Саяхатты бастау',
+        cards: [['Аяқталған · 3 адам', 'MoodFlix', 'Көңіл-күйге қарай фильмдер: тізім, баға, пікір. Angular + Django REST.'], ['Әзірленуде · команда', 'AlmaPass', 'Алматы іс-шаралары: QR арқылы тіркелу және қатысуды растайтын NFT.'], ['ҚБТУ · 2024 жылдан', '9 курс', 'Аяқталды — осы күзде тағы 6, көктемде 5.']] }
+    };
+    const t = T[this.state.lang];
+    const words = ['Python', 'C++', 'Java', 'Django', 'Databases', 'Web Development', 'IT Audit', 'Algorithms'];
+    const big = this.state.big;
+    const size = big ? 90 : 26;
+    const langs = [['kk', 'ҚАЗ'], ['ru', 'RU'], ['en', 'EN']].map(([code, label]) => {
+      const on = this.state.lang === code;
+      return { label, pick: () => this.setState({ lang: code }), style: `min-width: 48px; height: 44px; padding: 0 12px; border-radius: 999px; cursor: pointer; font: 600 14px Inter, sans-serif; border: 1.5px solid #1F1A24; color: ${on ? '#FBF6F0' : '#1F1A24'}; background: ${on ? '#1F1A24' : 'transparent'}` };
+    });
+    return {
+      t, langs,
+      ticker: words.concat(words),
+      cards: t.cards.map(([tag, title, text]) => ({ tag, title, text, grow: () => this.setState({ big: true }), shrink: () => this.setState({ big: false }) })),
+      cursor: `position: absolute; z-index: 20; pointer-events: none; left: 0; top: 0; width: ${size}px; height: ${size}px; border-radius: 50%; background: #B9A6E0; mix-blend-mode: multiply; opacity: .85; transform: translate(${this.state.mx - size / 2}px, ${this.state.my - size / 2}px); transition: width .3s, height .3s`,
+      move: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ mx: e.clientX - r.left, my: e.clientY - r.top }); },
+      grow: () => this.setState({ big: true }),
+      shrink: () => this.setState({ big: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

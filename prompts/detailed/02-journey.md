@@ -1,37 +1,44 @@
-# Prompt 02 — The journey (iteration 2) · Implementation
+# Prompt 02 — The journey in the Editorial Motion style (iteration 2) · Implementation
 
 ---
 
-Iteration 2, task 1: turn `index.html` into the interactive "Road" journey. Re-read `AGENTS.md` (concept table, palette, constraints) and `docs/design.md` (wireframes, DD-05, DD-06).
+Iteration 2, task 1: turn `index.html` into the interactive "Road" journey in the **Editorial Motion** style Lina chose.
+
+**Context. Read first:**
+- `AGENTS.md`: the "Concept" section has the section table, look and interactions.
+- `docs/design-reference/editorial-motion.dc.html`: the visual reference for the hero, marquee and cards.
+  It's a mockup made in a design tool, so **don't copy its runtime syntax** (`{{ }}`, `<x-dc>`, `<sc-for>`, `DCLogic`).
+  Reproduce its look with our own HTML, CSS and JS, and take every text from `content/*.js`.
+- `docs/design.md` (DD-05, DD-07) and `docs/requirements.md` (FR-09, AC-05, AC-07, AC-12).
 
 **Setup**
 - Download GSAP 3 core and ScrollTrigger (minified UMD builds from the official `gsap` npm package or gsap.com) into `assets/vendor/`.
-  If you can't download, tell me exactly which files to put there and where to get them. Fill in the version and license in `THIRD_PARTY.md`.
-- Load them with `defer` only on `index.html`.
+  If you can't download, tell me exactly which files to put where and continue. Fill in the version and license in `THIRD_PARTY.md`.
+  Load them with `defer` on `index.html` only.
 
-**Scenes (original inline SVG and CSS only, no external images, no copyrighted characters or logos)**
-- One continuous road crosses all 8 chapters. The **LK monogram coin** (burgundy circle, cream "LK") rolls along it. It rotates as it moves and squashes slightly on "landing" at each chapter.
-- Draw simple layered, parallax-friendly scenes per chapter (background mountains, midground buildings or trees, foreground road):
-  `start` morning sky and distant Almaty-style mountains · `school` steppe and a small school building · `kbtu` a city skyline and a large university building (generic, not the real KBTU logo) ·
-  `courses` floating course cards above the road · `projects` a cinema screen showing mood emojis (MoodFlix) and event tickets with a QR pattern (AlmaPass) ·
-  `hobbies` lilac evening with music notes, a small oven with a cake, a TV · `future` burgundy sunset with Italian cypress trees and a plane trail · `contact` a postcard with a stamp holding the contact form.
-- The sky colour is interpolated across the journey: morning blue → day → lilac evening → burgundy sunset → night blue at the contact chapter.
-- Text cards must stay readable on every sky colour, with contrast of at least 4.5:1.
-
-**Behaviour**
-- Use `gsap.matchMedia()` with 3 contexts:
-  - **Desktop (≥ 900 px, motion OK):** pin the journey and scrub a horizontal timeline as the user scrolls vertically. Add parallax layers. Chapter cards reveal as they enter.
-  - **Mobile (< 900 px, motion OK):** vertical layout. The road winds down the page and the coin follows it with ScrollTrigger. Use no horizontal scroll at all.
-  - **Reduced motion:** no pinning, no scrub, no parallax. Show static stacked sections with the coin shown once in the hero.
-- **Course collection (AC-07):** each completed course card "flies" into a small inventory when it comes into view. The counter uses `ui.coursesCollected` and goes 0 → 9 / 9.
-  The counter is an `aria-live="polite"` region, but announce only at the end of the chapter so screen readers aren't spammed.
-- **Chapter nav:** 8 buttons with `aria-label` from `ui.goToChapter`, an active state and `aria-current="step"`. Clicking one scrolls to the chapter (works in all 3 modes).
-  The arrow keys and PageUp/PageDown move between chapters when focus isn't inside a form field.
-- Switching language (`lk:langchange`) re-renders text without breaking ScrollTrigger. Call `ScrollTrigger.refresh()` after re-rendering.
-- If GSAP fails to load, fall back to the reduced-motion layout. Nothing should be blank.
-- Keep `index.html` and every JS file well under 1 MB, and aim for 60 fps. Animate only `transform` and `opacity`.
+**Build**
+1. **Hero (`#start`).** Copy the reference's look: the kicker line, the giant two-line name (first name ink, surname burgundy) and the circular-text badge with "LK" in the centre.
+   Add the intro and the round burgundy "Start the journey ↘" button, which scrolls to `#school`.
+   Use fluid type (`clamp()`) so the surname fits at 360 px in all three languages.
+   The badge ring text comes from content: add the keys to **all three** content files with the same meaning, and tell me which keys you added.
+2. **Marquee band.** Under the hero, add a blue band tilted −1.2° with an endless ticker of `skills.items` and the completed course names, separated by ✦.
+   It's decorative, so use `aria-hidden="true"`. The same information must also exist as real text in the courses chapter.
+3. **The road (`#school` … `#future`).**
+   - **Desktop (≥ 900 px, motion allowed):** pin the section and scrub a horizontal track of 6 chapter panels with ScrollTrigger as the user scrolls vertically.
+   - **Each panel:** a huge outlined chapter number (02…07, CSS text-stroke), a place label, a title, text and outlined cards with hard offset shadows, in the reference's style.
+   - **Progress road:** a thin line along the bottom of the pinned area. The burgundy **LK coin** rolls (translate + rotate) along it in sync with the scroll.
+   - **Courses panel (AC-07):** each completed course card animates into a small "collected" row as it comes into view. The counter uses `ui.coursesCollected` and goes 0 → 9 / 9.
+     It's an `aria-live="polite"` region that announces only when the count reaches 9.
+   - **Mobile (< 900 px):** no pinning and no horizontal scroll. Panels stack vertically, the road is a vertical line on the left, and the coin moves down it with scroll.
+   - **Reduced motion:** no pinning, scrubbing or rolling. Show static stacked panels with all content visible, and show the counter as 9 / 9.
+4. **Contact (`#contact`):** keep the existing postcard form and restyle it as an outlined card with an offset shadow and a "stamp".
+5. **Chapter nav:** keep the 8 buttons with an active state and `aria-current="step"`. They scroll to the right chapter in all three modes, including the right position inside the pinned horizontal track.
+   The arrow keys and PageUp/PageDown move between chapters when focus isn't in a form field.
+6. **Robustness:** use `gsap.matchMedia()` for the 3 modes. Re-render on `lk:langchange`, then call `ScrollTrigger.refresh()`.
+   If GSAP fails to load, use the reduced-motion layout so nothing is blank. Animate only `transform` and `opacity`, and keep every file well under 1 MB.
 
 **Acceptance criteria:** AC-01 (still true), AC-05, AC-07, AC-12, FR-09, NFR-01 and NFR-03.
+Leave the cursor follower, magnetic buttons, card tilt and fonts for a later task (prompt 04).
 
-Show a short plan first and wait for my OK. When done, list how to test each AC at 360, 768 and 1280 px and with reduced motion emulated in DevTools.
+Show a short plan first and wait for my OK. When done, tell me how to test each AC at 360, 768 and 1280 px and with reduced motion emulated in DevTools.
 Also suggest commit messages.

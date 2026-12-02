@@ -6,8 +6,8 @@ Every item used on the site must be listed here with its source, version and lic
 |---|---|---|---|---|
 | GSAP (core) | TODO (e.g. 3.13.x) | https://gsap.com / npm `gsap` | GSAP Standard "No Charge" License, https://gsap.com/standard-license (free, including commercial use) | animations |
 | GSAP ScrollTrigger | same as core | same | same | scroll-driven journey |
-| Heading font | TODO | TODO (Google Fonts download) | SIL Open Font License 1.1 | headings (must support Kazakh Cyrillic) |
-| Body font | TODO | TODO | SIL Open Font License 1.1 | body text |
+| Inter Tight | TODO | Google Fonts | SIL Open Font License 1.1 | display headings (Cyrillic Extended) |
+| Inter | TODO | Google Fonts | SIL Open Font License 1.1 | body text (Cyrillic Extended) |
 | Monospace font | TODO | TODO | SIL Open Font License 1.1 | terminal |
 
 ## Original assets

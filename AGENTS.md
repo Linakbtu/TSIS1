@@ -4,28 +4,37 @@ Personal website of **Lina Kaldanova**, a 3rd-year Information Systems student a
 It's built for the KBTU Software Engineering assignment **TSIS #01**, due **6 December 2026, 23:59**.
 Every requirement, design choice, claim and line of code must be traceable and explainable. Lina owns all of it.
 
-## Concept: "The Road"
+## Concept: "The Road", in the Editorial Motion style
 
-The home page is a **scroll-driven journey**, loosely like a side-scrolling game level but original.
-A burgundy **"LK" monogram coin** (no photo of Lina) rolls along a road through 8 chapters:
+Lina chose this visual direction on 2 Dec 2026 from three explored options (A Night Road, B Pixel Quest, C Editorial Motion).
+**Visual reference:** `docs/design-reference/editorial-motion.dc.html`.
+It's a design mockup, not production code. Its `{{ }}` holes, `<x-dc>`, `<sc-for>` and `DCLogic` belong to the mockup tool.
+Match its look (layout, type, colours, borders, shadows, motion), but rebuild it with the site's own HTML, CSS, JS and `content/*.js` text.
 
-| # | Chapter id | Scene (original SVG/CSS, no copyrighted art) | Content section |
+**Look:** an Awwwards-style editorial page. Cream background, giant tight display type, 1.5 px ink outlines, hard offset shadows,
+and burgundy / blue / lilac accents. The fonts are **Inter Tight 800** (display) and **Inter** (body), both self-hosted with Cyrillic Extended.
+
+**Home page (`index.html`), in order:**
+
+| # | Section id | What it looks like | Content |
 |---|---|---|---|
-| 1 | `start` | Morning sky, Almaty mountains far away | `hero` |
-| 2 | `school` | Steppe and a small-town school (Kaskelen) | `education.school` + `activities` |
-| 3 | `kbtu` | City and university building, mountains | `education.university` |
-| 4 | `courses` | Floating course cards to "collect" (counter 0/9 → 9/9) | `courses` + `skills` |
-| 5 | `projects` | Cinema screen (MoodFlix) and event tickets with QR (AlmaPass) | `projects` |
-| 6 | `hobbies` | Evening, lilac sky: music notes, dancing, oven, TV | `hobbies` |
-| 7 | `future` | Sunset in Italy: cypress trees, a plane or train | `future` |
-| 8 | `contact` | Postcard with a stamp; the contact form is the postcard | `contact` |
+| 1 | `start` | Hero: a kicker line "(01) — Information Systems · KBTU · Almaty". A giant two-line name (first name ink, surname burgundy) slides up out of masked lines. A slowly rotating circular-text badge has "LK" in the centre. Below are the intro and a round burgundy "Start the journey ↘" button. | `hero` |
+| — | marquee band | A full-width blue band tilted −1.2° with an endless ticker: skills and completed course names separated by ✦ | `skills`, `courses.completed` |
+| 2–7 | `school` `kbtu` `courses` `projects` `hobbies` `future` | **The road:** on desktop, vertical scroll moves a pinned horizontal track of 6 large chapter panels. Each panel has a huge outlined chapter number (02…07), a place label, a title, text and outlined cards with offset shadows. A thin progress "road" runs along the bottom, and the burgundy **LK coin** rolls along it to show progress. The courses panel has a "Courses collected 0 → 9 / 9" counter. | `education.school` + `activities`, `education.university`, `courses` + `skills`, `projects`, `hobbies`, `future` |
+| 8 | `contact` | A big headline and the postcard form as an outlined card with a stamp; the submit button is magnetic | `contact` |
 
-The sky changes colour as you go: morning blue → day → lilac evening → burgundy sunset.
-There are two more layers:
-- **Hidden terminal ("LK terminal")**: opened with the `` ` `` key or a header button. Commands print the site content in the current language.
-- **Motion polish** with GSAP: text reveals, smooth chapter transitions and small hover effects.
+**Interactions** (all off under `prefers-reduced-motion`; pointer effects only for `(hover: hover) and (pointer: fine)`):
+- A cursor follower: a lilac circle (`mix-blend-mode: multiply`) follows the pointer and grows over cards and links. **Keep the native cursor visible.**
+- Magnetic buttons (the hero CTA and the form submit) pull slightly toward the pointer.
+- Card tilt on hover, with the offset shadow turning lilac.
+- Masked slide-up reveal for big headings as they enter the viewport.
+- The rotating badge and the marquee run continuously, and both pause under reduced motion.
+- Chapter nav: 8 buttons plus the arrow keys and PageUp/PageDown.
 
-The same content also exists as a **classic view** (`cv.html`). It's a plain, printable, animation-free page.
+On mobile (< 900 px) there's no horizontal pinning. Chapters stack vertically, the road becomes a vertical line on the left with the coin moving down it, and the name size is fluid (`clamp()`), so «КАЛДАНОВА» never overflows.
+
+The **LK terminal** (`` ` `` key or header button) prints site content in the current language.
+The **classic view** (`cv.html`) uses the same visual language (type, outlines, cards) but has no motion and is printable.
 
 ## Read these first (context)
 
@@ -102,7 +111,8 @@ The same content also exists as a **classic view** (`cv.html`). It's a plain, pr
 | `--blue` | `#1E3A6E` | headings, night sky |
 | `--lilac` | `#B9A6E0` | accents, evening sky (not for body text on light background) |
 | `--cream` | `#FBF6F0` | page background |
-| `--ink` | `#1F1A24` | body text |
+| `--ink` | `#1F1A24` | body text, outlines, offset shadows |
+| `--muted` | `#3A3342` | secondary text |
 
 Verify contrast for every text/background pair you use.
 
