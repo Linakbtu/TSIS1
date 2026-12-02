@@ -1,0 +1,755 @@
+
+❯ You're helping me build iteration 1 of my personal website for a university
+  Software Engineering assignment.
+
+  Context. Read these files completely before writing any code:
+  - AGENTS.md: project rules, constraints, structure and conventions
+  (mandatory)
+  - docs/requirements.md: FR, NFR, user stories and acceptance criteria (AC)
+  IDs
+  - docs/design.md: sitemap, wireframes, architecture, diagrams and design
+  decisions
+  - docs/content-privacy.md: what may be published
+  - content/en.js, content/ru.js, content/kk.js: all site text (don't change
+  the facts)
+
+  Goal of iteration 1: all content works in Kazakh, Russian and English, with
+  no scroll animation yet, and is ready for a first deploy to InfinityFree.
+
+  Build:
+  1. index.html, cv.html, privacy.html and 404.html with semantic HTML5
+  (header, nav, main, section, footer) and UTF-8.
+     Add a skip link, a meta viewport, a noscript message and a
+  Content-Security-Policy <meta> (default-src 'self', so no inline scripts and
+  no inline style attributes).
+     Each page has the same header: an "LK" monogram logo in a burgundy circle
+  (inline SVG) linking home, nav links (Journey, Classic view, Privacy), a
+  language switcher (ҚАЗ / RU / EN) made of real ?lang= links, and a terminal
+  button.
+     The terminal button can be a placeholder that does nothing yet. Add the
+  same footer to every page.
+  2. assets/js/i18n.js as described in design.md: language resolution order,
+  data-i18n, <html lang>, title, meta description, switcher links that keep the
+  current #hash, aria-current on the active language, and a lk:langchange
+  event.
+  3. assets/js/render.js: render education, courses (3 groups), skills,
+  projects, activities, hobbies, future path and privacy sections from
+  window.SITE_CONTENT using DOM APIs and textContent only.
+  4. cv.html (classic view): every section from FR-03 to FR-08, in-page section
+  links, and a print stylesheet.
+  5. index.html (journey): for now, the 8 chapters from AGENTS.md as stacked,
+  full-height sections with ids start … contact.
+     Include the hero (AC-01), a "Skip the journey" link to cv.html and a
+  chapter nav. Leave clear hooks (classes, data attributes) for the GSAP
+  animation that comes in iteration 2.
+  6. assets/js/contact.js: the postcard form (name, email, message) with an
+  accessible error summary and per-field errors from contact.form.errors.
+     Move focus to the first invalid field, apply length limits, and build a
+  mailto: link with an encoded subject and body. Add a copy-email button. Use
+  the form on both index.html (#contact) and cv.html.
+  7. assets/css/base.css (design tokens from AGENTS.md palette, typography,
+  header, footer, focus styles, skip link, mobile-first responsive layout) and
+  cv.css.
+     For now, use a system font stack that renders Kazakh letters. Self-hosted
+  fonts come later.
+  8. .htaccess exactly as in docs/deploy.md, and a favicon.svg with the LK
+  monogram.
+
+  Acceptance criteria for this iteration: AC-01, AC-02, AC-03, AC-04, AC-06,
+  AC-08, AC-09, AC-13 and AC-14. Also meet NFR-03, NFR-05 and NFR-07 where they
+  apply.
+
+  How to work:
+  - First show me a short plan: the files in order, and anything in the docs
+  you find unclear or contradictory. Wait for my OK.
+  - Then implement step by step. Don't add frameworks or packages and don't
+  invent content.
+  - When done, tell me: the files created, how to run (python -m http.server
+  8000), which ACs you believe are met and how I can check each one by hand,
+  any TODO(Lina) items, and a suggested commit message for each logical step.
+
+⏺ I'll start by reading the project docs and content files.
+
+  Searched for 1 pattern, read 5 files, ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/pasted-content-id-4247-you-re-abstract-zephy
+     r-of-200226f3-ac52-403a-a72c-dbed907233fa.md · /plan to edit
+     Iteration 1 plan: static, three-language site with no animation
+
+     Context
+
+     The repo has only docs and content/{en,ru,kk}.js. I checked the content
+     files: all three have identical keys. Iteration 1 builds 4 pages and the
+     i18n, render and contact JS, plus the CSS, .htaccess and favicon, so all
+     content works in kk/ru/en and is ready for the first InfinityFree deploy.
+     Target: AC-01, 02, 03, 04, 06, 08, 09, 13, 14, plus NFR-03, NFR-05 and
+     NFR-07.
+     No packages and no build step. No facts in content/*.js change.
+
+     Files, in build order (one commit per step)
+
+     1. assets/css/base.css: palette tokens from AGENTS.md, a system font stack
+        that covers Kazakh (system-ui, -apple-system, "Segoe UI", Roboto, "Noto
+        Sans", Arial, sans-serif), the header/footer, skip link, :focus-visible
+        ring, 44 px touch targets, a .visually-hidden utility and a mobile-first
+        layout.
+        assets/img/favicon.svg: the LK monogram in a burgundy circle.
+     2. The 4 HTML skeletons (index.html, cv.html, privacy.html, 404.html), all
+        sharing the same structure:
+        - <meta charset>, viewport, CSP meta default-src 'self'; base-uri
+          'self'; form-action 'self'; object-src 'none', the favicon and a
+          description meta.
+        - <body data-page="journey|cv|privacy|notFound">, which picks
+          meta.titles[page].
+        - Header: skip link, the inline-SVG LK logo (aria-hidden, with the link
+          labelled by hero.monogramLabel), nav (Journey / Classic view /
+          Privacy), the switcher <a href="?lang=kk" hreflang="kk"> ×3 (link text
+          taken from each language's meta.langShort), and the terminal button
+          (placeholder with a data-terminal-open hook).
+        - Footer: the repeated nav links plus ui.footer.
+        - Scripts, all defer in this order: content/en.js, ru.js, kk.js,
+          i18n.js, render.js, contact.js, main.js.
+     3. assets/js/i18n.js → window.LK.i18n with {current, supported, resolve(),
+        set(lang), t(path, vars), apply(root)}.
+        - Resolution order: ?lang, then localStorage['lk-lang'], then
+          navigator.language prefix, then en. A ?lang value is saved.
+        - apply() fills [data-i18n] (textContent) and
+          [data-i18n-attr="aria-label:ui.x"], and sets html[lang], <title> and
+          the description meta.
+        - It sets aria-current="true" on the active language link and rewrites
+          switcher hrefs to keep location.hash (updated on hashchange).
+        - It dispatches document lk:langchange {lang}.
+        - set(lang) works without a reload too, so lang ru in the iteration-2
+          terminal (AC-11) only needs to call it.
+     4. assets/js/render.js → LK.render, with education, courses (3 groups),
+        skills, projects, activities, hobbies, future, privacy and contactLinks.
+        - Each one fills a container found by [data-render="courses"] etc.,
+          using createElement and textContent only.
+        - Re-renders on lk:langchange.
+        - Projects show status, context, desc, stack, role, and either a GitHub
+          link (target="_blank" rel="noopener noreferrer" plus hidden
+          ui.externalLink) or the linkNote. This covers AC-06.
+     5. cv.html + assets/css/cv.css: the hero line, in-page section links, then
+        Education, Courses, Skills, Projects, Activities, Hobbies, Future and
+        Contact.
+        - A print button (ui.printCv, wired in main.js with no inline handler).
+        - @media print: hide the header nav, switcher, form and buttons; black
+          on white; print link URLs.
+     6. index.html + a small assets/css/journey.css: 8 stacked <section
+        class="chapter" id="start|school|…|contact" data-chapter="…"
+        data-scene="…">, each with min-height: 100svh.
+        - Each chapter has an empty <div class="chapter__scene"
+          aria-hidden="true"> and a .chapter__card hook for iteration 2's GSAP
+          work.
+        - Chapter content follows the AGENTS.md table.
+        - #start holds the hero (hero.hello/name/role/intro) and a "Skip the
+          journey" link to cv.html. It's sized to fit with the header at 360 px
+          (AC-01).
+        - A chapter nav (<nav aria-label=ui.chapterNav>) of anchor links #school
+          …, labelled from journey.chapters[].navLabel, with ui.goToChapter as
+          the aria-label.
+        - A data-course-counter hook, hidden until iteration 2.
+     7. assets/js/contact.js → LK.contact.init(form) for every
+        [data-contact-form]. The form is the same markup on index#contact and
+        cv.
+        - It uses novalidate and visible labels with form.required.
+        - Validation:
+          - name: required, ≤ 80
+          - email: required, a simple regex, ≤ 254
+          - message: 10–1000 characters
+          - maxlength attributes as a second safeguard
+        - Errors: an error summary (role="alert", a list of links to the
+          fields), per-field messages linked by aria-describedby with
+          aria-invalid, and focus moved to the first invalid field. This covers
+          AC-08.
+        - On success it sets location.href =
+          mailto:l_kaldanova@kbtu.kz?subject=…&body=… (built with
+          encodeURIComponent and CRLF line breaks, from the subject template
+          with {name}), then shows form.success in a live region. This covers
+          AC-09.
+        - The copy-email button uses navigator.clipboard. If that fails, it
+          selects the visible address and shows copyFailed.
+     8. privacy.html (renders privacy.sections + updated, for AC-13) and
+        404.html (notFound.* plus links back, for AC-14).
+        - 404.html uses root-absolute paths (/assets/…, /index.html) because
+          ErrorDocument serves it from any URL depth. The other pages use
+          relative paths.
+        - assets/js/main.js: reads body[data-page], runs i18n.apply, the needed
+          renders and contact.init, and wires the print button.
+        - .htaccess: copied exactly from docs/deploy.md §4. Note from deploy.md:
+          upload it only after SSL works.
+
+     Unclear or contradictory points in the docs (my proposed defaults)
+
+     1. noscript and <title> versus "never hardcode visible text". A noscript
+        message can't come from JS.
+        - Default: the noscript contains the ui.noscript text in all 3
+          languages, copied verbatim from the content files.
+        - <title> and the description meta hold English defaults from en.js,
+          because the HTML validator requires a non-empty title.
+        - Every other element is empty in the HTML and filled by i18n.
+     2. The mobile wireframe shows a ☰ menu hiding the nav and language
+        switcher, but NFR-02 says they're "always visible".
+        - Default: no hamburger. On mobile the header wraps into 2 rows (logo +
+          terminal button, then nav + switcher), so AC-01 and NFR-02 both hold.
+     3. AlmaPass link permission is still TODO (content-privacy.md §2). I'll
+        render the link that's in the content and add TODO(Lina): confirm
+        Noth1ngsnew's permission. If permission is refused, set link: "" and add
+        a linkNote.
+     4. ui.footer says "Built with … GSAP", but GSAP only arrives in
+        iteration 2. That's harmless and becomes true then, so I'll leave the
+        text unchanged.
+     5. Design says the chapter nav uses "buttons that scroll". In iteration 1
+        I'll use plain anchor links, which work without JS. Iteration 2 can
+        enhance them.
+     6. CSP compatibility. default-src 'self' blocks style attributes, but not
+        styles set from JS through the CSSOM, which is what GSAP does. So
+        iteration 2 is unaffected. frame-ancestors can't go in a meta tag. I'm
+        leaving .htaccess exactly as in deploy.md.
+     7. tools/check-i18n.js and tools/check-sizes.js are assigned to prompt 06,
+        so I won't create them now. I'll run a throwaway key-compare check
+        instead.
+
+     Verification
+
+     - python -m http.server 8000, then open /, /cv.html, /privacy.html,
+       /404.html and /404.html?lang=kk.
+     - Switch ҚАЗ → RU → EN on each page and check <html lang>, the title, the
+       meta and that no element is left empty (AC-02). Reload and change pages
+       to confirm the language persists (AC-03).
+     - DevTools at 360, 768 and 1280 px: the hero and switcher are visible
+       without scrolling (AC-01), and there's no horizontal scroll.
+     - Form: submit empty, then abc, then a 5-character message, and check the
+       errors and focus (AC-08). Then submit valid data and check the mailto
+       (AC-09).
+     - Keyboard-only tab-through. grep -n innerHTML assets/js returns nothing.
+       No CSP violations in the console.
+     - A quick headless check with node: all three languages' keys resolve for
+       every data-i18n used in the HTML.
+     - Final report: the ACs met with a manual check for each, the TODO(Lina)
+       list and a commit message for each step.
+
+⏺ You approved the plan, so I'm starting on step 1: the design tokens and base
+  styles, and the favicon.
+
+⏺ Write(assets/img/favicon.svg)
+  ⎿  Wrote 1 line to assets/img/favicon.svg
+      1 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circ
+        le cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32"
+         r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6
+        "/><text x="32" y="41" text-anchor="middle" font-family="Georgia,
+         'Times New Roman', serif" font-size="26" font-weight="700" fill=
+        "#FBF6F0">LK</text></svg>
+
+⏺ Write(assets/css/base.css)
+  ⎿  Wrote 393 lines to assets/css/base.css
+       1 /* base.css — design tokens, typography, header, footer, focus,
+         skip link and shared components.
+       2  * Mobile-first. Used by every page. Contrast notes are next to
+         each text/background pair. */
+       3
+       4 :root {
+       5   /* Palette (AGENTS.md) */
+       6   --burgundy: #7A1F3D;
+       7   --burgundy-dark: #5E1730;
+       8   --blue: #1E3A6E;
+     … +385 lines (ctrl+o to expand)
+
+⏺ Step 1 is done. Next is the i18n engine.
+
+⏺ Write(assets/js/i18n.js)
+  ⎿  Wrote 149 lines to assets/js/i18n.js
+       1 /* i18n.js — language engine (FR-02, AC-02, AC-03).
+       2  * Resolves the language (?lang= → localStorage['lk-lang'] → nav
+         igator.language → en),
+       3  * fills every [data-i18n] node with textContent, sets <html lan
+         g>, <title> and the meta description,
+       4  * marks the active switcher link and dispatches "lk:langchange"
+          on document.
+       5  * Exposes window.LK.i18n. Never uses innerHTML. */
+       6 (function () {
+       7   "use strict";
+     … +142 lines (ctrl+o to expand)
+
+⏺ Next is the renderer for all the list content, which uses DOM APIs and
+  textContent only.
+
+⏺ Write(assets/js/render.js)
+  ⎿  Wrote 290 lines to assets/js/render.js
+      1 /* render.js — builds list content from window.SITE_CONTENT with
+        DOM APIs and textContent only
+      2  * (education, courses, skills, projects, activities, hobbies, fu
+        ture path, privacy, contact links,
+      3  * chapter nav). A container opts in with data-render="<name>"; o
+        ptional data-heading="2|3|4" sets
+      4  * the heading level of the items it renders. Re-renders everythi
+        ng on "lk:langchange".
+      5  * Exposes window.LK.render. Never uses innerHTML. */
+      6 (function () {
+     … +284 lines (ctrl+o to expand)
+
+⏺ Next is contact.js, the postcard form logic.
+
+⏺ Write(assets/js/contact.js)
+  ⎿  Wrote 179 lines to assets/js/contact.js
+      1 /* contact.js — the "postcard" contact form and copy-email button
+         (FR-08, AC-08, AC-09, NFR-05).
+      2  * Validates name / email / message with length limits, shows an
+        error summary and per-field errors
+      3  * from contact.form.errors in the current language, moves focus
+        to the first invalid field, and on
+      4  * success opens a mailto: link with an encoded subject and body.
+         Nothing is sent to a server.
+      5  * Exposes window.LK.contact. Never uses innerHTML. */
+      6 (function () {
+     … +173 lines (ctrl+o to expand)
+
+⏺ Write(assets/js/main.js)
+  ⎿  Wrote 32 lines to assets/js/main.js
+       1 /* main.js — bootstrap. Reads <body data-page>, resolves the lan
+         guage, fills static text,
+       2  * renders lists, starts the contact form and wires small page b
+         uttons (print).
+       3  * Runs last (all scripts are classic <script defer>, so the DOM
+          is ready). */
+       4 (function () {
+       5   "use strict";
+       6
+       7   var LK = window.LK;
+     … +25 lines (ctrl+o to expand)
+
+⏺ Next are the HTML pages. First I'll get the noscript strings in all three
+  languages so the fallback text is copied exactly.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ Next is index.html, the journey page with its 8 stacked chapters and the hooks
+  for iteration 2.
+
+⏺ Write(index.html)
+  ⎿  Wrote 208 lines to index.html
+       1 <!DOCTYPE html>
+       2 <html lang="en">
+       3 <head>
+       4   <meta charset="utf-8">
+       5   <meta name="viewport" content="width=device-width, initial-sca
+         le=1">
+       6   <meta http-equiv="Content-Security-Policy" content="default-sr
+         c 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+         ">
+       7   <!-- English defaults; i18n.js replaces the title and descript
+     … +202 lines (~12 KB) (ctrl+o to expand)
+
+⏺ Write(assets/css/journey.css)
+  ⎿  Wrote 110 lines to assets/css/journey.css
+       1 /* journey.css — home page "The Road", iteration 1: stacked full
+         -height chapters, no animation.
+       2  * Scene colours are light sky tints so ink/blue text keeps ≥ 4.
+         5:1 contrast.
+       3  * Iteration 2 (GSAP) builds on the hooks: .journey, .chapter, .
+         chapter__scene, .coin, .journey__road. */
+       4
+       5 .journey { position: relative; }
+       6
+       7 /* Chapter nav: one row that scrolls inside itself on narrow scr
+     … +104 lines (~4 KB) (ctrl+o to expand)
+
+⏺ I'm switching the language links to title instead of aria-label, since the
+  label doesn't match their visible text, and then I'll move on to the classic
+  view and its stylesheet. · summary
+
+⏺ Update(assets/js/i18n.js)
+  ⎿  Added 1 line, removed 1 line
+      92        var lang = link.getAttribute("data-lang-link");
+      93        link.textContent = t("meta.langShort", null, lang);
+      94        link.setAttribute("lang", lang);
+      95 -      link.setAttribute("aria-label", t("meta.langName", null, 
+         -lang));                                                        
+      95 +      link.setAttribute("title", t("meta.langName", null, lang)
+         +); // title, not aria-label: keeps the visible text as the acce
+         +ssible name (WCAG 2.5.3)                                       
+      96        link.setAttribute("href", "?lang=" + lang + window.locati
+          on.hash);
+      97        if (lang === i18n.current) link.setAttribute("aria-curren
+          t", "true");
+      98        else link.removeAttribute("aria-current");
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ To keep the header, footer and form identical on every page, I'll build the
+  other three pages from index.html's blocks with a one-off script in the
+  scratchpad. The output is still plain static HTML.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The pages are generated. Next are cv.css (with the print styles) and
+  .htaccess, copied exactly from deploy.md.
+⏺ Write(assets/css/cv.css)
+  ⎿  Wrote 74 lines to assets/css/cv.css
+      1 /* cv.css — classic view (cv.html): plain, animation-free layout
+        plus a print stylesheet (FR-10). */
+      2
+      3 .cv-intro {
+      4   padding: var(--space-8) 0 var(--space-4);
+      5   border-bottom: 1px solid var(--line);
+      6 }
+      7 .cv-intro h1 { color: var(--burgundy); margin-bottom: var(--space
+        -2); }
+      8 .cv-intro__eyebrow { margin-bottom: var(--space-2); font-size: va
+     … +67 lines (~2 KB) (ctrl+o to expand)
+
+⏺ Write(.htaccess)
+  ⎿  Wrote 21 lines to .htaccess
+       1 # Force HTTPS (enable only after SSL is installed)
+       2 RewriteEngine On
+       3 RewriteCond %{HTTP:X-Forwarded-Proto} !https
+       4 RewriteCond %{HTTPS} off
+       5 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+       6
+       7 # Custom 404
+       8 ErrorDocument 404 /404.html
+       9
+      10 # UTF-8 for text files
+     … +11 lines (ctrl+o to expand)
+
+⏺ Everything is in place, so I'm running a static check on the i18n keys, render
+  targets and innerHTML use next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Everything passes. The only innerHTML hits are in my own comments, which would
+  still trip the grep check A-07 in testing.md, so I'll reword those comments.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Those file changes were my own sed comment edits. Next, a real render check in
+  headless Chrome with a local server.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The Python server doesn't read .htaccess, so the 404 check will use 404.html
+  directly; persistence (AC-03, AC-14) and the 360 px and 1280 px screenshots
+  are next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Language persistence works across pages: the saved kk carried over to 404.html
+  and privacy.html. Now let me look at the screenshots.
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ The desktop layout looks fine, but at 360 px the content seems clipped on the
+  right. I'm checking with a CSS-only probe page whether that's real overflow or
+  a minimum window width enforced by headless Chrome. · summary
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Headless Chrome's minimum window width is above 370 px, so the clipping comes
+  from the screenshot tool rather than the site. I'm loading the pages in a 360
+  px-wide iframe to get an accurate view. · summary
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ At 360 px there's no horizontal overflow, and name, role, intro and switcher
+  all fit on the first screen in kk, ru and en. I'll move the language switcher
+  beside the logo, tighten the nav that wraps to three rows in kk and ru, and
+  top-align the hero on mobile. · summary
+
+⏺ Update(assets/css/base.css)
+  ⎿  Added 4 lines, removed 4 lines
+      152  }
+      153  .logo__svg { display: block; width: 44px; height: 44px; }
+      154 
+      155 -/* Mobile: row 1 = logo + terminal button, row 2 = nav + langu
+          -age switcher (always visible, NFR-02) */                      
+      156 -.site-nav { order: 3; flex: 1 1 auto; }                       
+      157 -.lang-switcher { order: 4; }                                  
+      158 -.terminal-btn { order: 2; margin-left: auto; }                
+      155 +/* Mobile: row 1 = logo + language switcher + terminal button,
+          + row 2 = nav (both always visible, NFR-02) */                 
+      156 +.lang-switcher { order: 2; }                                  
+      157 +.terminal-btn { order: 3; margin-left: auto; }                
+      158 +.site-nav { order: 4; flex: 1 1 100%; }                       
+      159 
+      160  .site-nav__list,
+      161  .lang-switcher__list {
+
+⏺ Update(assets/css/base.css)
+  ⎿  Added 2 lines, removed 1 line
+      157  .terminal-btn { order: 3; margin-left: auto; }
+      158  .site-nav { order: 4; flex: 1 1 100%; }
+      159 
+      160 +.site-nav__list { margin-left: calc(-1 * var(--space-2)); }   
+      161  .site-nav__list,
+      162  .lang-switcher__list {
+      163    display: flex;
+      164    flex-wrap: wrap;
+      165    align-items: center;
+      165 -  gap: 0 var(--space-1);                                      
+      166 +  gap: 0;                                                     
+      167    margin: 0;
+      168    padding: 0;
+      169    list-style: none;
+
+⏺ Update(assets/css/base.css)
+  ⎿  Added 1 line
+      212 
+      213  @media (min-width: 768px) {
+      214    .site-header__inner { flex-wrap: nowrap; gap: var(--space-4)
+           ; }
+      215 +  .site-nav__list { margin-left: 0; gap: 0 var(--space-1); }  
+      216    .site-nav { order: 2; flex: 1 1 auto; }
+      217    .lang-switcher { order: 3; }
+      218    .terminal-btn { order: 4; margin-left: 0; }
+
+⏺ Update(assets/css/journey.css)
+  ⎿  Added 1 line, removed 1 line
+      89  [data-scene="postcard"] .chapter__scene { background: linear-gr
+          adient(180deg, #F3E3E6 0%, var(--cream) 100%); }
+      90 
+      91  /* Hero (#start): must fit with the header at 360 px (AC-01). *
+          /
+      92 -.chapter--start { display: flex; align-items: center; padding-t
+         -op: var(--space-6); }                                          
+      92 +.chapter--start { display: flex; align-items: flex-start; paddi
+         +ng-top: var(--space-6); }                                      
+      93  .chapter--start .chapter__inner { display: flex; flex-wrap: wra
+          p; align-items: center; gap: var(--space-6); }
+      94  .hero { flex: 1 1 22rem; margin: 0; }
+      95  .hero__hello { margin-bottom: var(--space-1); font-size: 1.125r
+          em; color: var(--muted); }
+
+⏺ Update(assets/css/journey.css)
+  ⎿  Added 1 line
+      104 
+      105  @media (min-width: 768px) {
+      106    .chapter { scroll-margin-top: 5rem; }
+      107 +  .chapter--start { align-items: center; }                    
+      108    .coin { display: block; }
+      109  }
+      110 
+
+⏺ Next, a re-check at 360 px: the hero in kk, the contact chapter, and the
+  classic view.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Hash restore is stuck mid-scroll because the CSS smooth-scroll setting applies
+  to scrollIntoView, so I'm making that jump instant. The mobile nav still
+  wraps to a third row in kk, so I'm tightening its padding next. · summary
+
+⏺ Update(assets/js/main.js)
+  ⎿  Added 1 line, removed 1 line
+      24      /* Content was rendered after load, so re-apply a #hash tar
+          get (e.g. ?lang=kk#projects). */
+      25      if (window.location.hash) {
+      26        var target = document.getElementById(window.location.hash
+          .slice(1));
+      27 -      if (target) target.scrollIntoView();                     
+      27 +      if (target) target.scrollIntoView({ behavior: "instant", 
+         +block: "start" }); // instant: CSS smooth scrolling would anima
+         +te from the top                                                
+      28      }
+      29    }
+      30 
+
+⏺ Update(assets/css/base.css)
+  ⎿  Added 1 line
+      158  .site-nav { order: 4; flex: 1 1 100%; }
+      159 
+      160  .site-nav__list { margin-left: calc(-1 * var(--space-2)); }
+      161 +.site-nav__link { padding: 0 0.4rem; }                        
+      162  .site-nav__list,
+      163  .lang-switcher__list {
+      164    display: flex;
+
+⏺ Update(assets/css/base.css)
+  ⎿  Added 1 line, removed 1 line
+      217    .site-nav { order: 2; flex: 1 1 auto; }
+      218    .lang-switcher { order: 3; }
+      219    .terminal-btn { order: 4; margin-left: 0; }
+      220 -  .site-nav__link, .lang-switcher__link { font-size: var(--fs-
+          -base); }                                                      
+      220 +  .site-nav__link, .lang-switcher__link { font-size: var(--fs-
+          +base); padding: 0 var(--space-2); }                           
+      221  }
+      222 
+      223  /* ---------- Main + sections (shared) ---------- */
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Next I'll run contact.js's validation and mailto builder in Node, with a
+  minimal fake DOM, against the AC-08 and AC-09 cases.
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Validation and encoding are correct. One detail: line breaks inside the
+  visitor's own message stay as \n, but RFC 6068 recommends CRLF in mailto
+  bodies, so I'll normalise them.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(assets/js/contact.js)
+  ⎿  Added 1 line, removed 1 line
+      38        t("contact.form.name") + ": " + values.name,
+      39        t("contact.form.email") + ": " + values.email,
+      40        "",
+      41 -      values.message                                           
+      41 +      values.message.replace(/\r?\n/g, "\r\n") // RFC 6068: CRL
+         +F line breaks in mailto bodies                                 
+      42      ].join("\r\n");
+      43      return "mailto:" + address +
+      44        "?subject=" + encodeURIComponent(subject) +
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Hash scrolling works, and the 360 px nav wraps without overflow, which I'll
+  accept. The sticky header overlaps the chapter caption, so I'm raising the
+  mobile scroll-margin-top next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Those were my own sed edits. Final checks: console and CSP errors on all four
+  pages, a print-to-PDF of the classic view, and file sizes.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The only log lines are macOS display-driver noise from headless Chrome. There
+  are no console, CSP or "Refused" messages. Now the print output:
+
+  Read 1 file · 1 failed (ctrl+o to expand)
+
+⏺ I couldn't render the PDF to look at it because poppler isn't installed. It
+  was generated without errors, but you should check print preview by hand.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Iteration 1 is built: all four pages work in Kazakh, Russian and English, and
+  the site is ready for the first InfinityFree deploy. Nothing is committed; the
+  suggested commits are at the end.
+
+  Checks I ran:
+  - Keys: every text key and attribute key used in the HTML resolves to a
+    non-empty string in kk, ru and en (0 problems). All JS files parse, there
+    are no duplicate ids, and no inline scripts or style attributes.
+  - Rendering: in headless Chrome all four pages render fully in each language,
+    with no console or CSP errors. The saved language carries over to 404.html
+    and privacy.html.
+  - Layout: I checked screenshots at 360 px and 1280 px. There's no horizontal
+    scroll, and the hero plus language switcher fit in the first screen at 360 ×
+    640 in kk, ru and en.
+  - Form logic: I ran the validation and mailto code in Node against the AC-08
+    and AC-09 cases. It returns the right error per field, and Kazakh text and
+    special characters in the subject and body are encoded and decode back
+    correctly.
+  - innerHTML: the grep check from testing.md (A-07) finds nothing.
+  - Size: the whole site is 124 kB.
+
+  Files created
+
+  - Pages: index.html, cv.html, privacy.html, 404.html
+  - JS: i18n.js (assets/js/i18n.js), render.js (assets/js/render.js), contact.js
+    (assets/js/contact.js), main.js (assets/js/main.js)
+  - CSS: base.css (assets/css/base.css), cv.css (assets/css/cv.css), journey.css
+    (assets/css/journey.css)
+  - Other: favicon.svg (assets/img/favicon.svg), .htaccess (identical to
+    deploy.md §4)
+
+  I wrote cv.html, privacy.html and 404.html using index.html's header, footer
+  and form blocks, so those parts are identical on every page. 404.html uses
+  links that start with /, because the host shows it at any URL depth.
+
+  How to run
+
+  python -m http.server 8000   # open http://localhost:8000
+  The local server ignores .htaccess, so open /404.html directly. The real 404
+  behaviour can only be tested after you deploy.
+
+  ACs I believe are met, and how to check each
+
+  ┌───────┬──────────────────────────────────────────────────────────────────┐
+  │  AC   │                           Manual check                           │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │ AC-01 │ DevTools at 360 px and 1280 px: the name, role, intro and        │
+  │       │ ҚАЗ/RU/EN are visible without scrolling.                         │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │       │ On each page, click ҚАЗ. All text, the tab title and <html       │
+  │ AC-02 │ lang="kk"> change; inspect <meta name="description"> in          │
+  │       │ Elements.                                                        │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │ AC-03 │ Choose RU, open Classic view, reload, then open Privacy. It      │
+  │       │ stays Russian.                                                   │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │ AC-04 │ On the home page, click "Skip the journey". cv.html opens with   │
+  │       │ Education through Contact.                                       │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │       │ Projects: status, description, stack and role are shown for      │
+  │ AC-06 │ both. AlmaPass opens GitHub in a new tab; MoodFlix shows the     │
+  │       │ note explaining why there's no link.                             │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │       │ Submit the form empty, then with abc as the email, then with a   │
+  │ AC-08 │ 5-character message. You get the summary plus an error under     │
+  │       │ each field, and focus jumps to the first bad field. Switch       │
+  │       │ language while errors are showing and they translate.            │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │ AC-09 │ Submit valid data. Your mail app opens to l_kaldanova@kbtu.kz    │
+  │       │ with the subject and body filled in.                             │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │ AC-13 │ privacy.html in all three languages has 5 sections, including    │
+  │       │ removal requests.                                                │
+  ├───────┼──────────────────────────────────────────────────────────────────┤
+  │ AC-14 │ Choose ҚАЗ, then open /404.html. It's in Kazakh with links back. │
+  │       │  After deploy, try /does-not-exist.                              │
+  └───────┴──────────────────────────────────────────────────────────────────┘
+
+  NFR-03: keyboard-only Tab through each page shows a visible focus ring, and
+  the skip link appears first. NFR-05: there are no CSP errors in the console.
+
+  Decisions from the plan
+
+  - noscript and <title>: these are the only text written directly in the HTML.
+    The noscript message is copied word for word from the three content files,
+    and the title and description default to English. Every other element starts
+    empty and is filled from content/*.js.
+  - No hamburger menu: on phones the header has two rows (logo, language and
+    terminal button, then the nav), so both stay visible as NFR-02 requires. In
+    kk and ru the nav wraps to a third row at 360 px. Nothing overflows.
+  - Terminal button: it's a placeholder that does nothing yet.
+  - Course counter: the hook is in place but hidden until iteration 2.
+
+  TODO(Lina)
+
+  1. AlmaPass link: get the repo owner's (Noth1ngsnew) permission before
+     deploying. The TODO comment is in render.js (assets/js/render.js). If they
+     say no, set link: "" and add a linkNote in all three content files.
+  2. Your surname in kk.js: the four page titles (meta.titles, lines 12–15) say
+     «Калданова», but the rest of kk.js says «Қалданова». I didn't change it;
+     tell me which spelling is right.
+  3. Print preview: check the classic view's print preview yourself; I couldn't
+     view the generated PDF.
+
+  I didn't change any content in content/*.js.
+
+  Suggested commits
+
+  feat(css): design tokens, base layout, header, footer, focus styles and
+  favicon (NFR-03)
+  feat(i18n): language engine with ?lang links, persistence and lk:langchange
+  (FR-02, AC-02, AC-03)
+  feat(render): render education, courses, skills, projects, activities,
+  hobbies, future and privacy from content (FR-03–FR-07, AC-06, NFR-07)
+  feat(contact): postcard form with validation, error summary, mailto and copy
+  email (FR-08, AC-08, AC-09, NFR-05)
+  feat(pages): journey skeleton, classic view with print styles, privacy and 404
+  pages (FR-01, FR-10, FR-12, AC-01, AC-04, AC-13, AC-14)
+  chore(deploy): .htaccess with HTTPS redirect, 404, UTF-8 and caching (NFR-05)
+  The pages and the scripts depend on each other, so the middle commits won't
+  run on their own. If you'd rather keep every commit working, use one commit:
+  feat: iteration 1 — three-language static site, classic view, contact form,
+  privacy and 404 (AC-01–04, 06, 08, 09, 13, 14).
+
+❯ /autocompact auto all
+  ⎿  Autocompact is on auto, near 400k, for your 1M models
