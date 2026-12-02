@@ -36,7 +36,7 @@ The only fixed date is the course deadline: **6 December 2026, 23:59**.
 ### Step 2 · Check your content (only you can do this)
 Open `content/en.js`, `content/ru.js` and `content/kk.js` in VS Code or any text editor.
 - [ ] **Course descriptions** match what you actually studied. They were written from the course titles.
-- [ ] **Your name in Cyrillic** is right: RU «Лина Калданова», KK «Лина Қалданова».
+- [ ] **Your name in Cyrillic** is right: RU «Лина Калданова», KK «Лина Калданова» (confirmed by Lina).
 - [ ] **Course names in RU and KK** match the official KBTU names.
 - [ ] **AlmaPass link:** ask the repo owner (`Noth1ngsnew`) for permission to link it. If they say no, set `link: ""` and write a `linkNote`.
 - [ ] Read **every Kazakh and Russian sentence** and fix anything that sounds wrong.

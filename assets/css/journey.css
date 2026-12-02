@@ -1,0 +1,111 @@
+/* journey.css — home page "The Road", iteration 1: stacked full-height chapters, no animation.
+ * Scene colours are light sky tints so ink/blue text keeps ≥ 4.5:1 contrast.
+ * Iteration 2 (GSAP) builds on the hooks: .journey, .chapter, .chapter__scene, .coin, .journey__road. */
+
+.journey { position: relative; }
+
+/* Chapter nav: one row that scrolls inside itself on narrow screens (no page-level horizontal scroll). */
+.chapter-nav {
+  position: relative;
+  z-index: 2;
+  border-bottom: 1px solid var(--line);
+  background: var(--cream);
+}
+.chapter-nav__list {
+  display: flex;
+  gap: var(--space-1);
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-4);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.chapter-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.chapter-nav__link:hover { color: var(--burgundy); text-decoration: underline; }
+.chapter-nav__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--burgundy);
+  color: var(--cream);
+  font-size: 0.8125rem;
+}
+
+/* Road hook (drawn in iteration 2). */
+.journey__road { display: none; }
+
+/* Chapters */
+.chapter {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--space-8) 0 var(--space-12);
+  scroll-margin-top: 10rem; /* sticky header on mobile wraps to 2–3 rows */
+  overflow: hidden;
+}
+.chapter__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.chapter__inner { position: relative; z-index: 1; }
+.chapter__place {
+  margin-bottom: var(--space-2);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.chapter__subtitle { margin-top: var(--space-8); }
+.chapter__card { margin-bottom: var(--space-4); }
+.chapter__back { margin-top: var(--space-6); }
+
+/* Sky by scene: morning blue → day → lilac evening → warm sunset (light tints for text contrast). */
+[data-scene="morning"]  .chapter__scene { background: linear-gradient(180deg, #DCE8F7 0%, var(--cream) 100%); }
+[data-scene="steppe"]   .chapter__scene { background: linear-gradient(180deg, #E4EEF8 0%, #F6F0DF 100%); }
+[data-scene="city"]     .chapter__scene { background: linear-gradient(180deg, #E6EEF9 0%, var(--cream) 100%); }
+[data-scene="cards"]    .chapter__scene { background: linear-gradient(180deg, #EEF2FA 0%, var(--cream) 100%); }
+[data-scene="cinema"]   .chapter__scene { background: linear-gradient(180deg, #ECE8F4 0%, var(--cream) 100%); }
+[data-scene="evening"]  .chapter__scene { background: linear-gradient(180deg, #E7DEF5 0%, #F3EEF9 100%); }
+[data-scene="sunset"]   .chapter__scene { background: linear-gradient(180deg, #F6E1DF 0%, #FBEBDD 100%); }
+[data-scene="postcard"] .chapter__scene { background: linear-gradient(180deg, #F3E3E6 0%, var(--cream) 100%); }
+
+/* Hero (#start): must fit with the header at 360 px (AC-01). */
+.chapter--start { display: flex; align-items: flex-start; padding-top: var(--space-6); }
+.chapter--start .chapter__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+.hero { flex: 1 1 22rem; margin: 0; }
+.hero__hello { margin-bottom: var(--space-1); font-size: 1.125rem; color: var(--muted); }
+.hero__name { margin-bottom: var(--space-2); color: var(--burgundy); }
+.hero__role { margin-bottom: var(--space-3); font-size: 1.125rem; font-weight: 700; color: var(--blue); }
+.hero__intro { max-width: 36rem; }
+.hero__actions { margin: var(--space-4) 0; }
+.hero__hint { color: var(--muted); font-size: var(--fs-small); }
+
+.coin { flex: 0 0 auto; display: none; }
+.coin__svg { display: block; width: 160px; height: 160px; filter: drop-shadow(0 6px 12px rgba(31, 26, 36, 0.2)); }
+
+@media (min-width: 768px) {
+  .chapter { scroll-margin-top: 5rem; }
+  .chapter--start { align-items: center; }
+  .coin { display: block; }
+}
+
+.course-counter { font-weight: 700; color: var(--blue); }

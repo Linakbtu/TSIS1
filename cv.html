@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <!-- English defaults; i18n.js replaces the title and description with the resolved language. -->
+  <title>Classic view — Lina Kaldanova</title>
+  <meta name="description" content="Lina Kaldanova, 3rd-year Information Systems student at KBTU in Almaty: education, courses, projects, hobbies and future plans.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/cv.css">
+  <script defer src="content/en.js"></script>
+  <script defer src="content/ru.js"></script>
+  <script defer src="content/kk.js"></script>
+  <script defer src="assets/js/i18n.js"></script>
+  <script defer src="assets/js/render.js"></script>
+  <script defer src="assets/js/contact.js"></script>
+  <script defer src="assets/js/main.js"></script>
+</head>
+<body data-page="cv">
+  <a class="skip-link" href="#main" data-i18n="ui.skipToContent"></a>
+
+  <!-- Without JS no content can be shown; ui.noscript copied verbatim from content/kk.js, ru.js, en.js. -->
+  <noscript>
+    <div class="noscript">
+      <p lang="kk">Сайт мазмұнын көрсету үшін JavaScript қажет. Линаға l_kaldanova@kbtu.kz мекенжайы арқылы жаза аласыз.</p>
+      <p lang="ru">Для отображения содержимого сайта нужен JavaScript. Написать Лине можно по адресу l_kaldanova@kbtu.kz.</p>
+      <p lang="en">This site needs JavaScript to show its content. You can still write to Lina at l_kaldanova@kbtu.kz.</p>
+    </div>
+  </noscript>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="index.html" data-i18n-attr="aria-label:hero.name">
+        <svg class="logo__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" fill="#FBF6F0">LK</text></svg>
+      </a>
+      <nav class="site-nav">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="index.html" data-i18n="ui.navJourney"></a></li>
+          <li><a class="site-nav__link" href="cv.html" aria-current="page" data-i18n="ui.navCv"></a></li>
+          <li><a class="site-nav__link" href="privacy.html" data-i18n="ui.navPrivacy"></a></li>
+        </ul>
+      </nav>
+      <nav class="lang-switcher" data-i18n-attr="aria-label:ui.langSwitcher">
+        <ul class="lang-switcher__list">
+          <li><a class="lang-switcher__link" href="?lang=kk" hreflang="kk" data-lang-link="kk"></a></li>
+          <li><a class="lang-switcher__link" href="?lang=ru" hreflang="ru" data-lang-link="ru"></a></li>
+          <li><a class="lang-switcher__link" href="?lang=en" hreflang="en" data-lang-link="en"></a></li>
+        </ul>
+      </nav>
+      <button class="terminal-btn" type="button" data-terminal-open data-i18n-attr="aria-label:ui.openTerminal; title:ui.openTerminal"><span aria-hidden="true">&gt;_</span></button>
+    </div>
+  </header>
+
+  <main id="main" class="cv" tabindex="-1">
+    <div class="cv-intro">
+      <div class="container">
+        <p class="cv-intro__eyebrow"><a href="index.html" data-i18n="ui.navJourney"></a></p>
+        <h1 data-i18n="hero.name"></h1>
+        <p class="cv-intro__role" data-i18n="hero.role"></p>
+        <ul class="cv-toc">
+          <li><a href="#education" data-i18n="education.title"></a></li>
+          <li><a href="#courses" data-i18n="courses.title"></a></li>
+          <li><a href="#skills" data-i18n="skills.title"></a></li>
+          <li><a href="#projects" data-i18n="projects.title"></a></li>
+          <li><a href="#activities" data-i18n="activities.title"></a></li>
+          <li><a href="#hobbies" data-i18n="hobbies.title"></a></li>
+          <li><a href="#future" data-i18n="future.title"></a></li>
+          <li><a href="#contact" data-i18n="contact.title"></a></li>
+        </ul>
+        <p><button class="btn btn--ghost cv-print" type="button" data-print data-i18n="ui.printCv"></button></p>
+      </div>
+    </div>
+
+    <section class="section cv-section" id="education" aria-labelledby="education-title">
+      <div class="container">
+        <h2 id="education-title" data-i18n="education.title"></h2>
+        <div class="grid grid--2" data-render="education" data-heading="3"></div>
+      </div>
+    </section>
+
+    <section class="section cv-section" id="courses" aria-labelledby="courses-title">
+      <div class="container">
+        <h2 id="courses-title" data-i18n="courses.title"></h2>
+        <div data-render="courses" data-heading="3"></div>
+      </div>
+    </section>
+
+    <section class="section cv-section" id="skills" aria-labelledby="skills-title">
+      <div class="container">
+        <h2 id="skills-title" data-i18n="skills.title"></h2>
+        <div data-render="skills"></div>
+      </div>
+    </section>
+
+    <section class="section cv-section" id="projects" aria-labelledby="projects-title">
+      <div class="container">
+        <h2 id="projects-title" data-i18n="projects.title"></h2>
+        <div data-render="projects" data-heading="3"></div>
+      </div>
+    </section>
+
+    <section class="section cv-section" id="activities" aria-labelledby="activities-title">
+      <div class="container">
+        <h2 id="activities-title" data-i18n="activities.title"></h2>
+        <div data-render="activities" data-heading="3"></div>
+      </div>
+    </section>
+
+    <section class="section cv-section" id="hobbies" aria-labelledby="hobbies-title">
+      <div class="container">
+        <h2 id="hobbies-title" data-i18n="hobbies.title"></h2>
+        <p class="section__lead" data-i18n="hobbies.text"></p>
+        <div data-render="hobbies" data-heading="3"></div>
+      </div>
+    </section>
+
+    <section class="section cv-section" id="future" aria-labelledby="future-title">
+      <div class="container">
+        <h2 id="future-title" data-i18n="future.title"></h2>
+        <p class="section__lead" data-i18n="future.text"></p>
+        <h3 data-i18n="future.pathTitle"></h3>
+        <div data-render="future"></div>
+      </div>
+    </section>
+
+    <section class="section cv-section" id="contact" aria-labelledby="contact-title">
+      <div class="container" data-contact>
+        <h2 id="contact-title" data-i18n="contact.title"></h2>
+        <p class="section__lead" data-i18n="contact.text"></p>
+        <p class="email-row">
+          <span class="email-row__address" data-email-address data-i18n="contact.emailAddress"></span>
+          <button class="btn btn--ghost" type="button" data-copy-email data-i18n="contact.copyEmail"></button>
+          <span class="copy-status" role="status" data-copy-status></span>
+        </p>
+        <div data-render="contact-links"></div>
+
+        <!-- Postcard form: same markup as cv.html (contact.js). -->
+        <form class="postcard" action="#" novalidate data-contact-form>
+          <svg class="postcard__stamp" viewBox="0 0 56 64" aria-hidden="true" focusable="false"><rect x="2" y="2" width="52" height="60" rx="3" fill="#FBF6F0" stroke="#7A1F3D" stroke-width="2" stroke-dasharray="4 3"/><circle cx="28" cy="30" r="14" fill="#7A1F3D"/><text x="28" y="35" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="700" fill="#FBF6F0">LK</text></svg>
+          <div class="error-summary is-hidden" role="alert" data-error-summary>
+            <p class="error-summary__title" data-i18n="contact.form.errors.summary"></p>
+            <ul class="error-summary__list" data-error-list></ul>
+          </div>
+          <fieldset>
+            <legend data-i18n="contact.form.legend"></legend>
+            <div class="field">
+              <label class="field__label" for="cf-name"><span data-i18n="contact.form.name"></span> <span class="field__req">(<span data-i18n="contact.form.required"></span>)</span></label>
+              <input class="field__input" id="cf-name" name="name" type="text" autocomplete="name" required aria-describedby="cf-name-error">
+              <p class="field__error" id="cf-name-error" data-error-for="name"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="cf-email"><span data-i18n="contact.form.email"></span> <span class="field__req">(<span data-i18n="contact.form.required"></span>)</span></label>
+              <input class="field__input" id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="cf-email-error">
+              <p class="field__error" id="cf-email-error" data-error-for="email"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="cf-message"><span data-i18n="contact.form.message"></span> <span class="field__req">(<span data-i18n="contact.form.required"></span>)</span></label>
+              <textarea class="field__input" id="cf-message" name="message" rows="6" required aria-describedby="cf-message-error"></textarea>
+              <p class="field__error" id="cf-message-error" data-error-for="message"></p>
+            </div>
+          </fieldset>
+          <button class="btn" type="submit" data-i18n="contact.form.submit"></button>
+          <p class="form-note" data-i18n="contact.form.privacyNote"></p>
+          <p class="form-status" role="status" data-form-status></p>
+        </form>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <ul class="site-footer__list">
+        <li><a href="index.html" data-i18n="ui.navJourney"></a></li>
+        <li><a href="cv.html" data-i18n="ui.navCv"></a></li>
+        <li><a href="privacy.html" data-i18n="ui.navPrivacy"></a></li>
+      </ul>
+      <p class="site-footer__copy" data-i18n="ui.footer"></p>
+    </div>
+  </footer>
+</body>
+</html>

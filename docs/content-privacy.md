@@ -6,7 +6,7 @@ All text is in `content/en.js`, `content/ru.js` and `content/kk.js`, with identi
 
 | Content item | EN | RU | KK | Source / owner | Notes |
 |---|---|---|---|---|---|
-| Name, role, intro | ✓ | ✓ | ✓ | Lina | Check the Cyrillic spelling: RU «Лина Калданова», KK «Лина Қалданова» |
+| Name, role, intro | ✓ | ✓ | ✓ | Lina | Check the Cyrillic spelling: RU «Лина Калданова», KK «Лина Калданова» |
 | Education: KBTU, SITE, programme, years | ✓ | ✓ | ✓ | Lina | |
 | School: KursAnt, Kaskelen, honours | ✓ | ✓ | ✓ | Lina | |
 | Completed courses + descriptions | ✓ | ✓ | ✓ | Lina (descriptions drafted from course titles) | **Lina must check each description against what was actually studied** |

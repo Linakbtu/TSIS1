@@ -1,0 +1,149 @@
+/* i18n.js — language engine (FR-02, AC-02, AC-03).
+ * Resolves the language (?lang= → localStorage['lk-lang'] → navigator.language → en),
+ * fills every [data-i18n] node with textContent, sets <html lang>, <title> and the meta description,
+ * marks the active switcher link and dispatches "lk:langchange" on document.
+ * Exposes window.LK.i18n. Text is set with textContent only (no HTML strings). */
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "lk-lang";
+  var SUPPORTED = ["kk", "ru", "en"];
+  var DEFAULT_LANG = "en";
+  var LK = (window.LK = window.LK || {});
+
+  function isSupported(lang) {
+    return SUPPORTED.indexOf(lang) !== -1 && !!(window.SITE_CONTENT && window.SITE_CONTENT[lang]);
+  }
+
+  function readStorage() {
+    try { return window.localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+
+  function writeStorage(lang) {
+    try { window.localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* storage blocked: language still works for this page */ }
+  }
+
+  /* Order: URL parameter, saved choice, browser language, English. */
+  function resolve() {
+    var fromUrl = new URLSearchParams(window.location.search).get("lang");
+    if (fromUrl && isSupported(fromUrl.toLowerCase())) {
+      writeStorage(fromUrl.toLowerCase());
+      return fromUrl.toLowerCase();
+    }
+    var saved = readStorage();
+    if (saved && isSupported(saved)) return saved;
+    var browserLangs = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < browserLangs.length; i++) {
+      var prefix = String(browserLangs[i]).slice(0, 2).toLowerCase();
+      if (isSupported(prefix)) return prefix;
+    }
+    return DEFAULT_LANG;
+  }
+
+  /* Reads a dotted path such as "contact.form.errors.nameRequired" or "journey.chapters.2.navLabel". */
+  function lookup(obj, path) {
+    var parts = path.split(".");
+    for (var i = 0; i < parts.length; i++) {
+      if (obj == null) return undefined;
+      obj = obj[parts[i]];
+    }
+    return obj;
+  }
+
+  function fill(template, vars) {
+    if (!vars) return template;
+    return template.replace(/\{(\w+)\}/g, function (match, name) {
+      return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match;
+    });
+  }
+
+  /* Translate a key in the current (or given) language. Falls back to English, then to the key itself. */
+  function t(path, vars, lang) {
+    var content = window.SITE_CONTENT || {};
+    var value = lookup(content[lang || i18n.current], path);
+    if (value === undefined) value = lookup(content[DEFAULT_LANG], path);
+    if (value === undefined) {
+      if (window.console) console.warn("[i18n] missing key:", path);
+      return path;
+    }
+    return typeof value === "string" ? fill(value, vars) : value;
+  }
+
+  function content() {
+    return window.SITE_CONTENT[i18n.current];
+  }
+
+  /* data-i18n-attr="aria-label:ui.openTerminal; title:ui.openTerminal" */
+  function applyAttrs(el) {
+    el.getAttribute("data-i18n-attr").split(";").forEach(function (pair) {
+      var idx = pair.indexOf(":");
+      if (idx < 1) return;
+      var attr = pair.slice(0, idx).trim();
+      var key = pair.slice(idx + 1).trim();
+      el.setAttribute(attr, t(key));
+    });
+  }
+
+  /* Switcher links: real ?lang= links that keep the current #hash; the active one gets aria-current. */
+  function updateSwitcher() {
+    var links = document.querySelectorAll("[data-lang-link]");
+    for (var i = 0; i < links.length; i++) {
+      var link = links[i];
+      var lang = link.getAttribute("data-lang-link");
+      link.textContent = t("meta.langShort", null, lang);
+      link.setAttribute("lang", lang);
+      link.setAttribute("title", t("meta.langName", null, lang)); // title, not aria-label: keeps the visible text as the accessible name (WCAG 2.5.3)
+      link.setAttribute("href", "?lang=" + lang + window.location.hash);
+      if (lang === i18n.current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+  }
+
+  function applyMeta() {
+    var page = document.body.getAttribute("data-page") || "journey";
+    document.documentElement.setAttribute("lang", t("meta.htmlLang"));
+    document.title = t("meta.titles." + page);
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", t("meta.description"));
+  }
+
+  /* Fill static nodes under root (default: whole document). */
+  function apply(root) {
+    root = root || document;
+    var nodes = root.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+    }
+    var attrNodes = root.querySelectorAll("[data-i18n-attr]");
+    for (var j = 0; j < attrNodes.length; j++) applyAttrs(attrNodes[j]);
+    if (root === document) {
+      applyMeta();
+      updateSwitcher();
+    }
+  }
+
+  /* Switch language without reloading (used by the terminal in iteration 2, AC-11). */
+  function set(lang) {
+    if (!isSupported(lang)) return false;
+    i18n.current = lang;
+    writeStorage(lang);
+    apply(document);
+    document.dispatchEvent(new CustomEvent("lk:langchange", { detail: { lang: lang } }));
+    return true;
+  }
+
+  var i18n = {
+    current: DEFAULT_LANG,
+    supported: SUPPORTED.slice(),
+    resolve: resolve,
+    set: set,
+    t: t,
+    content: content,
+    apply: apply
+  };
+
+  /* Keep switcher hrefs in sync with the current chapter/section. */
+  window.addEventListener("hashchange", updateSwitcher);
+
+  LK.i18n = i18n;
+})();
