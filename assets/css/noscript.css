@@ -1,0 +1,8 @@
+/* noscript.css — loaded only when JavaScript is switched off (<noscript> in <head>), D-14 / D-18.
+ * Cancels the 3-second safety-net reveal from base.css, so a visitor without JS sees only the header and
+ * the message with Lina's email, not the empty page shell. */
+html.no-js .lang-switcher,
+html.no-js .motion-btn,
+html.no-js .terminal-btn,
+html.no-js main,
+html.no-js .site-footer { animation: none; }

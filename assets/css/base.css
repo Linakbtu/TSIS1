@@ -198,10 +198,17 @@ img, svg { max-width: 100%; }
 }
 .noscript p { margin: 0 0 var(--space-2); }
 .noscript p:last-child { margin: 0; }
-/* D-14: controls that only work with JS are hidden until i18n.js removes html.no-js. */
+/* D-14 + D-18: until main.js has rendered the text, the page is an empty shell. html.no-js keeps the
+ * JS-only header controls and the empty main/footer invisible (visibility, not display, so nothing
+ * changes size or moves when the text arrives: no layout shift). main.js removes the class in the same
+ * step as the text, also if rendering throws. Safety net: if no script runs at all, the page shows itself
+ * after 3 s (lk-show). With JS switched off, noscript.css cancels that, so only the message is shown. */
 html.no-js .lang-switcher,
 html.no-js .motion-btn,
-html.no-js .terminal-btn { display: none; }
+html.no-js .terminal-btn,
+html.no-js main,
+html.no-js .site-footer { visibility: hidden; animation: lk-show 0s 3s forwards; }
+@keyframes lk-show { to { visibility: visible; } }
 
 /* ---------- Header ---------- */
 .site-header {

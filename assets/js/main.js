@@ -5,7 +5,10 @@
   "use strict";
 
   var LK = window.LK;
-  if (!LK || !LK.i18n || !window.SITE_CONTENT) return;
+  if (!LK || !LK.i18n || !window.SITE_CONTENT) {
+    document.documentElement.classList.remove("no-js"); // D-18: never leave the page hidden
+    return;
+  }
 
   /* Work the first paint doesn't need (form, terminal, print button) runs when the browser is idle (DD-09). */
   function whenIdle(fn) {
@@ -13,7 +16,13 @@
     else window.setTimeout(fn, 200);
   }
 
-  function boot() {
+  /* D-18: the page stays invisible (html.no-js, base.css) until the text is in, so the empty shell is
+   * never painted and nothing jumps. Shown in the same step as the text, and also if rendering throws. */
+  function showPage() {
+    document.documentElement.classList.remove("no-js");
+  }
+
+  function render() {
     document.documentElement.classList.add("js");
     LK.i18n.current = LK.i18n.resolve();
     LK.i18n.apply(document);
@@ -29,6 +38,14 @@
       /* Content was rendered after load, so re-apply a #hash target (e.g. ?lang=kk#projects). */
       var target = document.getElementById(window.location.hash.slice(1));
       if (target) target.scrollIntoView({ behavior: "instant", block: "start" }); // instant: CSS smooth scrolling would animate from the top
+    }
+  }
+
+  function boot() {
+    try {
+      render();
+    } finally {
+      showPage();
     }
 
     whenIdle(function () {
