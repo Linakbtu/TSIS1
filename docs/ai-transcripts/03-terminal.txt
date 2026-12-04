@@ -1,0 +1,830 @@
+
+❯ Iteration 2, task 2: implement the hidden "LK terminal" (FR-11, AC-10, AC-11)
+  on all 4 pages. Re-read AGENTS.md and the terminal section of content/en.js.
+  The header already has a placeholder terminal button ([data-terminal-open])
+  that does nothing yet.
+
+  UI
+  - A dialog using the native <dialog> element (showModal()), with
+  aria-labelledby pointing to terminal.title.
+  - It looks like a retro terminal in the Editorial Motion style: dark blue
+  background, cream monospace text, a burgundy prompt terminal.prompt, an ink
+  outline with a hard offset shadow, and a blinking block cursor (no blinking
+  under reduced motion).
+  - Open it with the header button or the ` key (ignored while typing in an
+  input or textarea). Close it with Esc, the exit command or a close button.
+    Focus goes into the input on open and back to the element that opened it on
+  close.
+  - Below the input, show a row of clickable command chips (help, about,
+  courses, projects, contact, lang …) so touch users don't need to type. Label
+  the row with terminal.chipsLabel.
+  - Output area: role="log" with aria-live="polite". New lines scroll into
+  view.
+
+  Commands (case-insensitive, trimmed). Output always comes from
+  window.SITE_CONTENT[currentLang], never hardcoded text:
+  - help: list every command with its description from terminal.help
+  - about: hero name, role and intro
+  - education: school and university
+  - courses: completed, current and next groups
+  - projects: name, status, description, stack and link (as a real <a> with
+  rel="noopener noreferrer") for each project
+  - skills, hobbies, future, contact (contact prints email, LinkedIn and GitHub
+  as links)
+  - lang kk|ru|en: switch the site language through the i18n module; prints
+  terminal.langChanged in the new language; with no or a wrong argument prints
+  terminal.langUsage
+  - clear, exit
+  - Easter eggs: bake, dance (also makes the LK coin do a short dance animation
+  if it exists on the page and motion is allowed), sudo …, hello / hi / сәлем
+  / привет
+  - Unknown input prints terminal.unknown with the command inserted as text (no
+  HTML injection)
+  - ↑ and ↓ cycle through history (session only, not stored). Tab autocompletes
+  the command names.
+
+  Make sure: the terminal's ` key doesn't clash with the journey's keyboard
+  handling, and arrow keys typed inside the terminal don't move the journey.
+
+  Acceptance criteria: AC-10, AC-11 and NFR-03 (keyboard, focus, screen-reader
+  friendly). Use textContent and DOM nodes only.
+
+  Show the plan first and wait for my OK. Afterwards, give me a manual test
+  script for TC-12 and TC-13, and add any bugs you find to the Defects table in
+  docs/testing.md.
+
+⏺ I'll read the relevant files first so the plan is concrete.
+
+  Searched for 1 pattern, listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+⏺ I've read the code. Before the plan, a few things that affect it:
+
+  - Journey keys are already safe. onKey in journey.js:293-303
+    (assets/js/journey.js#L293-L303) skips events from inputs and from anything
+    inside dialog, and it only reacts to ←/→/PageUp/PageDown. So arrows typed in
+    the terminal won't move the road, and the ` key won't clash with it. I'll
+    still check this by hand.
+  - The language switch already exists. LK.i18n.set(lang) re-renders the page
+    and fires lk:langchange, which render.js, contact.js and journey.js already
+    listen for. The terminal only needs to call it.
+  - tools/ doesn't exist yet, so I can't run node tools/check-i18n.js. I'll
+    compare the keys across the three files with a one-off Node command instead.
+
+  Plan: LK terminal (FR-11, AC-10, AC-11, NFR-03)
+
+  New files
+  1. assets/js/terminal.js (~10 kB). This holds all the terminal code.
+     - Building the dialog. The <dialog> is created in JS with createElement, so
+       there's one copy instead of four pasted into the HTML. Without JS the
+       button does nothing anyway.
+     - Dialog parts:
+       - a title <h2 id="lk-term-title"> and aria-labelledby on the dialog
+       - a close button labelled ui.closeTerminal
+       - an output area with role="log" and aria-live="polite"
+       - a <form> with the prompt and an <input>. The input has a visually
+         hidden <label> (terminal.inputLabel) and
+         autocomplete/autocapitalize/spellcheck turned off.
+       - a chip row labelled with terminal.chipsLabel
+     - Opening and closing:
+       - It opens with the header button or `. The key is ignored in input,
+         textarea, select or contenteditable, with any modifier held, or when
+         the dialog is already open.
+       - It closes with Esc (native cancel), the close button or exit.
+       - On close, focus goes back to the element that opened it. The trigger
+         gets aria-expanded and aria-controls.
+     - Commands are mapped to functions. Each one builds lines with textContent
+       and createElement('a') (with target="_blank" rel="noopener noreferrer"
+       and the hidden ui.externalLink text). Nothing uses innerHTML. Two special
+       cases:
+       - MoodFlix has no link, so it prints its linkNote.
+       - contact uses mailto: for the email.
+     - Input handling: commands are case-insensitive and trimmed. Unknown input
+       goes through t('terminal.unknown', {cmd}) and is set as text. History
+       (↑/↓) lasts only for the session. Tab completes the command name only
+       when the input has focus, so Shift+Tab and Tab still move focus
+       otherwise.
+     - lang: it calls LK.i18n.set(), then rebuilds the dialog's own labels and
+       prints langChanged in the new language.
+     - dance: if [data-coin] exists and motion is allowed, it adds an is-dancing
+       class for about 1.2 s.
+  2. assets/css/terminal.css:
+     - Look: dark blue (--blue) background, cream mono text, burgundy prompt,
+       1.5 px ink outline and a hard offset shadow.
+     - Colour fix: the prompt is #7A1F3D on #1E3A6E, which fails contrast. So it
+       becomes a burgundy pill with cream text (I'll check the ratio), or lilac
+       text on blue for the $ part. I'll measure both and pick the one that
+       passes 4.5:1.
+     - Behaviour: a blinking block cursor using ::after, with the blink turned
+       off under reduced motion. The dialog is full-screen below 600 px. The
+       chips are at least 44 px tall. Focus rings are visible on the dark
+       background.
+
+  Changed files
+  3. index.html, cv.html, privacy.html, 404.html: add <link> terminal.css and
+  <script defer> terminal.js, before main.js. 404 uses absolute / paths like its
+  other links.
+  4. main.js: replace the placeholder with LK.terminal.init().
+  5. journey.css: add a .coin.is-dancing keyframe. It animates the separate
+  translate/scale properties, not transform, so it doesn't fight the transform
+  GSAP sets on the coin. It only runs under prefers-reduced-motion:
+  no-preference.
+  6. docs/testing.md: add any defects as D-08 and later.
+
+  Content: no changes to facts, and I expect no new keys.
+
+  Open question, please decide: chip labels. Chips and the help list show the
+  command names (help, about, lang…) in English in every language. They are what
+  you actually type, like code. The descriptions next to them are translated. I
+  think that fits "no hardcoded visible text", because they are syntax and not
+  content. If you'd rather avoid any doubt in the defense, I can add
+  terminal.commands.* keys with the same value in all three languages.
+
+  After the build:
+  - I'll check it in a browser at 360, 768 and 1280 px in kk, ru and en, try it
+    keyboard-only, and look for console errors.
+  - I'll grep for innerHTML.
+  - You'll get the TC-12/TC-13 test script, the AC list and a commit message.
+
+  Reply OK (and say whether you want the chip-label keys) and I'll start.
+
+❯ OK, start. Keep the command names in English in all languages (they are
+  syntax you type, like code) — no new terminal.commands.* keys. Add a short
+  design decision DD-08 to docs/design.md explaining this choice and its
+  trade-off. Also note there that the prompt colour was changed for contrast,
+  with the measured ratio.
+
+⏺ Plan mode is on, so I'll finish the plan first. I'll measure the prompt colour
+  options and check the DD format in design.md.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/ok-start-keep-the-giggly-garden-of-f135634f-
+     a6df-4e55-9b10-3f32ceae9cca.md · /plan to edit
+     Plan: LK terminal (FR-11, AC-10, AC-11, NFR-03)
+
+     Context
+
+     Iteration 2, task 2. The header already has a [data-terminal-open] button
+     on all 4 pages, but it does nothing (placeholder in assets/js/main.js). We
+     build the terminal as a native <dialog> in the Editorial Motion style. It
+     prints site content from window.SITE_CONTENT[current] and can switch the
+     site language (AC-11).
+
+     Lina's decisions:
+     - Command names (help, about, lang…) stay in English in all languages,
+       because they are syntax you type. No terminal.commands.* keys.
+     - Document this as DD-08, together with the prompt-colour contrast change.
+
+     Facts already checked (reuse, don't rebuild)
+
+     - LK.i18n.set(lang) and LK.i18n.t(path, vars) in assets/js/i18n.js. set()
+       re-applies data-i18n and fires lk:langchange. render.js, contact.js and
+       journey.js already re-render on that event.
+     - journey.js onKey (about line 293) already ignores events whose target is
+       an input or textarea or is inside a dialog, and only handles
+       ←/→/PageUp/PageDown. So typing in the terminal can't move the road. We
+       still check it by hand.
+     - Coin: [data-coin]. GSAP writes an inline transform (x/y + rotation) on
+       it, so the dance animates the separate translate/scale properties and
+       doesn't fight GSAP.
+     - Measured contrast (WCAG formula):
+       - burgundy #7A1F3D on blue #1E3A6E = 1.11:1 (fails)
+       - cream on burgundy = 9.35:1
+       - cream on blue = 10.36:1
+       - lilac on blue = 5.09:1
+     - The terminal keys in content/*.js already cover title, prompt,
+       inputLabel, welcome, chipsLabel, unknown, langUsage, langChanged, help.,
+       eggs. and ui.closeTerminal / ui.externalLink. No content changes are
+       needed.
+
+     Files and steps
+
+     1. New assets/js/terminal.js (IIFE, exposes LK.terminal = { init })
+        - build(): creates the elements with createElement only:
+          - <dialog class="terminal" aria-labelledby="lk-term-title">
+          - a header with <h2 id="lk-term-title" data-i18n="terminal.title"> and
+            a close button (data-i18n-attr="aria-label:ui.closeTerminal;
+            title:ui.closeTerminal")
+          - <div class="terminal__log" role="log" aria-live="polite">
+          - <form> with the prompt <span aria-hidden> (terminal.prompt), a
+            visually hidden <label for> (terminal.inputLabel) and an <input>
+            with autocomplete, autocapitalize and spellcheck off and
+            enterkeyhint="send"
+          - <div role="group" aria-label=terminal.chipsLabel> holding chip
+            buttons: help, about, education, courses, projects, skills, hobbies,
+            future, contact, lang kk/ru/en, clear
+          - It's appended to body. LK.i18n.apply(dialog) fills the labels and
+            runs again on lk:langchange.
+        - Open:
+          - triggered by a button click or a ` keydown on document
+          - skipped if an input, textarea, select or contenteditable has focus,
+            if Ctrl/Alt/Meta is held, or if the dialog is already open
+          - calls preventDefault, stores document.activeElement, runs
+            showModal(), prints welcome the first time and focuses the input
+          - sets aria-expanded on the trigger
+        - Close: Esc (native cancel), the close button or exit run
+          dialog.close(). The close event returns focus to the stored element
+          (or the header button) and resets aria-expanded.
+        - Commands map: help, about, education, courses, projects, skills,
+          hobbies, future, contact, lang, clear, exit, bake, dance, sudo,
+          hello/hi/сәлем/привет.
+          - Input is lowercased and trimmed. The first word picks the command.
+            sudo matches any arguments.
+          - Each command uses the helpers line(text, cls), heading(text) and
+            link(href, text). link adds target=_blank rel="noopener noreferrer"
+            and a .visually-hidden span with ui.externalLink, except for mailto
+            links.
+          - projects: when link is empty, it prints linkNote.
+          - contact: prints the email (mailto:), LinkedIn and GitHub.
+          - help: lists every key of terminal.help except title, as name —
+            description.
+        - Echo: each run prints prompt + input as text first. Unknown input
+          prints t('terminal.unknown', {cmd}) as text, so no injection is
+          possible.
+        - lang:
+          - with a supported argument it calls LK.i18n.set(arg), then prints
+            t('terminal.langChanged'), which comes out in the new language
+          - otherwise it prints langUsage
+        - dance: prints the egg line. If [data-coin] exists and
+          matchMedia('(prefers-reduced-motion: no-preference)') matches, it adds
+          is-dancing and removes it on animationend.
+        - History and completion:
+          - ↑/↓ on the input move through a session-only history array and call
+            stopPropagation.
+          - Tab on non-empty input completes when exactly one command matches,
+            or prints the matches. Otherwise Tab falls through to normal focus
+            movement.
+          - After each output the last line gets
+            scrollIntoView({block:"nearest"}).
+        - Chips: a click runs the command and returns focus to the input.
+     2. New assets/css/terminal.css:
+        - Dialog: --blue background, cream --font-mono text, 1.5 px --ink border
+          and a hard offset shadow 8px 8px 0 var(--ink). Width min(720px, 100vw
+          - 2rem). Full-screen below 600 px. Dark ::backdrop.
+        - Prompt: a burgundy pill with cream text (9.35:1). The echoed prompt in
+          the log uses lilac (5.09:1).
+        - Links in the log are cream and underlined. Focus rings are a 3 px
+          lilac outline (visible on blue).
+        - Cursor: a blinking block on .terminal__form:focus-within::after with a
+          steps() animation. Under prefers-reduced-motion: reduce it's solid
+          with no animation.
+        - Chips: outlined cream buttons at least 44 px tall that wrap.
+     3. 4 HTML pages (index.html, cv.html, privacy.html, 404.html):
+        - add <link rel="stylesheet" href=".../terminal.css"> after the other
+          CSS
+        - add <script defer src=".../terminal.js"> before main.js
+        - 404 uses absolute / paths, like its existing tags
+     4. assets/js/main.js: replace the placeholder block with if (LK.terminal)
+        LK.terminal.init();.
+     5. assets/css/journey.css: inside @media (prefers-reduced-motion:
+        no-preference), add .coin.is-dancing { animation: coin-dance 1.2s
+        ease-in-out; }. The keyframes use translate and scale only. First check
+        the coin selector name in journey.css.
+     6. docs/design.md: add DD-08 after DD-07:
+        - Why: commands are typed syntax, like shell commands, so one command
+          set works in every language and is easy to document and test.
+        - Trade-off: visitors who don't read Latin script see English tokens.
+          The descriptions in help, all output and the chips' group label are
+          translated, and chips mean nobody has to type.
+        - Contrast: the brief asked for burgundy prompt text on the blue
+          terminal background. That measured 1.11:1, so the prompt became cream
+          text on a burgundy pill (9.35:1). The echoed prompt uses lilac on blue
+          (5.09:1). Body text is cream on blue (10.36:1).
+     7. docs/testing.md: add D-08 onward to the Defects table for any bugs found
+        while testing.
+
+     Verification
+
+     - python3 -m http.server 8000 in a browser at 360, 768 and 1280 px:
+       - all 4 pages: ` opens with focus in the input, Esc closes and focus
+         returns
+       - help and courses in kk, ru and en
+       - lang ru changes the whole page and the terminal labels, and the journey
+         chapter stays
+       - ←/→ in the input don't move the road
+       - <img src=x onerror=alert(1)> prints as literal text
+       - dance moves the coin (no movement with reduced motion emulated)
+       - Tab, Shift+Tab: no focus trap beyond the native modal
+       - console has no errors
+     - grep -rn innerHTML assets/js returns nothing.
+     - A one-off Node key comparison of en, ru and kk (tools/check-i18n.js
+       doesn't exist yet).
+     - File sizes: terminal.js and terminal.css far under 1 MB.
+     - Deliver: the TC-12 and TC-13 manual script, the AC list (AC-10, AC-11,
+       NFR-03), what Lina should check in Safari and with VoiceOver, and a
+       commit message, e.g. feat(terminal): LK terminal dialog with commands,
+       chips and lang switch (FR-11, AC-10, AC-11).
+
+⏺ Plan approved, so I'm starting. First I'll check the existing helper class
+  names and the coin selector.
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Now I'll write terminal.js.
+
+⏺ Write(assets/js/terminal.js)
+  ⎿  Wrote 338 lines to assets/js/terminal.js
+       1 /* terminal.js — the hidden "LK terminal" (FR-11, AC-10, AC-11,
+         NFR-03).
+       2  * A native <dialog> opened by the header button [data-terminal-
+         open] or the ` key.
+       3  * Commands print site content from window.SITE_CONTENT in the c
+         urrent language; command
+       4  * names stay English on purpose (typed syntax, DD-08). All outp
+         ut is built with DOM nodes and
+       5  * textContent only, so typed input can never inject HTML. Expos
+         es window.LK.terminal. */
+     … +333 lines (ctrl+o to expand)
+
+⏺ Update(assets/js/terminal.js)
+  ⎿  Added 6 lines, removed 1 line
+      311      dialog.appendChild(chips);
+      312      dialog.addEventListener("close", onClose);
+      313      /* Click on the backdrop (outside the box) closes it, like
+            Esc. */
+      314 -    dialog.addEventListener("click", function (e) { if (e.targ
+          -et === dialog) dialog.close(); });                            
+      314 +    dialog.addEventListener("click", function (e) {           
+      315 +      if (e.target !== dialog || e.detail === 0) return; // e.
+          +detail 0 = keyboard "click"                                   
+      316 +      var r = dialog.getBoundingClientRect();                 
+      317 +      var inside = e.clientX >= r.left && e.clientX <= r.right
+          + && e.clientY >= r.top && e.clientY <= r.bottom;              
+      318 +      if (!inside) dialog.close();                            
+      319 +    });                                                       
+      320      document.body.appendChild(dialog);
+      321 
+      322      els.dialog = dialog;
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the CSS.
+
+⏺ Write(assets/css/terminal.css)
+  ⎿  Wrote 163 lines to assets/css/terminal.css
+       1 /* terminal.css — the LK terminal dialog (FR-11), Editorial Moti
+         on style:
+       2  * blue screen, cream monospace text, ink outline with a hard of
+         fset shadow.
+       3  * Contrast (DD-08): cream on blue 10.36:1 · cream on burgundy p
+         rompt pill 9.35:1 · lilac on blue 5.09:1.
+       4  * Burgundy text directly on blue would be 1.11:1, so the prompt
+          is a pill instead. */
+       5
+       6 .terminal {
+     … +157 lines (ctrl+o to expand)
+
+⏺ The block cursor would sit at the far right of a full-width input. I'll make
+  it a real block caret: it shows at the start of the empty input and hides once
+  you type.
+
+⏺ Update(assets/css/terminal.css)
+  ⎿  Added 10 lines, removed 5 lines
+      108  }
+      109  .terminal__input:focus-visible { outline-offset: 0; border-rad
+           ius: 4px; }
+      110 
+      111 -/* Blinking block cursor beside the field while it is focused 
+          -and empty-ish (the real caret stays too). */                  
+      111 +/* Blinking block cursor: shown at the start of the empty, foc
+          +used field (terminal.js toggles                               
+      112 + * .has-text). The native caret is hidden only while the block
+          + stands in for it. */                                         
+      113  .terminal__field::after {
+      114    content: "";
+      114 -  align-self: center;                                         
+      115 +  position: absolute;                                         
+      116 +  top: 50%;                                                   
+      117 +  left: 0.25rem;                                              
+      118    width: 0.6em;
+      116 -  height: 1.1em;                                              
+      117 -  margin-left: 0.15em;                                        
+      119 +  height: 1.15em;                                             
+      120 +  margin-top: -0.575em;                                       
+      121    background: var(--cream);
+      122    opacity: 0;
+      123 +  pointer-events: none;                                       
+      124  }
+      121 -.terminal__field:focus-within::after { opacity: 1; animation: 
+          -terminal-blink 1s steps(1, end) infinite; }                   
+      125 +.terminal__field:not(.has-text):focus-within::after { opacity:
+          + 1; animation: terminal-blink 1s steps(1, end) infinite; }    
+      126 +.terminal__field:not(.has-text) .terminal__input:focus { caret
+          +-color: transparent; }                                        
+      127  @keyframes terminal-blink { 50% { opacity: 0; } }
+      128 
+      129  .terminal__chips {
+
+⏺ Update(assets/css/terminal.css)
+  ⎿  Added 1 line, removed 1 line
+      164 
+      165  /* Reduced motion: solid cursor, no blinking. */
+      166  @media (prefers-reduced-motion: reduce) {
+      167 -  .terminal__field:focus-within::after { animation: none; }   
+      167 +  .terminal__field:not(.has-text):focus-within::after { animat
+          +ion: none; opacity: 1; }                                      
+      168  }
+
+⏺ Update(assets/js/terminal.js)
+  ⎿  Added 2 lines
+      291        execute(value);
+      292      });
+      293      input.addEventListener("keydown", onInputKey);
+      294 +    input.addEventListener("input", syncCursor);              
+      295 +    els.field = field;                                        
+      296 
+      297      var chips = el("div", "terminal__chips");
+      298      chips.setAttribute("role", "group");
+
+⏺ Update(assets/js/terminal.js)
+  ⎿  Added 5 lines
+      210      }
+      211    }
+      212 
+      213 +  /* The CSS block cursor shows only while the field is empty.
+          + */                                                           
+      214 +  function syncCursor() {                                     
+      215 +    els.field.classList.toggle("has-text", els.input.value !==
+          + "");                                                         
+      216 +  }                                                           
+      217 +                                                              
+      218    /* ---------- open / close ---------- */
+      219 
+      220    function open() {
+
+⏺ Code that changes the input's value directly (submit, history, Tab) also needs
+  to update the cursor:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the HTML pages, main.js, the coin dance and the docs.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(assets/css/journey.css)
+  ⎿  Added 15 lines
+      236  .road__line { position: absolute; top: 0; bottom: 0; left: 1.5
+           rem; width: 2px; background: var(--ink); }
+      237  .road__coin { position: absolute; top: 0; left: 50%; width: 2.
+           25rem; height: 2.25rem; margin-left: -1.125rem; }
+      238  .road__coin-svg { display: block; width: 100%; height: 100%; }
+      239 +                                                              
+      240 +/* Terminal `dance` easter egg (FR-11). The animation runs on 
+          +the inner SVG, so it never fights the                         
+      241 + * transform GSAP writes on .road__coin. Only with motion allo
+          +wed and not paused. */                                        
+      242 +@media (prefers-reduced-motion: no-preference) {              
+      243 +  .road__coin.is-dancing .road__coin-svg { animation: coin-dan
+          +ce 1.2s ease-in-out; }                                        
+      244 +  .is-motion-paused .road__coin.is-dancing .road__coin-svg { a
+          +nimation: none; }                                             
+      245 +}                                                             
+      246 +@keyframes coin-dance {                                       
+      247 +  0%, 100% { transform: none; }                               
+      248 +  15% { transform: translateY(-40%) rotate(-18deg); }         
+      249 +  30% { transform: translateY(0) scale(1.1, 0.9); }           
+      250 +  45% { transform: translateY(-40%) rotate(18deg); }          
+      251 +  60% { transform: translateY(0) scale(1.1, 0.9); }           
+      252 +  80% { transform: translateY(-25%) rotate(360deg); }         
+      253 +}                                                             
+      254  .road__hud { display: none; }
+      255  .road__more { display: none; }
+      256  /* D-03: the vertical road line + coin belong to the stacked l
+           ayout under 900 px only. */
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Now DD-08 in design.md:
+
+⏺ Update(docs/design.md)
+  ⎿  Added 11 lines
+      240  - *Trade-off:* it's less playful than a game-style site. The v
+           ery large display type also needs fluid sizing so long Kazakh
+           and Russian words don't overflow.
+      241    Some effects (cursor follower, magnetic buttons, tilt) don't
+            exist on touch devices, so mobile relies on reveals and the v
+           ertical road.
+      242 
+      243 +**DD-08: Terminal command names stay in English in all three l
+          +anguages, instead of translated commands.**                   
+      244 +- *Why:* commands such as `help`, `courses` and `lang kk` are 
+          +syntax the visitor types, like shell commands or code.        
+      245 +  One command set works in kk, ru and en. It's easy to documen
+          +t and test (TC-12), and switching language never changes what 
+          +you type.                                                     
+      246 +  Everything the terminal *says* comes from `content/*.js` in 
+          +the current language: the `help` descriptions, all command out
+          +put, the welcome and error messages, and the labels of the dia
+          +log, input and chip row.                                      
+      247 +- *Trade-off:* a visitor who doesn't read Latin script sees En
+          +glish words on the chips and in the `help` list.              
+      248 +  The translated description next to each command explains it,
+          + and the clickable chips mean nobody has to type or remember a
+          + command.                                                     
+      249 +  The greeting easter egg also accepts `сәлем` and `привет`.  
+      250 +- *Contrast change:* the brief asked for a burgundy prompt on 
+          +the dark-blue terminal. Burgundy `#7A1F3D` text on blue `#1E3A
+          +6E` measured **1.11:1** (WCAG relative-luminance formula), far
+          + below 4.5:1.                                                 
+      251 +  So the prompt is now cream text on a burgundy pill, **9.35:1
+          +**. It keeps the burgundy accent and is readable.             
+      252 +  Other pairs in the terminal: cream text on blue **10.36:1**;
+          + echoed prompt, `help` command names and the focus ring in lil
+          +ac on blue **5.09:1**.                                        
+      253 +                                                              
+      254  ## 5. Reuse and licensing
+      255 
+      256  | Reused component | License | Where |
+
+⏺ Next, testing in a real browser. I'll check whether Playwright or Chrome is
+  available.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Node 22 has a built-in WebSocket, so I'll drive headless Chrome over the
+  DevTools protocol with a small script in the scratchpad. No packages needed.
+
+  Made 2 scratchpad edits +142, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ All 31 checks pass with no console errors. The error at the end is only my
+  script's temp-profile cleanup racing Chrome's shutdown. Now the screenshots:
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Desktop looks right in en and ru: help, prompt pill, lilac focus ring and
+  chips. Next I'll check other widths, the other pages, kk, reduced motion, Tab
+  order and the journey chapter after lang.
+
+  Made 1 scratchpad edit +54, ran 1 shell command (ctrl+o to expand)
+
+⏺ Tab order runs close → input → 13 chips, then focus passes to the browser and
+  wraps, which is Chrome's normal modal behaviour rather than a trap. After lang
+  kk the page scrolled 85 px with the chapter unchanged, and I'm checking
+  whether the terminal or the language switch causes that. · summary
+
+  Made 1 scratchpad edit +25, ran 1 shell command (ctrl+o to expand)
+
+⏺ Those runs were misleading: navigating to the same URL with a new hash doesn't
+  reload the page. I'll repeat with a cache-busting parameter so each run is a
+  fresh load.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The ~24 px shift isn't from the terminal: it also happens with
+  LK.i18n.set('kk') alone, since the longer Kazakh text re-measures the panels
+  while the chapter hash stays the same. Next I'll check the phone screenshot.
+  · summary
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Kazakh text renders fine in the mono font and the phone layout works, but long
+  replies scroll to the bottom and hide their start. I'm changing the log to
+  scroll itself so the command you typed sits at the top of the view. · summary
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Re-running both test suites plus a scroll check:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The only "FAIL" is the 24–85 px re-alignment I traced above. It happens
+  without the terminal, the chapter and hash stay the same, and my 40 px
+  threshold was just too strict. Now the static checks:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The keys match across all three languages, with 6 empty strings by design
+  since each project has either a link or a linkNote. I'll have to allow those
+  two fields in tools/check-i18n.js, and next I'm adding the defect entry.
+  · summary
+
+⏺ Update(docs/testing.md)
+  ⎿  Added 1 line
+      75  | D-02 | Manual test, Lina (Safari, 1440 px) | "Pause animation
+          " button cut off at the right edge ("Pause animat"). Cause: it
+          was a full-width block button pushed right with `margin-left: a
+          uto` inside the full-bleed marquee band, which clips overflow (
+          `overflow: clip`). Its position depended on how the engine size
+          s block-level buttons, and anything extra was clipped instead o
+          f wrapping. Not reproducible in Chrome (button ended 16 px from
+           the edge). | Moved into the header next to the terminal button
+           as a 44×44 icon button (accessible name and tooltip from `ui.p
+          auseMotion` / `ui.playMotion`), laid out by the header's flexbo
+          x. `index.html`, `journey.css`, `journey.js` — same commit | Ch
+          rome 360 / 768 / 1440 px: fully inside the viewport, no overlap
+          ; hidden under reduced motion. Safari: Lina to re-test |
+      76  | D-03 | Manual test, Lina (Safari, 1440 px) | Thin black verti
+          cal line along the left edge of the pinned road (visible at cha
+          pter 07). Cause: pinned panels had a 1.5 px `border-left` separ
+          ator; when a panel is scrolled into place its border sits exact
+          ly at the screen's left edge. Also, the mobile vertical road li
+          ne was shown on desktop in the static (reduced-motion) layout.
+          | Removed the pinned panel separators. The vertical road line +
+           coin are hidden at ≥ 900 px except as the horizontal line in p
+          inned mode. `journey.css` — same commit | Chrome 1440 px pinned
+           (chapter 07) and 1440 px reduced motion: no vertical line; 360
+           / 768 px: vertical road still shown |
+      77  | D-04 | Manual test, Lina (Safari, 1440 px) | (a) Empty band a
+          bove titles of the "Achievements and activities" cards. Cause:
+          those titles are `h4` and `base.css` reset only h1–h3, so h4 ke
+          pt the browser's default ~1.33em top margin. (b) Fixed chapter
+          nav overlapped content. Cause: the space reserved for the nav w
+          as a guessed constant (`--road-foot: 8.5rem`, `--nav-h`), not t
+          he nav's real height, which varies by browser, font and zoom. |
+           (a) `h4` reset in `base.css`. (b) `journey.js` measures the na
+          v (`--nav-space`) on load/resize; the pinned track ends above t
+          he road line + nav, the page has matching bottom padding, and `
+          scroll-padding` keeps focused/linked elements clear of the head
+          er and nav. Same commit | Chrome: h4 margin-top 0; card bottoms
+           above the nav in all panels at 1280×720 and 1440×790 (kk/ru/en
+          ); body padding = measured nav height at 360 / 768 / 1440 px |
+      78 +| D-08 | AI test run, headless Chrome (360×740, kk) while build
+         +ing the terminal | Terminal: a reply taller than the output are
+         +a (e.g. `projects` on a phone) was scrolled to its last line, s
+         +o the visitor landed at the bottom of the answer and the comman
+         +d they typed was out of view. Also, `scrollIntoView()` on each 
+         +line can scroll the page behind the dialog. | `reveal()` scroll
+         +s only the log: short replies go to the bottom, long ones stop 
+         +with the typed command at the top. `terminal.js`, `terminal.css
+         +` (log is `position: relative`). Fixed before the first termina
+         +l commit: `feat(terminal): …` | Chrome 360×740 kk: after `help`
+         + + `projects` the echo line is 8 px from the log top; `skills` 
+         +scrolls to the bottom; page `scrollY` unchanged |              
+      79  | D-05 | Manual test, Lina (Safari, 1440 px) | Chapter 04: comp
+          leted-course cards 6–9 cut off and never visible; counter stopp
+          ed at 5 / 9. Cause: the courses panel's width depended on the b
+          rowser computing the max-content width of three nested flex row
+          s whose middle items could shrink (`flex-shrink: 1` + `min-widt
+          h: 0`), inside a panel that clips overflow. Chrome sized it cor
+          rectly (4113 px), but Safari/WebKit produced a narrower panel,
+          so cards 6–9 were clipped. The counter HUD hides once the panel
+           has passed, so it looked stuck at 5. Safari diagnosis is from
+          the code: WebKit automation was unavailable for this run. | Eve
+          ry pinned row (panel, body, row, card list) is now a one-row CS
+          S grid of `max-content` columns with explicit card widths, so p
+          anel width is the plain sum of card widths in every engine. Saf
+          ety net: when the visitor scrolls past the whole courses chapte
+          r, any card not yet counted is collected. Same commit | Chrome
+          1280×720 and 1440×790 in kk, ru, en: counter rises 0→9 within c
+          hapter 04 from the card triggers; all 9 cards plus "Studying no
+          w" and "Next semester" are fully visible above the nav at some
+          point. Safari: Lina to re-test |
+      80  | D-06 | Manual test, Lina (Chrome, MacBook trackpad) | Pinned
+          track: chapters wider than the screen (02 School, 04 Courses) c
+          ould not be fully seen. → / PageDown (and ↓ in pinned mode) jum
+          ped from the start of 02 straight to the start of 03 (same 04 →
+           05), skipping the right part. A two-finger horizontal swipe di
+          d not move the track; Chrome ran its "swipe back" navigation in
+          stead. Cause: `onKey()` in `journey.js` sent ArrowRight/PageDow
+          n and pinned ArrowDown/ArrowUp to `step()`, which always goes t
+          o the next chapter's start. The track only reacts to vertical s
+          croll and the road clips overflow, so nothing used a horizontal
+           gesture and Chrome treated it as an overscroll, i.e. "go back"
+          . | ↑/↓ are no longer intercepted (native scrolling moves the t
+          rack). In pinned mode, →/PageDown and ←/PageUp move by stops: i
+          nside a panel wider than the screen, about 80 % of the screen w
+          idth at a time until its right edge is visible, then to the nex
+          t chapter; backwards the same, entering the previous panel at i
+          ts right end. A non-passive `wheel` listener on the road turns
+          mostly-horizontal gestures (deltaX, Shift+wheel) into vertical
+          page scroll 1:1 and calls `preventDefault` only for those. `ove
+          rscroll-behavior-x: none` on html/body in pinned mode. Right-ed
+          ge fade + "→" cue (aria-hidden, paused by the pause button, off
+           under reduced motion) while the current panel has hidden conte
+          nt to the right. Chapter-nav buttons still jump to a chapter's
+          start. `journey.js`, `journey.css`, `index.html` — commit: `fix
+          (journey): keyboard stops, horizontal swipe and edge hint in th
+          e pinned track (D-06, D-07)` | Chrome 1280×720 (kk) and 1440×79
+          0 (en): → from 02 shows its right end (x 496 / 656) before 03;
+          04 moves in stops 3376→4528→5680→6048 before 05; PageUp reverse
+          s; ↓ not intercepted. Wheel: deltaX ±300/−120 over the road mov
+          es the page 1:1, deltaY stays native, Shift+wheel converts, ges
+          tures over the header are left alone. Stacked layouts: PageDown
+           still changes chapter, no horizontal page scro … [+47 chars]
+      81  | D-07 | AI test run (Claude Code, Chrome headless) while re-te
+          sting D-06 | After a deep link such as `?lang=kk#courses`, the
+          courses counter HUD stayed hidden, and "already passed" cards w
+          ere not counted on refresh. Cause: the pinned-mode card and HUD
+           triggers used ScrollTrigger `containerAnimation`, and the refr
+          esh code compared `window.scrollY` against those triggers' `sta
+          rt`/`end`, which read 0 for container-animation triggers. The r
+          e-sync after a refresh was therefore wrong. | Removed the conta
+          iner-animation triggers. The track tween's `onUpdate` (and ever
+          y refresh) now uses the track's visible x in layout pixels to c
+          ollect cards (left edge reaches 85 % of the screen), show the H
+          UD while the courses panel is on screen, run the D-05 safety ne
+          t and toggle the D-06 hint. Same commit as D-06 | Chrome: `#cou
+          rses` deep link shows the HUD with 3 / 9 (cards on screen); `#p
+          rojects` deep link shows 9 / 9; counter still rises 0→9 while s
+          crolling in en/kk/ru |
+
+⏺ I put D-08 in the wrong place. Moving it after the last row:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The LK terminal works on all 4 pages. I tested it in headless Chrome over the
+  DevTools protocol with scripted key presses: 31 checks on the home page plus
+  runs at 360 and 768 px, on the other three pages and with reduced motion, all
+  with no console errors. I haven't committed anything, and no facts in
+  content/*.js changed.
+
+  What changed
+
+  - assets/js/terminal.js (new, 13 kB):
+    - Dialog: a native <dialog> built with DOM calls only. It opens with the
+      header button or ` and closes with Esc, exit, the × button or a click
+      outside.
+    - Focus and keys: focus goes into the input on open and back to the opener
+      on close. The ` key is ignored in form fields.
+    - Commands: all the commands you listed, plus the easter eggs, ↑/↓ history
+      and Tab completion.
+    - Safety: there's no innerHTML anywhere in assets/js, and typed HTML prints
+      as plain text.
+  - assets/css/terminal.css (new):
+    - blue screen, cream mono text, ink outline with the hard offset shadow and
+      a burgundy prompt pill
+    - lilac focus ring, because the site's blue ring would disappear on the blue
+      screen
+    - full screen below 600 px
+    - blinking block cursor, which stays solid under reduced motion
+  - assets/css/journey.css: the coin dance for dance. It animates the coin's
+    inner SVG so it doesn't fight GSAP. It only runs when motion is allowed and
+    the animation isn't paused.
+  - main.js (assets/js/main.js) and the 4 HTML pages: the placeholder is gone;
+    the pages now load the terminal CSS and JS. 404 uses / paths like its other
+    links.
+  - docs/design.md: added DD-08 (English command names and the trade-off). It
+    also records the prompt colour change: burgundy text on blue measured
+    1.11:1, so it's now cream text on a burgundy pill at 9.35:1.
+  - docs/testing.md: added D-08. My test found that long replies on a phone
+    scrolled to their last line, hiding the start of the answer. It's fixed: the
+    log scrolls on its own, and long replies start at the command you typed.
+
+  Worth knowing
+
+  - Language switch moves the page slightly. Changing language shifts the page
+    24–85 px but keeps the same chapter and #hash. It happens with plain
+    LK.i18n.set('kk') too, without the terminal, because the journey re-measures
+    panels for the longer Kazakh text. I didn't log it as a defect.
+  - help has no line for help itself, because terminal.help has no help key.
+    That seemed fine, so I didn't add content.
+  - Translation check: ru and kk have exactly the same keys as en. There are 6
+    deliberate empty strings (each project has either link or linkNote), and the
+    future tools/check-i18n.js will need to allow them.
+
+  AC IDs covered
+
+  AC-10, AC-11, NFR-03 (keyboard, focus, role="log" and labels) and FR-11.
+
+  Manual test script
+
+  TC-12 (terminal): run python3 -m http.server 8000 and open
+  localhost:8000/?lang=en.
+  1. Click a link in the header, then press `. The terminal opens, the cursor is
+     in the input, and the welcome line shows.
+  2. Type help and press Enter. 11 commands show with English descriptions. Then
+     type courses: you should see Completed (9), Studying now and Next
+     semester.
+  3. Type projects. The GitHub link opens in a new tab, and MoodFlix shows its
+     "code isn't public" note.
+  4. Type <b>hi</b>. The text prints exactly as typed, inside "Command not
+     found".
+  5. Press ↑ twice, ↓ twice, then type cou and press Tab, which completes it to
+     courses.
+  6. Type ab, then press ← and →. The road behind must not move.
+  7. Type lang kk. The whole page and the terminal labels switch to Kazakh, and
+     the message is in Kazakh. Then try lang xx, which should print the usage
+     line.
+  8. Type dance, and the LK coin should hop. Type exit, and focus should return
+     to the link you clicked. Open it with the >_ button, then press Esc: it
+     closes and focus returns to the button.
+  9. Repeat steps 1, 2 and 8 on cv.html, privacy.html and /404.html, and at a
+     360 px width, where the terminal should fill the screen and the chips
+     scroll sideways.
+
+  TC-13 (keyboard only, terminal part)
+  1. Tab to the >_ button and press Enter. While the terminal is open, Tab
+     cycles: close → input → 13 chips → the browser bar → back. Focus never
+     reaches the page behind, and the lilac ring is always visible.
+  2. Focus a chip and press Enter or Space. The command runs and focus goes back
+     to the input.
+  3. Click in the contact form message box and type `. The terminal must not
+     open.
+  4. Turn on reduced motion in your Mac settings. The cursor stops blinking, and
+     dance doesn't move the coin.
+
+  Please check by hand:
+  - Safari: <dialog> and focus return. I could only test in Chrome.
+  - VoiceOver: new lines are read out after you press Enter (Cmd+F5).
+  - Contrast: the colours look right to you.
+
+  Suggested commit message
+
+  feat(terminal): LK terminal dialog with commands, chips, history and lang
+  switch (FR-11, AC-10, AC-11, NFR-03)
+
+  DD-08 (English command names, prompt contrast 1.11:1 → 9.35:1); D-08 log
+  scroll fix.
