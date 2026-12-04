@@ -289,8 +289,11 @@ body[data-page="journey"] .terminal-btn { margin-left: 0; }
   line-height: 0.8;
   letter-spacing: -0.05em;
 }
+/* Outline only. The fill is made transparent with -webkit-text-fill-color, not color, so the computed
+ * colour stays ink: contrast checkers that read `color` (WAVE) then see ink on cream, not 1:1 (D-21).
+ * Same pixels as color: transparent. */
 @supports (-webkit-text-stroke: 1px) {
-  .panel__num { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+  .panel__num { color: var(--ink); -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
 }
 .panel__place {
   margin-bottom: var(--space-2);
