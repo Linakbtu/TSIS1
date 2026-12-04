@@ -246,7 +246,7 @@ window.SITE_CONTENT.en = {
     title: "Privacy statement",
     updated: "Last updated: December 2026",
     sections: [
-      { title: "What this site shows", text: "My name, my university, programme, courses, projects, hobbies and professional links (email, LinkedIn, GitHub)." },
+      { title: "What this site shows", text: "My name, my university, programme, courses, projects, hobbies and professional links (email, LinkedIn, GitHub). Also my previous school and its town, my achievements and volunteering, and my plans for the future." },
       { title: "What it doesn't show", text: "My photo, phone number, home address, grades, student ID or any documents. Members of my project teams are not named; the AlmaPass link shows the repository owner's GitHub username, with their permission." },
       { title: "Cookies and storage", text: "This site has no analytics, advertising or tracking. It only remembers your language choice in your browser (localStorage). The hosting provider, InfinityFree, may set a technical cookie that protects the site from bots." },
       { title: "Contact form", text: "The form doesn't send anything to a server. It checks what you typed and opens your own email app with the message filled in." },
