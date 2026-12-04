@@ -2,8 +2,8 @@
  * Mobile-first. The DEFAULT layout is the static stacked road: it is what phones, reduced motion and
  * "GSAP failed to load" get, so content is never hidden. journey.js adds html.is-pinned on desktop with
  * motion, which turns #school…#future into one horizontal track (see the last section of this file).
- * Contrast: ink on cream ~16:1, muted on cream ~8.9:1, blue on cream ~10.6:1, burgundy on cream ~10:1,
- * cream on burgundy ~10:1, cream on blue ~10.6:1, cream on ink ~16:1. Only transform/opacity animate. */
+ * Contrast: ink on cream ~16:1, muted on cream ~11.3:1, blue on cream ~10.4:1, burgundy on cream ~9.4:1,
+ * cream on burgundy ~9.4:1, cream on blue ~10.4:1, cream on ink ~16:1. Only transform/opacity animate. */
 
 :root {
   /* --nav-space: distance from the top of the fixed chapter nav to the bottom of the screen.
@@ -158,10 +158,10 @@ html:has(body[data-page="journey"]) {
 }
 /* The hover scale and magnetic pull are written by motion.js (GSAP) only when motion is allowed. */
 .hero__cta-text { min-width: 0; }
-.hero__cta:hover { color: var(--cream); background: var(--blue); } /* cream on blue: ~10.6:1 */
+.hero__cta:hover { color: var(--cream); background: var(--blue); } /* cream on blue: ~10.4:1 */
 .hero__cta:focus-visible { outline-offset: 4px; border-radius: 50%; }
 .hero__skip { margin: var(--space-4) 0 0; font-size: var(--fs-small); }
-/* Keyboard hint (K3): only where a physical keyboard is likely; muted on cream ~8.9:1. */
+/* Keyboard hint (K3): only where a physical keyboard is likely; muted on cream ~11.3:1. */
 .hero__hint { display: none; margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--fs-small); }
 @media (hover: hover) and (pointer: fine) { .hero__hint { display: block; } }
 .hero__skip a, .panel__back a { display: inline-flex; align-items: center; min-height: var(--tap); } /* AC-12: 44 px targets */

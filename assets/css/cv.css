@@ -1,7 +1,7 @@
 /* cv.css — classic view (cv.html), FR-10. Same visual language as the journey (Inter Tight display type,
  * kicker labels, 1.5 px ink outlines, hard offset-shadow cards) but NO motion: no transitions, no
  * animation, no tilt, and motion.js is not loaded on this page. Plus a print stylesheet.
- * Contrast: ink on cream ~16:1, burgundy on cream ~10:1, blue on cream ~10.6:1, ink on white ~17:1. */
+ * Contrast: ink on cream ~16:1, burgundy on cream ~9.4:1, blue on cream ~10.4:1, ink on white ~17:1. */
 
 .cv-intro {
   padding: var(--space-8) 0 var(--space-6);

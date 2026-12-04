@@ -1,7 +1,7 @@
 /* base.css — design tokens, self-hosted fonts, typography, header, footer, focus, skip link, shared
  * components, 404. Mobile-first. Used by every page.
- * Contrast (WCAG formula, checked 4 Dec 2026): ink/cream 15.9, ink/white 17.1, muted/cream 8.8,
- * muted/white 9.5, blue/cream 10.4, burgundy/cream 9.4, burgundy/white 10.0, cream/burgundy 9.4,
+ * Contrast (WCAG formula, rechecked 4 Dec 2026, R-14): ink/cream 15.9, ink/white 17.1, muted/cream 11.3,
+ * muted/white 12.1, blue/cream 10.4, burgundy/cream 9.4, burgundy/white 10.0, cream/burgundy 9.4,
  * cream/blue 10.4, cream/ink 15.9, ink/tag 14.3, error/cream 7.3, error/white 7.8, success/white 7.7,
  * lilac/blue 5.1 (terminal). Under the lilac multiply cursor every pair stays >= 6.0:1. */
 
@@ -65,8 +65,8 @@
   --cream: #FBF6F0;
   --ink: #1F1A24;
   --white: #FFFFFF;
-  --muted: #4A4352;   /* secondary text on cream: ~8.9:1 */
-  --error: #A3122A;   /* on cream: ~6.4:1 */
+  --muted: #3A3342;   /* secondary text on cream: ~11.3:1 (AGENTS.md / design reference value, R-14) */
+  --error: #A3122A;   /* on cream: ~7.3:1 */
   --success: #1D5E3A; /* on cream: ~7.2:1 */
   --line: #E3D9CF;
 
@@ -119,7 +119,7 @@ body {
   overflow-wrap: break-word;
 }
 
-h1, h2, h3 { line-height: 1.2; color: var(--blue); margin: 0 0 var(--space-4); } /* blue on cream: ~10.6:1 */
+h1, h2, h3 { line-height: 1.2; color: var(--blue); margin: 0 0 var(--space-4); } /* blue on cream: ~10.4:1 */
 /* Editorial display type: Inter Tight 800, tight tracking (DD-07). */
 h1, h2 { font-family: var(--font-display); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
 h3 { font-weight: 700; letter-spacing: -0.01em; }
@@ -137,7 +137,7 @@ h4 { margin: 0 0 var(--space-2); font-size: 1.0625rem; line-height: 1.3; }
 p { margin: 0 0 var(--space-4); }
 ul, ol { margin: 0 0 var(--space-4); padding-left: 1.25rem; }
 
-a { color: var(--burgundy); text-underline-offset: 0.15em; } /* burgundy on cream: ~10:1 */
+a { color: var(--burgundy); text-underline-offset: 0.15em; } /* burgundy on cream: ~9.4:1 */
 a:hover { color: var(--burgundy-dark); }
 
 img, svg { max-width: 100%; }
@@ -182,7 +182,7 @@ img, svg { max-width: 100%; }
   z-index: 100;
   padding: var(--space-3) var(--space-4);
   background: var(--burgundy);
-  color: var(--cream);           /* cream on burgundy: ~10:1 */
+  color: var(--cream);           /* cream on burgundy: ~9.4:1 */
   font-weight: 700;
   border-radius: var(--radius);
 }
@@ -193,7 +193,7 @@ img, svg { max-width: 100%; }
   margin: 0;
   padding: var(--space-4);
   background: var(--blue);
-  color: var(--cream);           /* cream on blue: ~10.6:1 */
+  color: var(--cream);           /* cream on blue: ~10.4:1 */
 }
 .noscript p { margin: 0 0 var(--space-2); }
 .noscript p:last-child { margin: 0; }
@@ -461,7 +461,7 @@ textarea.field__input { min-height: 8rem; resize: vertical; }
   padding: var(--space-3) var(--space-4);
   border: 2px solid var(--error);
   border-radius: 8px;
-  background: #FDF1F2;          /* error on this tint ~6:1 */
+  background: #FDF1F2;          /* error on this tint ~7.1:1 */
 }
 .error-summary__title { margin: 0 0 var(--space-2); font-weight: 700; color: var(--error); }
 .error-summary__list { margin: 0; }
@@ -477,7 +477,7 @@ textarea.field__input { min-height: 8rem; resize: vertical; }
   margin-top: var(--space-8);
   padding: var(--space-6) 0;
   background: var(--blue);
-  color: var(--cream);           /* cream on blue: ~10.6:1 */
+  color: var(--cream);           /* cream on blue: ~10.4:1 */
 }
 .site-footer a { color: var(--cream); }
 .site-footer a:hover { color: var(--white); }
@@ -492,7 +492,7 @@ textarea.field__input { min-height: 8rem; resize: vertical; }
 .page__section { max-width: 46rem; margin-bottom: var(--space-6); }
 .page__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
 
-/* Kicker label above big headings (cv.html, 404.html): blue on cream ~10.6:1 */
+/* Kicker label above big headings (cv.html, 404.html): blue on cream ~10.4:1 */
 .kicker {
   margin-bottom: var(--space-3);
   color: var(--blue);
