@@ -67,14 +67,21 @@
 
   /* The sticky header covers the top of the page and the fixed chapter nav covers the bottom.
    * Both are measured (not guessed) so panels, the road line and page padding keep clear of them in
-   * every browser and at any zoom (D-04). Measured on init, resize and mode changes. */
+   * every browser and at any zoom (D-04). Measured on init, resize and mode changes.
+   * Both sizes are read before anything is written (one layout, not two), and a custom property on <html>
+   * is only written when it changes: each write restyles the whole page (A-04, forced reflow). */
   function measureHeader() {
     var header = document.querySelector(".site-header");
     var nav = document.querySelector(".chapter-nav");
-    state.headerH = header ? header.offsetHeight : 0;
-    root.style.setProperty("--header-h", state.headerH + "px");
-    if (nav) {
-      var navSpace = Math.max(0, Math.ceil(window.innerHeight - nav.getBoundingClientRect().top));
+    var headerH = header ? header.offsetHeight : 0;
+    var navSpace = nav ? Math.max(0, Math.ceil(window.innerHeight - nav.getBoundingClientRect().top)) : null;
+    state.headerH = headerH;
+    if (state.headerVar !== headerH) {
+      state.headerVar = headerH;
+      root.style.setProperty("--header-h", headerH + "px");
+    }
+    if (navSpace !== null && state.navVar !== navSpace) {
+      state.navVar = navSpace;
       root.style.setProperty("--nav-space", navSpace + "px");
     }
     return state.headerH;
