@@ -1,0 +1,253 @@
+
+❯ Fix D-17 (see docs/testing.md): at 360 px the header controls wrap to two
+  rows in kk, ru and en (the terminal button goes under the language
+  switcher). Show a plan first.
+  Constraints: every control stays ≥ 44×44 px, labels ≥ 14 px, no
+  horizontal scroll, no change at ≥ 768 px, D-14/D-18 behaviour unchanged
+  (no-js and pre-render hiding). Prefer a compact layout (e.g. tighter gaps,
+  icon-only terminal button with aria-label at < 400 px) over hiding
+  controls.
+  After the fix: check 320, 360, 390 and 768 px × kk/ru/en, run
+  check-i18n and check-sizes, update the D-17 row and TC-14, commit
+  ("fix: D-17 …"). Don't push.
+
+⏺ I'll look at the D-17 entry and the header code first, then come back with a
+  plan.
+
+  Searched for 1 pattern, listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Let me measure the actual header layout at 360 px before planning.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Measurement works (the field path in my script was off, but the data is
+  there). Let me get per-link widths and the container padding to size the fix.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I measured the header before planning anything. Nothing has been changed yet.
+
+  What's causing D-17
+
+  At 360 px, row 1 of the header has 328 px of room (360 minus 2 × 16 px
+  container padding).
+
+  ┌──────────────┬───────────────────────────────┬───────┬─────────────────┐
+  │     Page     │        Row 1 contents         │ Needs │     Result      │
+  ├──────────────┼───────────────────────────────┼───────┼─────────────────┤
+  │              │ logo 44 + switcher 180 +      │ 348   │ wraps (header   │
+  │ index.html   │ pause button 44 + terminal 44 │ px    │ 157 px)         │
+  │              │  + 3 gaps × 12                │       │                 │
+  ├──────────────┼───────────────────────────────┼───────┼─────────────────┤
+  │ cv, privacy, │                               │ 292   │ fits on one row │
+  │  404         │ no pause button               │ px    │  (header 109    │
+  │              │                               │       │ px)             │
+  └──────────────┴───────────────────────────────┴───────┴─────────────────┘
+
+  - The cause is the marquee pause button (D-02). It only exists on the home
+    page, and it's the item that pushes the terminal button down. Under reduced
+    motion the pause button is hidden, so the header fits there too.
+  - The terminal button is already icon-only. It shows >_ and has a translated
+    aria-label, so your suggestion is already in place. The room has to come
+    from gaps and padding.
+  - The pause button also causes a layout shift. journey.js unhides it after the
+    first paint, and at 360 px that makes the header grow from 109 to 157 px.
+    This is probably the small 0.009 header shift still listed under D-18, so
+    the fix may remove it. I'll check that, but I won't claim it unless I see
+    it.
+
+  Plan (one CSS file and docs)
+
+  1. assets/css/base.css, header section only. The default (narrow) values get
+  tighter, and a new @media (min-width: 400px) block puts back today's values.
+  That keeps 400–767 px and ≥ 768 px exactly as they are now, and it stays
+  mobile-first.
+  - Gap between header items: 12 → 8 px
+  - Language-link side padding: 12 → 8 px. The links go from about 57 to about
+    49 px wide, so they stay ≥ 44 px, and the font stays at 14 px.
+  - The home page row then needs 312 of 328 px at 360, with 16 px to spare. At
+    390 it fits easily.
+  - No change to the html.no-js / visibility rules, so D-14 and D-18 behave the
+    same.
+
+  2. 320 px: I need you to decide. The home page row would still need 312 px,
+  and only 288 px are available at 320. The other three pages fit after step 1.
+  Two choices:
+  - (a) Recommended: keep two rows on the home page at 320 px only. 320 is below
+    the site's 360 px target. Nothing gets cut off, there's no horizontal
+    scroll, and I'd note it in the D-17 row.
+  - (b) Add a stronger tightening below 360 px: 4 px gaps and 6 px link padding.
+    That would land at exactly 288 of 288 px, with zero spare, so a one-pixel
+    difference in font rendering would wrap it again. I don't think this is
+    safe.
+
+  3. Checks. I'll run 4 pages × kk/ru/en at 320, 360, 390 and 768 px in headless
+  Chrome. For each I'll record header height, row positions, the smallest
+  control size (≥ 44), the smallest label (≥ 14) and horizontal scroll. I'll
+  also take a JS-off screenshot and a reduced-motion screenshot at 360. Then
+  I'll run node tools/check-i18n.js and node tools/check-sizes.js.
+
+  4. Docs and commit. I'll update the D-17 row and TC-14 in docs/testing.md,
+  then commit with fix: D-17 header fits one row at 360 px (tighter gaps and
+  switcher padding below 400 px) (AC-12). I won't push.
+
+  Something else I noticed (no change planned):
+  - At 320 px in kk, the main nav also wraps to two lines. This is in all four
+    pages and is the D-10 area, separate from D-17. I'll mention it in the D-17
+    row unless you'd rather I log it as its own defect.
+  - The >_ glyph renders at 13.3 px. Buttons don't inherit font size. It's an
+    aria-hidden icon rather than a label, so I'd leave it alone.
+
+  Should I go ahead with steps 1, 3 and 4 and option (a) for 320 px?
+
+❯ Yes: steps 1, 3, 4 and option (a) for 320 px.
+
+  Two additions:
+  - Pause button shift: if you confirm it causes the 0.009 header shift,
+    reserve its slot from the start (visibility: hidden until journey.js is
+    ready, instead of display: none → shown), so the header never changes
+    height. Under reduced motion it stays fully removed as now. Only do this
+    if the measurement confirms it; report CLS before/after.
+  - kk nav wrapping at 320 px: log it as its own defect D-19 (low, below
+    the 360 px target, won't fix now), not inside the D-17 row.
+  - The 13.3 px ">_" glyph: agree, leave it (aria-hidden icon).
+
+⏺ Going ahead. First I'll take a CLS baseline, before any change, to see whether
+  the pause button causes the 0.009 header shift.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The pause button reservation isn't justified: the 0.008 shift remains at 412
+  px even without the button wrapping, and wrapping at 360 px only raises it to
+  0.013. I'm skipping the reservation and moving on to step 1. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The header at 768 in kk wraps the switcher to 109 px, and I'm checking the
+  original CSS to see if that was already the case. The 360 and 390 layouts fit
+  on one row everywhere. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The 768 px layout is pixel-identical to before. The two-row kk header at 768
+  on the home page was already there before my change, so I'll flag it at the
+  end. Next I'm checking CLS after the fix, plus reduced-motion and JS-off at
+  360. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The pause button's share of the shift drops out at 360, leaving the old row-1
+  shift of 0.0097, which matches reduced motion. I'm taking screenshots at 360
+  with JS, under reduced motion, and with JS off next. · summary
+
+  Read 2 files, ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Those CLI screenshots are cropped: headless Chrome laid the page out wider
+  than 360 px, so the right-hand buttons are cut off. I'll take them through
+  DevTools with a real 360 px viewport instead.
+
+  Read 4 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ With JS, reduced motion and at 320 (option a), it looks as expected. With JS
+  off, the header sits below the noscript message, so I'll take a taller shot to
+  see it.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ With JS off, only the logo and the message show after 5 s, the same as
+  D-14/D-18. Next I'll run the two check tools and read the defect table format.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both tools pass. Now the docs: the D-17 row, a new D-19 row, and TC-14.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Committing the CSS, the docs and the evidence screenshot.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ D-17 is fixed and committed as 02b192f. I haven't pushed. At 360 and 390 px
+  the header controls now fit on one row on all 4 pages in kk, ru and en (the
+  home page header went from 157 px to 109 px).
+
+  What changed
+  - base.css (assets/css/base.css): below 400 px, the gap between header
+    controls goes from 12 to 8 px. The language links' side padding also goes
+    from 12 to 8 px, so the links are about 49 px wide (still ≥ 44) and the text
+    stays 14 px. From 400 px a new block puts back the old values, so nothing
+    changes at 400 px and above.
+  - The cause: only the home page has the pause button. With it, the row needed
+    348 px but only 328 px are available at 360.
+  - testing.md (docs/testing.md): I updated the D-17 row with the cause, the fix
+    and the re-test, and updated TC-14. D-19 is a new row of its own: low,
+    below the 360 px target, won't fix now.
+  - Screenshot: D-17-local-360-kk-after.png
+    (docs/evidence/D-17-local-360-kk-after.png).
+
+  Pause-button slot reservation: not done. The measurement didn't show it causes
+  the 0.009 shift:
+  - At 412 px the shift is 0.0078 both before and after, and there the pause
+    button never wraps.
+  - At 360 px CLS went from 0.0134 to 0.0097 because the wrap is gone. The
+    0.0097 left is the old D-18 leftover: before the text loads, row 1 is 51.6
+    px tall instead of 44. You get the same 0.0097 with reduced motion, where
+    there's no pause button.
+
+  Checks. All in headless Chrome at the real device width, 4 pages × kk/ru/en:
+
+  ┌──────────┬───────────────────────────────────────────────────────────────┐
+  │  Width   │                            Result                             │
+  ├──────────┼───────────────────────────────────────────────────────────────┤
+  │ 360, 390 │ one row of controls, header 109 px                            │
+  ├──────────┼───────────────────────────────────────────────────────────────┤
+  │ 320      │ home page keeps two rows (your option a); kk nav wraps (D-19) │
+  ├──────────┼───────────────────────────────────────────────────────────────┤
+  │ 768      │ identical to before the change (I compared the measurements)  │
+  └──────────┴───────────────────────────────────────────────────────────────┘
+
+  - At every width, every control is ≥ 44×44 px, the smallest label is 14 px,
+    and there's no horizontal scroll.
+  - With reduced motion at 360 there's one row and no pause button.
+  - With JS off at 360, only the logo and the noscript message show, so
+    D-14/D-18 behave as before.
+  - check-i18n and check-sizes both pass.
+
+  New problem I found, not logged: at 768 px in kk, the home page header is two
+  rows (109 px). The nav and the language switcher both wrap. It was already
+  like this before my change, and I left it alone because you asked for no
+  change at ≥ 768 px. Do you want it logged as D-20?
+
+  AC covered: AC-12 (through TC-14).
+
+  What to check by hand: open index.html?lang=kk in DevTools at 360 px. The
+  header should show LK, ҚАЗ/РУС/ENG, pause and >_ on one row, with the nav
+  below. Then try 768 and 1280 px and they should look as before. On your phone
+  after the deploy, the header should still be fine.
+
+  Commit message used: fix: D-17 header controls fit one row at 360 px (8 px
+  gaps and switcher padding below 400 px) (AC-12)
+
+❯ Yes, log it as D-20 (low: kk header takes two rows at 768 px, no overflow,
+  no lost controls; won't fix now). Commit the testing.md change. Don't push.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I logged D-20 in testing.md (docs/testing.md), directly under D-19, and
+  committed it as 8d1da18. I haven't pushed.
+
+  - What changed: only docs/testing.md, with one new row. It's marked low and
+    "Won't fix now (Lina, 2026-12-04)". The row says:
+    - At 768 px in kk, the home-page header is 109 px instead of 61 px because
+      the nav and the language switcher wrap.
+    - Nothing overflows, there's no horizontal scroll, and every control is
+      visible and at least 44×44 px.
+    - Only index.html is affected, because it has the extra pause button. The
+      cv, privacy and 404 headers stay 61 px.
+    - The measurements were the same before and after the D-17 fix (02b192f), so
+      the fix didn't cause this.
+  - AC: AC-12 (TC-14), documentation only. Nothing in the site's code changed.
+  - How to check: open testing.md (docs/testing.md) and look in section 5
+    (Defects found and fixed) for the D-20 row after D-19.
+  - Commit message used: docs: log D-20, kk home header takes two rows at 768 px
+    (low, won't fix now) (AC-12)
