@@ -52,30 +52,30 @@ Use screenshots named `docs/evidence/TC-xx.png`, or Lighthouse reports.
 | 5. Terminal + help | Yes | Opened the terminal and ran `help`. The typed text stayed in the input and the next text was appended ("help. [name]") → D-16 | `docs/evidence/TC-12-phone-terminal-help.jpg` |
 
 - **Result:** 5 of 5 tasks completed. Two defects found and fixed afterwards: D-15 and D-16 (section 5).
-- **Time per task and quotes:** TODO(Lina): add the times and any comments the classmate made, if you noted them.
+- **Time per task and quotes:** not recorded during the test.
 
 ## 4. Requirements traceability
 
 | AC | Requirement | Test(s) | Result |
 |---|---|---|---|
-| AC-01 | FR-01 | TC-01 | |
-| AC-02 | FR-02 | TC-02, TC-04 | |
-| AC-03 | FR-02 | TC-03 | |
-| AC-04 | FR-10 | TC-06 | |
-| AC-05 | FR-09, NFR-03 | TC-07 | |
-| AC-06 | FR-05 | TC-09 | |
-| AC-07 | FR-09, FR-04 | TC-08 | |
-| AC-08 | FR-08, NFR-05 | TC-10 | |
-| AC-09 | FR-08 | TC-11 | |
-| AC-10 | FR-11, NFR-03 | TC-12, TC-13 | |
-| AC-11 | FR-11, FR-02 | TC-12 | |
-| AC-12 | NFR-01 | TC-14 | |
-| AC-13 | FR-08, NFR-04 | TC-02 (privacy page), A-03 | |
-| AC-14 | FR-12 | TC-16 | |
-| — | NFR-05 | TC-17, A-07 | |
-| — | NFR-06 | TC-18, A-02, A-04 | |
-| — | NFR-07 | A-01 | |
-| — | NFR-08 | TC-15, TC-16 | |
+| AC-01 | FR-01 | TC-01 | Pass (local + live iPhone) |
+| AC-02 | FR-02 | TC-02, TC-04 | Pass |
+| AC-03 | FR-02 | TC-03 | Pass (terminal case fixed by R-02) |
+| AC-04 | FR-10 | TC-06 | Pass |
+| AC-05 | FR-09, NFR-03 | TC-07 | Pass |
+| AC-06 | FR-05 | TC-09 | Pass (live, AlmaPass link opened) |
+| AC-07 | FR-09, FR-04 | TC-08 | Pass (D-15, D-23, D-24 fixed) |
+| AC-08 | FR-08, NFR-05 | TC-10 | Pass |
+| AC-09 | FR-08 | TC-11 | Pass (ru/kk message limit ≈ 280 characters, D-22) |
+| AC-10 | FR-11, NFR-03 | TC-12, TC-13 | Pass (D-16, R-01, R-06 fixed; ё key confirmed live) |
+| AC-11 | FR-11, FR-02 | TC-12 | Pass |
+| AC-12 | NFR-01 | TC-14 | Pass at 360 px (D-13 clarified, D-17 fixed; 320 px: D-19) |
+| AC-13 | FR-08, NFR-04 | TC-02 (privacy page), A-03 | Pass (3 languages, live) |
+| AC-14 | FR-12 | TC-16 | Pass (live) |
+| — | NFR-05 | TC-17, A-07 | Pass (TC-17, A-07, R-05 headers) |
+| — | NFR-06 | TC-18, A-02, A-04 | Pass (live Performance median 86, privacy 94) |
+| — | NFR-07 | A-01 | Pass |
+| — | NFR-08 | TC-15, TC-16 | Partial: Chrome, Safari macOS/iOS pass; Firefox and Edge not tested |
 
 ## 5. Defects found and fixed
 
@@ -108,14 +108,14 @@ Use screenshots named `docs/evidence/TC-xx.png`, or Lighthouse reports.
 
 ## 6. Security and dependability review
 
-- [ ] HTTPS enforced by a 301 redirect in `.htaccess`
-- [ ] Content-Security-Policy `<meta>` on every page (`default-src 'self'`; `mailto:` links still work)
-- [ ] Form input validated (required fields, email format, length limits) and nothing sent to a server
-- [ ] No `innerHTML` with content; all text is set with `textContent`
-- [ ] No secrets in the repo (`git log -p | grep -i password` shows nothing)
-- [ ] No third-party requests at runtime
-- [ ] Graceful failure: `noscript` message, a 404 page, and the journey still readable if GSAP fails to load
-- [ ] Backups: GitHub repo + release zip + a local copy
+- [x] HTTPS enforced by a 301 redirect in `.htaccess`, and by the browsers' HSTS preload list for `.app` (TC-17)
+- [x] Content-Security-Policy `<meta>` on every page (`default-src 'self'`; `mailto:` links still work), plus `frame-ancestors 'none'`, `X-Content-Type-Options` and `Referrer-Policy` headers (R-05)
+- [x] Form input validated (required fields, email format, length limits, mailto length R-03) and nothing sent to a server (TC-10, TC-11)
+- [x] No `innerHTML` with content; all text is set with `textContent` (A-07)
+- [x] No secrets in the repo or its history (refactoring audit of all commits; R-19 checked by Lina)
+- [x] No third-party requests at runtime (TC-18: 22 requests, one host)
+- [x] Graceful failure: `noscript` message (D-14, R-18), a 404 page (TC-16), the page shown after 3 s even if a script fails (D-18), and the static layout if GSAP fails to load
+- [x] Backups: GitHub repo with tag `v1.0.0`, release zip `release/site-v1.0.0.zip`, and the local copy
 
 ## Release v1.0.0 — live check (2026-12-04)
 

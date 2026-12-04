@@ -22,57 +22,62 @@ flowchart TD
     T -.-> P
 ```
 
-Every page has the same header: the LK logo (link home), Journey, Classic view, Privacy, the language switcher (ҚАЗ / RU / EN) and a terminal button.
+Every page has the same header: the LK logo (link home), Journey, Classic view, Privacy, the language switcher (ҚАЗ · РУС · ENG), a pause button for the marquee (home only) and a terminal button.
 The footer repeats the main links.
 
 ## 2. Low-fidelity wireframes
 
-### Desktop (≥ 900 px): horizontal journey, pinned while you scroll vertically
+These match the released Editorial Motion design (v1.0.0). The first wireframes, drawn before the design direction was chosen (sky gradient, mountains, hamburger menu), were replaced on 4 Dec 2026; see DD-07.
+
+### Desktop (≥ 900 px): hero, then a pinned horizontal road while you scroll vertically
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│ (LK)  Journey  Classic view  Privacy          ҚАЗ | RU | EN   [>_]  │  header (sticky)
-├──────────────────────────────────────────────────────────────────────┤
-│  ~ sky gradient changes by chapter ~                    ▲ mountains  │
-│                                                                      │
-│   Hi, I'm                     ┌──────────────┐                       │
-│   LINA KALDANOVA              │ chapter card │   [course] [course]   │
-│   3rd-year IS student, KBTU   │ title / text │                       │
-│   intro text...               └──────────────┘                       │
-│                                                                      │
-│ ═══════════(LK)══════════════════════════════════════ road ═════════ │  coin rolls along the road
-│                                                                      │
-│  ● ○ ○ ○ ○ ○ ○ ○   chapter nav (buttons)     Courses collected 3/9   │
-│  [Skip the journey → classic view]                 scroll hint ↓     │
-└──────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│ (LK)  Journey  Classic view  Privacy        (ҚАЗ)(РУС)(ENG)  (❚❚)  (>_)  │ header (sticky, opaque)
+├──────────────────────────────────────────────────────────────────────────┤
+│ (01) — INFORMATION SYSTEMS · KBTU · ALMATY                 ╭─ rotating ─╮ │
+│ LINA                                                       │  (LK) badge│ │
+│ KALDANOVA            ← giant display type, burgundy        ╰────────────╯ │
+│ 3rd-year Information Systems student at KBTU                             │
+│ intro text …                                                ( Start the  │
+│ Skip the journey — show the classic view                      journey ↘ )│
+│ Tip: arrow keys to move, ` opens the terminal                            │
+│▓▓ ✦ Python ✦ Java ✦ Django ✦ Algorithms … marquee band (blue, tilted) ▓▓▓│
+├──────────── pinned: vertical scroll moves the track sideways ────────────┤
+│  02 ┌────────────┐  03 ┌────────────┐  04 ┌──┐┌──┐┌──┐  courses 3 / 9  │
+│     │ School     │     │ KBTU       │     │✓ ││✓ ││  │  (HUD counter)  │
+│     └────────────┘     └────────────┘     └──┘└──┘└──┘                  │
+│ ════(LK)═══════════════════════════════════════════════ road ══════════ │ coin rolls along
+│        ╭ 01 Start  02 School  03 KBTU  04 Courses … 08 Contact ╮        │ chapter nav (fixed)
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Mobile (< 900 px): vertical journey, road winding down the page
+### Mobile (< 900 px): vertical road, everything stacked
 
 ```
-┌────────────────────────┐
-│ (LK)        ☰   [>_]  │  menu holds nav + language
-├────────────────────────┤
-│ Hi, I'm                │
-│ LINA KALDANOVA         │
-│ role · intro           │
-│ [ҚАЗ][RU][EN]          │
-│ [Skip the journey]     │
-│        │ road          │
-│       (LK)             │
-│        │               │
-│ ┌────────────────────┐ │
-│ │ School · Kaskelen  │ │
-│ └────────────────────┘ │
-│        │               │
-│ ┌────────────────────┐ │
-│ │ KBTU · Almaty      │ │
-│ └────────────────────┘ │
-│        ⋮               │
-│ ┌────────────────────┐ │
-│ │ ✉ postcard form    │ │
-│ └────────────────────┘ │
-└────────────────────────┘
+┌──────────────────────────┐
+│ (LK) (ҚАЗ)(РУС)(ENG)(❚❚)(>_)│ row 1: controls (one row at ≥ 360 px, D-17)
+│ Journey Classic view Privacy│ row 2: nav
+├──────────────────────────┤
+│ (01) — INFORMATION …      │
+│ LINA                      │
+│ KALDANOVA                 │
+│ role · intro              │
+│ (Start the journey ↘)     │
+│ ▓ marquee ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │
+│ │ road                    │
+│(LK) ┌──────────────────┐  │ coin moves down the road
+│ │   │ 02 School        │  │
+│ │   └──────────────────┘  │
+│ │   courses 3 / 9 (pill)  │ not sticky (D-15)
+│ │   ┌──────────────────┐  │
+│ │   │ ✓ course card    │  │
+│ ⋮   ⋮                     │
+│ │   ┌──────────────────┐  │
+│ │   │ ✉ postcard form  │  │
+├──────────────────────────┤
+│ 01 02 03 04 05 06 07 08 ›│ chapter nav (fixed, scrolls sideways)
+└──────────────────────────┘
 ```
 
 ### Classic view (all widths)
@@ -81,15 +86,16 @@ The footer repeats the main links.
 ┌──────────────────────────────┐
 │ header                       │
 │ LK · Lina Kaldanova · role   │
-│ Education │ Courses │ Skills │  in-page links
-│ Projects │ Activities │ ...  │
-│ ── Education ─────────────── │
-│ ── Courses (3 groups) ────── │
-│ ── Projects (2 cards) ────── │
-│ ── Achievements & activities │
-│ ── Hobbies ───────────────── │
-│ ── Future ────────────────── │
-│ ── Contact (form + links) ── │
+│ Education · Courses · Skills │  in-page links
+│ Projects · Activities · …    │
+│ ── 01 Education ──────────── │
+│ ── 02 Courses (3 groups) ─── │
+│ ── 03 Skills ─────────────── │
+│ ── 04 Projects (2 cards) ─── │
+│ ── 05 Achievements & activities │
+│ ── 06 Hobbies ────────────── │
+│ ── 07 Future ─────────────── │
+│ ── 08 Contact (form + links) │
 │ footer · [Print]             │
 └──────────────────────────────┘
 ```

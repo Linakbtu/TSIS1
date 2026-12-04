@@ -121,8 +121,14 @@ Project: personal website of Lina Kaldanova · Course: Software Engineering, TSI
 
 | Date | Checkpoint | Feedback | What changed | IDs affected |
 |---|---|---|---|---|
-| TODO | #01 Requirements approval | | | |
-| TODO | #02 Design approval | | | |
-| TODO | #03 Prototype review | | | |
-| TODO | #04 Quality review | | | |
-| TODO | #05 Launch review | | | |
+| — | #01–#05 | No separate teacher checkpoint meetings were held before submission (Lina, 4 Dec 2026). | Changes were driven by my own reviews at the end of each iteration, listed below. | — |
+
+**What changed after each iteration review (own reviews):**
+
+| Date | Review | Finding | What changed | IDs affected |
+|---|---|---|---|---|
+| 2 Dec | End of iteration 1 (local) | All content worked in 3 languages, but the front page looked like a plain CV | 3 interactive design directions compared; Editorial Motion chosen (DD-07); prompts 02 and 04 rewritten | FR-09, DD-07 |
+| 2–3 Dec | Journey test (Safari, Chrome) | D-01…D-07, e.g. chapters 2 and 4 could not be scrolled | Pinned rows got stops and internal scroll; native ↑/↓; no trackpad back gesture | FR-09, AC-07 |
+| 4 Dec | Language review | Long Russian nav labels, Kazakh surname spelling, missing DMU achievement | Shorter ru labels, «Калданова», DMU row added, ҚАЗ · РУС · ENG switcher | FR-02, FR-06, AC-02 |
+| 4 Dec | User test + Lighthouse | D-15, D-16 on iPhone; Performance 62 with a hidden layout shift (D-18) | Fixes, GSAP after first paint, live median 86 | AC-07, AC-10, NFR-06 |
+| 4 Dec | Agentic review | 19 findings | 8 accepted, 5 corrected, 5 rejected; release v1.0.0 | AC-03, AC-09, AC-10, AC-12, NFR-05 |
