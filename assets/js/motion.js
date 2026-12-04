@@ -184,15 +184,23 @@
     else if (mq.addListener) mq.addListener(update); // Safari < 14
   }
 
+  /* Cursor follower + magnetic buttons need GSAP, which journey.js loads after the first paint (DD-09):
+   * set up now if it is already there, otherwise when "lk:gsapready" arrives. Reveals don't need it. */
+  var fxReady = false;
+  function initFx() {
+    if (fxReady || !gsapOk()) return;
+    fxReady = true;
+    buildCursor();
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerover", onPointerOver, { passive: true });
+    document.documentElement.addEventListener("pointerleave", hideCursor);
+    window.addEventListener("blur", hideCursor);
+    document.querySelectorAll("[data-magnetic]").forEach(magnetize);
+  }
+
   function init() {
-    if (gsapOk()) {
-      buildCursor();
-      document.addEventListener("pointermove", onPointerMove, { passive: true });
-      document.addEventListener("pointerover", onPointerOver, { passive: true });
-      document.documentElement.addEventListener("pointerleave", hideCursor);
-      window.addEventListener("blur", hideCursor);
-      document.querySelectorAll("[data-magnetic]").forEach(magnetize);
-    }
+    initFx();
+    document.addEventListener("lk:gsapready", function () { initFx(); update(); });
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("lk:langchange", onLangChange);
     document.addEventListener("lk:motionchange", update);

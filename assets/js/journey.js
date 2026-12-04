@@ -4,6 +4,9 @@
  *             scroll; the LK coin rolls along the road line (html.is-pinned switches on that CSS).
  *   flow    — narrow or short screens with motion: stacked panels, the coin moves down a vertical road.
  *   static  — prefers-reduced-motion, or GSAP failed to load: stacked panels, nothing moves, counter 9 / 9.
+ * GSAP + ScrollTrigger are loaded on demand (DD-09): text is rendered and painted first, then this file
+ * adds the two scripts (gsap first, ScrollTrigger in its onload) and builds pinned/flow mode when both are
+ * in. With reduced motion they are not loaded at all (static mode; loaded later if that setting changes).
  * Also: chapter nav (aria-current="step"), arrow/PageUp/PageDown keys, the "courses collected" counter,
  * the pause-animation toggle, and keeping focused elements visible inside the moving track.
  * Exposes window.LK.journey. Text is set with textContent only. */
@@ -33,8 +36,11 @@
     extents: [],        // pinned: [{el, start, end}] of each panel inside the track (layout px)
     viewW: 0,           // pinned: visible width of the road
     ignoreFocus: false,
-    paused: false
+    paused: false,
+    loading: false      // GSAP is being loaded; pinned/flow mode is built when it arrives
   };
+
+  var GSAP_FILES = ["assets/vendor/gsap.min.js", "assets/vendor/ScrollTrigger.min.js"];
 
   function hasGsap() { return !!(window.gsap && window.ScrollTrigger && window.gsap.matchMedia); }
   function t(key, vars) { return LK.i18n.t(key, vars); }
@@ -458,6 +464,48 @@
     collectAll();
   }
 
+  /* ---------- GSAP on demand (DD-09) ---------- */
+  function loadScript(src, done) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = function () { done(true); };
+    s.onerror = function () { done(false); };
+    document.head.appendChild(s);
+  }
+
+  /* gsap first, ScrollTrigger in its onload, so the order is guaranteed. done(true) when both work. */
+  function loadGsap(done) {
+    if (hasGsap()) { done(true); return; }
+    loadScript(GSAP_FILES[0], function (ok) {
+      if (!ok) { done(false); return; }
+      loadScript(GSAP_FILES[1], function (ok2) { done(ok2 && hasGsap()); });
+    });
+  }
+
+  /* Run fn once the current content has been painted (two frames), or soon if frames don't run. */
+  function afterPaint(fn) {
+    var called = false;
+    var once = function () { if (!called) { called = true; fn(); } };
+    window.requestAnimationFrame(function () { window.setTimeout(once, 0); });
+    window.setTimeout(once, 300); // background tab: rAF is paused
+  }
+
+  /* Motion allowed: keep the desktop layout in place while GSAP loads, then build the modes. */
+  function startMotion(onBuilt) {
+    if (state.loading || state.mm) return;
+    state.loading = true;
+    if (window.matchMedia(QUERIES.pinned).matches) root.classList.add("is-pinned");
+    afterPaint(function () {
+      loadGsap(function (ok) {
+        state.loading = false;
+        if (!ok) { root.classList.remove("is-pinned"); setupStatic(); } // same fallback as before
+        else build();
+        if (onBuilt) onBuilt(ok);
+        document.dispatchEvent(new CustomEvent("lk:gsapready", { detail: { ok: ok } })); // motion.js
+      });
+    });
+  }
+
   function build() {
     if (!hasGsap()) { setupStatic(); return; }
     window.gsap.registerPlugin(window.ScrollTrigger);
@@ -488,7 +536,7 @@
     renderSlots();
     updateCounter();
     updateToggle();
-    build();
+    if (!state.loading) build(); // still loading: startMotion builds on the new DOM when GSAP arrives
     if (hasGsap()) window.ScrollTrigger.refresh();
     goTo(current, { instant: true });
   }
@@ -504,8 +552,6 @@
     els.toggle.addEventListener("click", function () { state.paused = !state.paused; updateToggle(); });
     updateToggle();
 
-    build();
-
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
     document.addEventListener("focusin", onFocusIn);
@@ -513,18 +559,30 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", function () { measureHeader(); onScroll(); });
 
-    /* Initial #hash (e.g. ?lang=kk#projects): jump now, and again after load when ScrollTrigger has measured. */
+    /* Initial #hash (e.g. ?lang=kk#projects): jump now, again once the modes are built, and again after
+     * load when ScrollTrigger has measured everything. */
     var hash = window.location.hash.slice(1);
     var target = hash && document.getElementById(hash);
-    if (target) {
-      goTo(target, { instant: true });
-      window.addEventListener("load", function () {
-        if (hasGsap()) window.ScrollTrigger.refresh();
-        goTo(target, { instant: true });
-      });
-    } else {
-      updateActive();
-    }
+    var resync = function () {
+      if (hasGsap()) window.ScrollTrigger.refresh();
+      if (target) goTo(target, { instant: true });
+      else updateActive();
+    };
+    if (target) goTo(target, { instant: true });
+    else updateActive();
+    if (document.readyState !== "complete") window.addEventListener("load", function () { if (state.mm) resync(); });
+
+    var mqReduced = window.matchMedia(QUERIES.reduced);
+    if (!mqReduced.matches) { startMotion(resync); return; }
+    /* Reduced motion: static mode without GSAP. If the setting is switched off later, load it then
+     * (afterwards gsap.matchMedia handles every further change, as before). */
+    setupStatic();
+    var onReducedChange = function () {
+      if (mqReduced.matches) return;
+      if (mqReduced.removeEventListener) mqReduced.removeEventListener("change", onReducedChange);
+      startMotion(function () { if (hasGsap()) window.ScrollTrigger.refresh(); updateActive(); });
+    };
+    if (mqReduced.addEventListener) mqReduced.addEventListener("change", onReducedChange);
   }
 
   LK.journey = { init: init, goTo: goTo, mode: function () { return state.mode; } };
