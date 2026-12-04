@@ -11,11 +11,11 @@ ErrorDocument 404 /404.html
 AddDefaultCharset UTF-8
 AddCharset UTF-8 .html .css .js
 
-# Cache static assets for a week
+# Cache static assets (CSS/JS 1 hour so re-uploads show quickly; fonts/SVG 30 days)
 <IfModule mod_expires.c>
   ExpiresActive On
-  ExpiresByType text/css "access plus 7 days"
-  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType text/css "access plus 1 hour"
+  ExpiresByType application/javascript "access plus 1 hour"
   ExpiresByType font/woff2 "access plus 30 days"
   ExpiresByType image/svg+xml "access plus 30 days"
 </IfModule>
