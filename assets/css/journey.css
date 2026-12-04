@@ -319,10 +319,10 @@ body[data-page="journey"] .terminal-btn { margin-left: 0; }
 .card h3, .card h4 { color: var(--ink); letter-spacing: -0.01em; }
 
 /* ---------- Courses (AC-07) ---------- */
+/* Stacked layouts: the counter sits in the flow above the cards. It was sticky, but then it covered the
+ * card text on phones (D-15); each card's stamp still shows when it is collected. Pinned mode moves it
+ * into the road HUD instead (.road__hud .collected). */
 .collected {
-  position: sticky;            /* stays in view while the course cards scroll past (stacked layout) */
-  top: calc(var(--header-h, 6rem) + var(--space-2));
-  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
