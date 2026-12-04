@@ -11,6 +11,9 @@
   var DEFAULT_LANG = "en";
   var LK = (window.LK = window.LK || {});
 
+  /* JS runs: show the JS-only header controls (hidden by html.no-js in base.css, D-14). */
+  document.documentElement.classList.remove("no-js");
+
   function isSupported(lang) {
     return SUPPORTED.indexOf(lang) !== -1 && !!(window.SITE_CONTENT && window.SITE_CONTENT[lang]);
   }

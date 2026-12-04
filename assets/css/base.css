@@ -198,6 +198,10 @@ img, svg { max-width: 100%; }
 }
 .noscript p { margin: 0 0 var(--space-2); }
 .noscript p:last-child { margin: 0; }
+/* D-14: controls that only work with JS are hidden until i18n.js removes html.no-js. */
+html.no-js .lang-switcher,
+html.no-js .motion-btn,
+html.no-js .terminal-btn { display: none; }
 
 /* ---------- Header ---------- */
 .site-header {
