@@ -571,6 +571,9 @@
   function onLangChange() {
     var current = state.current;
     if (state.mm) state.mm.revert();
+    /* Jump in the stacked layout before building: if the new language doesn't fit the pinned track, the
+     * stacked road's course-card triggers would otherwise all fire at the old pinned position (D-24). */
+    goTo(current, { instant: true });
     query();
     renderSlots();
     updateCounter();
