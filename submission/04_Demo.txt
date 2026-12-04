@@ -1,0 +1,39 @@
+TSIS #01 — Vibe-Coded Personal Website
+Student: Lina Kaldanova (Information Systems, 3rd year, SITE, KBTU)
+
+PUBLIC HTTPS URL
+  https://lina-portfolio.freedev.app
+  Pages: /  (journey) · /cv.html (classic view) · /privacy.html · any unknown path shows the 404 page
+  Languages: Kazakh, Russian, English — switch with ҚАЗ · РУС · ENG in the header on every page
+
+REPOSITORY
+  https://github.com/Linakbtu/TSIS1
+  Release tag:   v1.0.0
+  Final commit (deployed release): c301959e6ba71b2de5711798795a93c59f59c309
+  Commits after v1.0.0 change documentation and submission files only; the deployed site is v1.0.0.
+  Release archive: release/site-v1.0.0.zip (built with `node tools/build-release.js`; not committed, release/ is git-ignored)
+  Launch date: 4 December 2026
+
+VIBE CODING PLATFORM
+  Claude Code (Anthropic), VS Code extension, model Claude Opus 5.5; planning in Claude (claude.ai)
+
+TEST CREDENTIALS
+  None. The site has no login or authentication.
+
+HOW TO DEMO (about 3 minutes)
+  1. Open the URL, switch ҚАЗ → РУС → ENG; reload — the language is kept.
+  2. Scroll the journey: the LK coin rolls along the road and "Courses collected" rises to 9 / 9.
+  3. Press ` (on a Russian/Kazakh layout the same key, ё) or click >_ — type: help, courses, lang kk, exit.
+  4. Open "Classic view" — the same content without animation; print button.
+  5. In Contact, submit the postcard form empty (errors in the current language), then valid data (mail app opens).
+  6. Open /abc — the 404 page in the saved language.
+  7. With "Reduce motion" turned on in the OS, the journey becomes a static page.
+
+KNOWN LIMITATIONS
+  - InfinityFree anti-bot check: non-browser tools (online validators, curl) get a JavaScript challenge instead of the site; the first browser visit is redirected to ?i=1, which Lighthouse reports as a redirect.
+  - Without JavaScript only the header and a contact message are shown (all text lives in content/*.js).
+  - The contact form uses mailto: (PHP mail is not available on InfinityFree); a Russian or Kazakh message is limited to about 280 characters by mail-client URL limits (D-22); the visitor is told to copy the address instead.
+  - WAVE reports 30 "very low contrast" flags that could not be identified; our WCAG calculation (287 text elements) and Lighthouse/axe (Accessibility 100) find no text below 4.5:1 (D-21).
+  - Tested in Chrome and Safari (macOS, iOS); Firefox and Edge were not tested.
+  - At 320 px the Kazakh navigation wraps to two lines (D-19); at 768 px the Kazakh home header takes two rows (D-20). No horizontal scrolling.
+  - Lighthouse mobile Performance on the live home page varies between runs (84 / 92 / 86, median 86).
