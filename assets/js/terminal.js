@@ -380,8 +380,21 @@
     LK.i18n.apply(dialog);
   }
 
+  /* terminal.css is not render-blocking (A-04): it is added here, when the terminal starts at idle time,
+   * from the same folder as base.css (so the 404 page's absolute paths work too). The closed <dialog> is
+   * not displayed, so nothing can show unstyled. */
+  function loadStyles() {
+    if (document.querySelector('link[href$="terminal.css"]')) return;
+    var base = document.querySelector('link[rel="stylesheet"][href$="base.css"]');
+    var link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = base ? base.getAttribute("href").replace(/base\.css$/, "terminal.css") : "assets/css/terminal.css";
+    document.head.appendChild(link);
+  }
+
   function init() {
     if (!LK.i18n || typeof HTMLDialogElement !== "function") return; // very old browser: button stays inert
+    loadStyles();
     build();
     els.trigger = document.querySelector("[data-terminal-open]");
     if (els.trigger) {
