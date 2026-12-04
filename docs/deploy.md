@@ -28,6 +28,8 @@ assets/  content/
 
 **Don't upload** `docs/`, `prompts/`, `tools/`, `.git/`, `README.md`, `AGENTS.md` or `CLAUDE.md`.
 
+**Smaller upload (recommended):** run `node tools/build-release.js` first. It writes the same files, with CSS and our JS minified and checked, into `release/site/` and zips them into `release/site-<date>.zip`. Upload the **contents** of `release/site/` (A-04, DD-09). The source files in the repo stay readable.
+
 Option A is the online **File Manager** in the InfinityFree control panel. Upload the files and keep the folder structure.
 Option B is **FileZilla** (free FTP). Take the FTP host, user and port from the control panel's FTP details.
 Connect, open `htdocs`, then drag the files in. Never commit FTP details.

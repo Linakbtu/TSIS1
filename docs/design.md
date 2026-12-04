@@ -251,6 +251,16 @@ classDiagram
   So the prompt is now cream text on a burgundy pill, **9.35:1**. It keeps the burgundy accent and is readable.
   Other pairs in the terminal: cream text on blue **10.36:1**; echoed prompt, `help` command names and the focus ring in lilac on blue **5.09:1**.
 
+**DD-09: Load order for speed: text first, GSAP on demand, no-JS shell hidden (A-04, 4 Dec 2026).**
+- *What:* `main.js` renders all text before anything else. GSAP core + ScrollTrigger are no longer `<script>` tags: `journey.js` adds them after the first paint (gsap first, ScrollTrigger in its `onload`) and then builds the pinned or flow mode. With `prefers-reduced-motion: reduce` they're not loaded at all (static mode); if that setting is switched off later, they load then. `html.is-pinned` is set at once on desktop, so the layout doesn't jump while GSAP loads, and the static layout stays the fallback if loading fails. The contact form, the terminal (and its stylesheet) and the print button start in `requestIdleCallback` (with a `setTimeout` fallback). Header and nav are measured after the first paint, except for a `#hash` deep link, which still jumps before it. Until the text is rendered, the page shell is `visibility: hidden` (D-18), with a 3-second CSS safety net.
+- *Why:* Lighthouse mobile showed that the first text waited for every deferred script, including 118 kB of GSAP that only animates (LCP 4.1 s), and that painting the empty shell caused a large layout shift. Median Performance went from 62 to 87–88 (A-04).
+- *Not done, on purpose:*
+  - **No font preload.** All five fonts use `font-display: swap`, so text never waits for them, and Lighthouse reported no font issue. Which file the intro needs (Latin, Cyrillic or Cyrillic Extended) depends on the language, which is only known in JS, so a static preload would often fetch the wrong file.
+  - **No per-language content loading** (saves about 33 kB): it would make the terminal's `lang` command wait for a download (Lina, 4 Dec 2026).
+  - **No GSAP-free flow mode yet** (step 1b): only if the score had stayed below 85.
+- *Also:* gzip through `mod_deflate` in `.htaccess` (harmless if the host ignores it). Minification happens only in the release step (`node tools/build-release.js` → `release/site/`), with no dependencies; the source files stay readable and the GSAP and OFL license headers stay untouched.
+- *Trade-off:* on desktop the pinned road starts a moment after the text appears instead of at the same time. The cursor follower and magnetic buttons also start once GSAP is in. Without any JS the page shows only the header and the message.
+
 ## 5. Reuse and licensing
 
 | Reused component | License | Where |
