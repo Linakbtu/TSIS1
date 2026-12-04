@@ -31,10 +31,14 @@
     collected: [],      // one-way: a collected course stays collected
     announced: false,
     headerH: 0,
+    headerVar: undefined, // last --header-h written to <html> (measureHeader writes only on change)
+    navVar: undefined,    // last --nav-space written to <html>
     lockUntil: 0,       // pause active-chapter tracking while a nav jump scrolls
     targetY: null,      // where the last key/nav jump is heading (so fast repeated keys add up)
     extents: [],        // pinned: [{el, start, end}] of each panel inside the track (layout px)
     viewW: 0,           // pinned: visible width of the road
+    cardX: undefined,   // pinned: x of each course card inside the track (set by measureExtents)
+    coursesX: undefined, // pinned: {start, end} of the courses panel inside the track (set by measureExtents)
     ignoreFocus: false,
     paused: false,
     loading: false      // GSAP is being loaded; pinned/flow mode is built when it arrives
