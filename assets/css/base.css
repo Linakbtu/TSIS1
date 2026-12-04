@@ -1,5 +1,60 @@
-/* base.css — design tokens, typography, header, footer, focus, skip link and shared components.
- * Mobile-first. Used by every page. Contrast notes are next to each text/background pair. */
+/* base.css — design tokens, self-hosted fonts, typography, header, footer, focus, skip link, shared
+ * components, 404. Mobile-first. Used by every page.
+ * Contrast (WCAG formula, checked 4 Dec 2026): ink/cream 15.9, ink/white 17.1, muted/cream 8.8,
+ * muted/white 9.5, blue/cream 10.4, burgundy/cream 9.4, burgundy/white 10.0, cream/burgundy 9.4,
+ * cream/blue 10.4, cream/ink 15.9, ink/tag 14.3, error/cream 7.3, error/white 7.8, success/white 7.7,
+ * lilac/blue 5.1 (terminal). Under the lilac multiply cursor every pair stays >= 6.0:1. */
+
+/* Self-hosted fonts (SIL OFL 1.1, THIRD_PARTY.md). Google Fonts subsets: the browser downloads a file only
+ * when the page uses a character in its unicode-range. Kazakh Ә Ғ Қ Ң Ө Ұ Ү Һ = cyrillic-ext, І і = cyrillic. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/inter-var-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/inter-var-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/inter-var-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fonts/inter-tight-800-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fonts/inter-tight-800-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fonts/inter-tight-800-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   /* Palette (AGENTS.md) */
@@ -15,9 +70,10 @@
   --success: #1D5E3A; /* on cream: ~7.2:1 */
   --line: #E3D9CF;
 
-  /* Typography: system stack that renders Kazakh Cyrillic (Ә Ғ Қ Ң Ө Ұ Ү Һ І).
-   * Self-hosted OFL fonts come in a later iteration. */
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  /* Typography: Inter (body) and Inter Tight 800 (display), self-hosted above; the system stack after
+   * them also renders Kazakh Cyrillic, so text stays readable while the fonts load (font-display: swap). */
+  --font-display: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   --fs-base: 1rem;      /* 16 px, minimum body size */
   --fs-small: 0.9375rem;
@@ -65,6 +121,9 @@ body {
 }
 
 h1, h2, h3 { line-height: 1.2; color: var(--blue); margin: 0 0 var(--space-4); } /* blue on cream: ~10.6:1 */
+/* Editorial display type: Inter Tight 800, tight tracking (DD-07). */
+h1, h2 { font-family: var(--font-display); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+h3 { font-weight: 700; letter-spacing: -0.01em; }
 h1 { font-size: var(--fs-h1); }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); }
@@ -139,8 +198,8 @@ img, svg { max-width: 100%; }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(251, 246, 240, 0.96);
-  border-bottom: 1px solid var(--line);
+  background: var(--cream);      /* opaque: at 0.96 the tilted marquee showed through when scrolled under (D-09) */
+  border-bottom: var(--border);
 }
 .site-header__inner {
   display: flex;
@@ -166,7 +225,7 @@ img, svg { max-width: 100%; }
 .site-nav { order: 4; flex: 1 1 100%; }
 
 .site-nav__list { margin-left: calc(-1 * var(--space-2)); }
-.site-nav .site-nav__link { padding: 0 0.4rem; } /* tighter on phones so kk/ru nav fits one row */
+.site-nav .site-nav__link { padding: 0 0.3rem; font-size: 0.875rem; letter-spacing: -0.01em; } /* tighter on phones so the kk/ru nav fits one row in Inter (D-10) */
 .site-nav__list,
 .lang-switcher__list {
   display: flex;
@@ -196,11 +255,14 @@ img, svg { max-width: 100%; }
 .lang-switcher__link:hover { color: var(--burgundy); text-decoration: underline; }
 .site-nav__link[aria-current="page"] { color: var(--burgundy); text-decoration: underline; text-decoration-thickness: 2px; }
 
+.lang-switcher__list { gap: var(--space-1); }
+.lang-switcher__link { border: var(--border); border-radius: 999px; padding: 0 var(--space-3); }
 .lang-switcher__link[aria-current="true"] {
-  background: var(--burgundy);
-  color: var(--cream);
+  background: var(--ink);
+  color: var(--cream);           /* cream on ink: ~16:1 */
   text-decoration: none;
 }
+.lang-switcher__link[aria-current="true"]:hover { color: var(--cream); }
 
 .terminal-btn {
   display: inline-flex;
@@ -209,15 +271,15 @@ img, svg { max-width: 100%; }
   min-width: var(--tap);
   min-height: var(--tap);
   padding: 0 var(--space-3);
-  border: 2px solid var(--blue);
-  border-radius: 8px;
-  background: var(--white);
-  color: var(--blue);
+  border: var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);             /* ink on cream: ~16:1 */
   font-family: var(--font-mono);
   font-weight: 700;
   cursor: pointer;
 }
-.terminal-btn:hover { background: var(--blue); color: var(--cream); }
+.terminal-btn:hover { background: var(--ink); color: var(--cream); }
 
 @media (min-width: 768px) {
   .site-header__inner { flex-wrap: nowrap; gap: var(--space-4); }
@@ -243,6 +305,9 @@ main:focus { outline: none; }
   box-shadow: var(--shadow-hard);
 }
 .card > :last-child { margin-bottom: 0; }
+/* Keyboard focus inside a card: the offset shadow turns lilac as on hover (no tilt, so it also works with
+ * reduced motion). The focus indicator itself is the 3 px blue outline on the focused link (~10:1). */
+.card:has(:focus-visible) { box-shadow: 12px 14px 0 var(--lilac); }
 
 .grid { display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
 @media (min-width: 768px) {
@@ -405,3 +470,43 @@ textarea.field__input { min-height: 8rem; resize: vertical; }
 .page__updated { color: var(--muted); }
 .page__section { max-width: 46rem; margin-bottom: var(--space-6); }
 .page__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+
+/* Kicker label above big headings (cv.html, 404.html): blue on cream ~10.6:1 */
+.kicker {
+  margin-bottom: var(--space-3);
+  color: var(--blue);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- 404 (FR-12): "This road doesn't exist" ---------- */
+.page--404 { padding-top: var(--space-12); }
+.nf-title {
+  max-width: 14ch;
+  margin-bottom: var(--space-4);
+  color: var(--ink);             /* ink on cream ~16:1 */
+  font-size: clamp(2.75rem, 10vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+.nf-scene { display: block; width: 100%; max-width: 44rem; height: auto; margin: 0 0 var(--space-4); overflow: visible; }
+.nf-road { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.nf-dash { fill: none; stroke: var(--burgundy); stroke-width: 3; }
+.nf-crumbs { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+/* The coin is drawn around (0,0); translate places it, rotate rolls it about its centre.
+ * Default = end pose (fallen onto the broken piece), so reduced motion and no-animation browsers show it. */
+.nf-coin { transform: translate(441px, 137px) rotate(832deg); }
+.nf-lead { font-size: 1.125rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .nf-coin { animation: nf-roll 3s 0.3s both; }
+}
+@keyframes nf-roll {
+  0%   { transform: translate(40px, 78px) rotate(0deg);     animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+  60%  { transform: translate(348px, 78px) rotate(800deg);  animation-timing-function: ease-in; }   /* rolled to the edge */
+  72%  { transform: translate(370px, 92px) rotate(860deg);  animation-timing-function: ease-in; }   /* tips over */
+  88%  { transform: translate(437px, 132px) rotate(845deg); animation-timing-function: ease-out; }  /* lands */
+  94%  { transform: translate(440px, 128px) rotate(835deg); animation-timing-function: ease-in; }   /* small bounce */
+  100% { transform: translate(441px, 137px) rotate(832deg); }
+}

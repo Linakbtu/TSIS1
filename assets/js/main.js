@@ -23,6 +23,7 @@
     /* Home page: journey.js sets up the road and handles the initial #hash itself (pinned track positions). */
     if (LK.journey && document.querySelector("[data-journey]")) {
       LK.journey.init();
+      if (LK.motion) LK.motion.init(); // after journey: it reads the pause state journey.js sets
       return;
     }
 

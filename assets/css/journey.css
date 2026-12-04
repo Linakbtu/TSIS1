@@ -109,6 +109,7 @@ html:has(body[data-page="journey"]) {
 .hero__name {
   margin: 0 0 var(--space-4);
   color: var(--ink);
+  font-family: var(--font-display);
   font-size: clamp(2.75rem, 12.5vw, 9rem);  /* «КАЛДАНОВА» fits 328 px at 360 px wide */
   font-weight: 800;
   line-height: 0.9;
@@ -145,9 +146,10 @@ html:has(body[data-page="journey"]) {
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
-  transition: transform 0.3s var(--ease-out);
+  transition: background-color 0.3s var(--ease-out);
 }
-.hero__cta:hover { color: var(--cream); background: var(--blue); transform: scale(1.06); }
+/* The hover scale and magnetic pull are written by motion.js (GSAP) only when motion is allowed. */
+.hero__cta:hover { color: var(--cream); background: var(--blue); } /* cream on blue: ~10.6:1 */
 .hero__cta:focus-visible { outline-offset: 4px; border-radius: 50%; }
 .hero__skip { margin: var(--space-4) 0 0; font-size: var(--fs-small); }
 .hero__skip a, .panel__back a { display: inline-flex; align-items: center; min-height: var(--tap); } /* AC-12: 44 px targets */
@@ -155,7 +157,7 @@ html:has(body[data-page="journey"]) {
 /* Rotating ring badge with "LK" (decorative) */
 .badge { position: relative; flex: 0 0 auto; width: 6.5rem; height: 6.5rem; border-radius: 50%; overflow: hidden; } /* clip: a spinning square's corners would widen the page */
 .badge__ring { display: block; width: 100%; height: 100%; animation: spin 20s linear infinite; }
-.badge__text { fill: var(--blue); font-size: 15px; font-weight: 700; }
+.badge__text { fill: var(--blue); font-family: var(--font-display); font-size: 15px; font-weight: 800; }
 .badge__mono {
   position: absolute;
   inset: 27.5%;
@@ -165,6 +167,7 @@ html:has(body[data-page="journey"]) {
   border-radius: 50%;
   background: var(--burgundy);
   color: var(--cream);
+  font-family: var(--font-display);
   font-size: 1.125rem;
   font-weight: 800;
 }
@@ -191,6 +194,7 @@ html:has(body[data-page="journey"]) {
 .marquee__group { display: flex; flex: 0 0 auto; }
 .marquee__item {
   padding-right: 2.5rem;
+  font-family: var(--font-display);
   font-size: clamp(1.25rem, 2.6vw, 1.875rem);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -210,17 +214,17 @@ html:has(body[data-page="journey"]) {
   min-height: var(--tap);
   margin-left: auto;          /* phones: pushes this + the terminal button to the right of row 1 */
   padding: 0;
-  border: 2px solid var(--blue);
-  border-radius: 8px;
-  background: var(--white);
-  color: var(--blue);         /* blue on white ~11:1 */
+  border: var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);          /* ink on cream ~16:1 */
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;  /* keeps the two pause bars apart */
   cursor: pointer;
 }
-.motion-btn:hover { background: var(--blue); color: var(--cream); }
+.motion-btn:hover { background: var(--ink); color: var(--cream); }
 .motion-btn[hidden] { display: none; }
 body[data-page="journey"] .terminal-btn { margin-left: 0; }
 .motion-btn[hidden] + .terminal-btn { margin-left: auto; }
@@ -267,6 +271,7 @@ body[data-page="journey"] .terminal-btn { margin-left: 0; }
   display: block;
   margin-bottom: var(--space-3);
   color: var(--lilac);
+  font-family: var(--font-display);
   font-size: clamp(4.5rem, 20vw, 8rem);
   font-weight: 800;
   line-height: 0.8;
@@ -286,6 +291,7 @@ body[data-page="journey"] .terminal-btn { margin-left: 0; }
 .panel__title {
   margin-bottom: var(--space-4);
   color: var(--ink);
+  font-family: var(--font-display);
   font-size: clamp(2rem, 6vw, 3.5rem);
   font-weight: 800;
   line-height: 1.02;
@@ -294,7 +300,7 @@ body[data-page="journey"] .terminal-btn { margin-left: 0; }
 .panel__lead { max-width: 36rem; color: var(--muted); font-size: 1.0625rem; }
 .panel__body { display: grid; gap: var(--space-8); }
 .panel__body > * { min-width: 0; } /* stacked layout: long words wrap instead of widening the page */
-.panel__subtitle { color: var(--ink); font-size: 1.375rem; font-weight: 800; letter-spacing: -0.01em; }
+.panel__subtitle { color: var(--ink); font-family: var(--font-display); font-size: 1.375rem; font-weight: 800; letter-spacing: -0.01em; }
 .panel__row { display: grid; gap: var(--space-8); }
 .panel__back { margin-top: var(--space-8); }
 
@@ -336,7 +342,7 @@ body[data-page="journey"] .terminal-btn { margin-left: 0; }
 .course-cards { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
 .course-card { position: relative; }
 .course-card__num { display: block; margin-bottom: var(--space-2); color: var(--burgundy); font-size: 0.875rem; font-weight: 800; letter-spacing: 0.1em; }
-.course-card__name { margin-bottom: var(--space-2); font-size: 1.125rem; }
+.course-card__name { margin-bottom: var(--space-2); font-family: var(--font-display); font-size: 1.125rem; font-weight: 800; }
 .course-card__desc { margin: 0; color: var(--muted); }
 .course-card__stamp {
   position: absolute;
@@ -490,6 +496,60 @@ body[data-page="journey"] .terminal-btn { margin-left: 0; }
 .is-pinned .road__hud.is-visible { opacity: 1; visibility: visible; transform: none; }
 .road__hud .collected { position: static; margin: 0; }
 .is-pinned .road__hud { z-index: 3; }
+
+
+/* ---------- Pointer effects and reveals (motion.js) ----------
+ * html.has-fx  = fine pointer + hover + motion allowed + not paused: cursor follower, magnetic buttons, card tilt.
+ * html.has-reveal = motion allowed + IntersectionObserver: headings slide up out of a mask, body text fades in.
+ * Both classes are only ever set by motion.js, so without JS, with reduced motion or after a failure,
+ * nothing is hidden and nothing moves. Only transform and opacity animate. */
+
+/* Masked heading line: the h2 clips, the inner span slides up. Padding keeps Cyrillic Д/Щ feet visible. */
+.reveal-line { display: block; }
+.has-reveal .panel__title { overflow: hidden; padding-bottom: 0.12em; margin-bottom: calc(var(--space-4) - 0.12em); }
+.has-reveal .panel__title .reveal-line { transform: translateY(110%); transition: transform 0.9s var(--ease-out); }
+.has-reveal .panel__title.is-in .reveal-line { transform: none; }
+/* Body text fades in (opacity only: no layout change, so journey.js measurements stay exact). */
+.has-reveal [data-reveal] { opacity: 0; transition: opacity 0.6s ease; }
+.has-reveal [data-reveal].is-in { opacity: 1; }
+/* Language switch from the terminal: the swapped text fades in. */
+.is-lang-fading main { opacity: 0; }
+.is-lang-fade main { transition: opacity 0.3s ease; }
+
+/* Cursor follower: decorative, never blocks clicks, never replaces the native cursor. */
+.cursor {
+  position: fixed;
+  z-index: 60;                 /* above header (50) and chapter nav (40); the terminal <dialog> is in the top layer */
+  top: 0;
+  left: 0;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cursor__blob {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--lilac);
+  mix-blend-mode: multiply;
+  transform: scale(0.39);      /* 28 px; grows to the full 72 px over links, buttons, fields and cards */
+  transition: transform 0.3s var(--ease-out);
+}
+.cursor.is-visible { opacity: 0.85; }
+.cursor.is-big .cursor__blob { transform: scale(1); }
+html:not(.has-fx) .cursor,
+html:has(dialog[open]) .cursor { display: none; }
+
+/* Card tilt (as in the reference): perspective tilt, lift, offset shadow turns lilac. */
+.has-fx .card { transition: transform 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out), opacity 0.6s ease; }
+.has-fx .card:hover {
+  transform: perspective(900px) rotateX(5deg) rotateY(-7deg) translateY(-8px);
+  box-shadow: 18px 24px 0 var(--lilac);
+}
 
 /* ---------- Reduced motion (AC-05): nothing moves, everything is visible ---------- */
 @media (prefers-reduced-motion: reduce) {

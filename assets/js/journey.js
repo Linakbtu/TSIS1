@@ -477,6 +477,7 @@
     els.toggle.querySelector("[data-motion-icon]").textContent = state.paused ? "▶" : "❚❚";
     els.toggle.title = label;
     root.classList.toggle("is-motion-paused", state.paused);
+    document.dispatchEvent(new CustomEvent("lk:motionchange", { detail: { paused: state.paused } })); // motion.js
   }
 
   /* ---------- Language change: rebuild on the new DOM, stay on the same chapter ---------- */

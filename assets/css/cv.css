@@ -1,19 +1,34 @@
-/* cv.css — classic view (cv.html): plain, animation-free layout plus a print stylesheet (FR-10). */
+/* cv.css — classic view (cv.html), FR-10. Same visual language as the journey (Inter Tight display type,
+ * kicker labels, 1.5 px ink outlines, hard offset-shadow cards) but NO motion: no transitions, no
+ * animation, no tilt, and motion.js is not loaded on this page. Plus a print stylesheet.
+ * Contrast: ink on cream ~16:1, burgundy on cream ~10:1, blue on cream ~10.6:1, ink on white ~17:1. */
 
 .cv-intro {
-  padding: var(--space-8) 0 var(--space-4);
-  border-bottom: 1px solid var(--line);
+  padding: var(--space-8) 0 var(--space-6);
+  border-bottom: var(--border);
 }
-.cv-intro h1 { color: var(--burgundy); margin-bottom: var(--space-2); }
-.cv-intro__eyebrow { margin-bottom: var(--space-2); font-size: var(--fs-small); }
-.cv-intro__role { font-size: 1.125rem; font-weight: 700; color: var(--blue); }
+.cv-intro__eyebrow { margin-bottom: var(--space-4); font-size: var(--fs-small); }
 
-/* In-page section links */
+/* Two-line display name: first name ink, surname burgundy. clamp() keeps «КАЛДАНОВА» inside 328 px at 360 px. */
+.cv-name {
+  margin: 0 0 var(--space-4);
+  color: var(--ink);
+  font-size: clamp(2.75rem, 11vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+}
+.cv-name__first, .cv-name__last { display: block; }
+.cv-name__last { color: var(--burgundy); }
+.cv-intro__role { max-width: 38rem; font-size: 1.125rem; font-weight: 700; color: var(--blue); line-height: 1.35; }
+
+/* In-page section links: ink-outlined pills */
 .cv-toc {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  margin: var(--space-4) 0;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 var(--space-4);
   padding: 0;
   list-style: none;
 }
@@ -21,19 +36,38 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line);
+  padding: 0 var(--space-4);
+  border: var(--border);
   border-radius: 999px;
   background: var(--white);
+  color: var(--ink);             /* ink on white ~17:1 */
   font-size: var(--fs-small);
   font-weight: 600;
   text-decoration: none;
 }
-.cv-toc a:hover { text-decoration: underline; }
+.cv-toc a:hover { background: var(--ink); color: var(--cream); }
 
-.cv-section { border-bottom: 1px solid var(--line); scroll-margin-top: 10rem; }
+/* Sections: outlined chapter number above each heading, like the journey panels (decorative, aria-hidden). */
+.cv-section { border-bottom: var(--border); scroll-margin-top: 10rem; }
 .cv-section:last-child { border-bottom: 0; }
-.cv-section h3 { margin-top: var(--space-2); }
+.cv-section h2 { color: var(--ink); font-size: clamp(2rem, 6vw, 3rem); margin-bottom: var(--space-6); }
+.cv-section h3 { margin-top: var(--space-2); color: var(--ink); }
+.cv-kicker {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--lilac);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 12vw, 5rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+}
+@supports (-webkit-text-stroke: 1px) {
+  .cv-kicker { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+}
+.cv .grid { gap: var(--space-8) var(--space-6); } /* room for the offset shadows */
+.cv-future { max-width: 46rem; }
+.cv-future h3 { margin-top: 0; }
 
 @media (min-width: 768px) {
   .cv-section { scroll-margin-top: 5rem; }
@@ -44,7 +78,9 @@
   @page { margin: 15mm; }
 
   body { background: #fff; color: #000; font-size: 11pt; line-height: 1.45; }
-  h1, h2, h3, .cv-intro h1, .cv-intro__role, .path__when { color: #000; }
+  h1, h2, h3, .cv-name, .cv-name__last, .cv-intro__role, .path__when, .kicker { color: #000; }
+  .cv-name { font-size: 28pt; line-height: 1; }
+  .cv-section h2 { font-size: 16pt; margin-bottom: 6pt; }
 
   .skip-link,
   .site-header,
@@ -52,15 +88,17 @@
   .cv-toc,
   .cv-print,
   .cv-intro__eyebrow,
+  .cv-kicker,
   .postcard,
   [data-copy-email],
   .copy-status,
   noscript { display: none; }
 
   .section, .cv-intro { padding: 8pt 0; }
-  .cv-section { border-bottom: 0; }
+  .cv-intro, .cv-section { border-bottom: 0; }
   h2 { break-after: avoid; margin-top: 10pt; }
-  .card, .course-group, .path__step { break-inside: avoid; box-shadow: none; border-color: #999; background: #fff; }
+  .card, .course-group, .path__step { break-inside: avoid; box-shadow: none; border: 1px solid #999; background: #fff; }
+  .cv .grid { gap: 8pt; }
   .grid--2, .grid--3 { grid-template-columns: 1fr 1fr; }
 
   .tag, .project__status { background: #fff; color: #000; border: 1px solid #999; }

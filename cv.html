@@ -7,6 +7,12 @@
   <!-- English defaults; i18n.js replaces the title and description with the resolved language. -->
   <title>Classic view — Lina Kaldanova</title>
   <meta name="description" content="Lina Kaldanova, 3rd-year Information Systems student at KBTU in Almaty: education, courses, projects, hobbies and future plans.">
+  <meta name="theme-color" content="#FBF6F0">
+  <!-- Open Graph: English defaults copied from content/en.js; i18n.js sets the current language.
+       TODO(Lina): add og:image and og:url (absolute URLs) once the InfinityFree domain is known. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Classic view — Lina Kaldanova">
+  <meta property="og:description" content="Lina Kaldanova, 3rd-year Information Systems student at KBTU in Almaty: education, courses, projects, hobbies and future plans.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/cv.css">
@@ -35,7 +41,7 @@
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="logo" href="index.html" data-i18n-attr="aria-label:hero.name">
-        <svg class="logo__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" fill="#FBF6F0">LK</text></svg>
+        <svg class="logo__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="'Inter Tight', Arial, sans-serif" font-size="26" font-weight="800" fill="#FBF6F0">LK</text></svg>
       </a>
       <nav class="site-nav">
         <ul class="site-nav__list">
@@ -59,7 +65,8 @@
     <div class="cv-intro">
       <div class="container">
         <p class="cv-intro__eyebrow"><a href="index.html" data-i18n="ui.navJourney"></a></p>
-        <h1 data-i18n="hero.name"></h1>
+        <p class="kicker"><span aria-hidden="true">(01) — </span><span data-i18n="hero.kicker"></span></p>
+        <h1 class="cv-name"><span class="cv-name__first" data-i18n="hero.firstName"></span> <span class="cv-name__last" data-i18n="hero.lastName"></span></h1>
         <p class="cv-intro__role" data-i18n="hero.role"></p>
         <ul class="cv-toc">
           <li><a href="#education" data-i18n="education.title"></a></li>
@@ -77,6 +84,7 @@
 
     <section class="section cv-section" id="education" aria-labelledby="education-title">
       <div class="container">
+        <span class="cv-kicker" aria-hidden="true">02</span>
         <h2 id="education-title" data-i18n="education.title"></h2>
         <div class="grid grid--2" data-render="education" data-heading="3"></div>
       </div>
@@ -84,6 +92,7 @@
 
     <section class="section cv-section" id="courses" aria-labelledby="courses-title">
       <div class="container">
+        <span class="cv-kicker" aria-hidden="true">03</span>
         <h2 id="courses-title" data-i18n="courses.title"></h2>
         <div data-render="courses" data-heading="3"></div>
       </div>
@@ -91,13 +100,15 @@
 
     <section class="section cv-section" id="skills" aria-labelledby="skills-title">
       <div class="container">
+        <span class="cv-kicker" aria-hidden="true">04</span>
         <h2 id="skills-title" data-i18n="skills.title"></h2>
-        <div data-render="skills"></div>
+        <div class="card" data-render="skills"></div>
       </div>
     </section>
 
     <section class="section cv-section" id="projects" aria-labelledby="projects-title">
       <div class="container">
+        <span class="cv-kicker" aria-hidden="true">05</span>
         <h2 id="projects-title" data-i18n="projects.title"></h2>
         <div data-render="projects" data-heading="3"></div>
       </div>
@@ -105,6 +116,7 @@
 
     <section class="section cv-section" id="activities" aria-labelledby="activities-title">
       <div class="container">
+        <span class="cv-kicker" aria-hidden="true">06</span>
         <h2 id="activities-title" data-i18n="activities.title"></h2>
         <div data-render="activities" data-heading="3"></div>
       </div>
@@ -112,6 +124,7 @@
 
     <section class="section cv-section" id="hobbies" aria-labelledby="hobbies-title">
       <div class="container">
+        <span class="cv-kicker" aria-hidden="true">07</span>
         <h2 id="hobbies-title" data-i18n="hobbies.title"></h2>
         <p class="section__lead" data-i18n="hobbies.text"></p>
         <div data-render="hobbies" data-heading="3"></div>
@@ -120,15 +133,19 @@
 
     <section class="section cv-section" id="future" aria-labelledby="future-title">
       <div class="container">
+        <span class="cv-kicker" aria-hidden="true">08</span>
         <h2 id="future-title" data-i18n="future.title"></h2>
         <p class="section__lead" data-i18n="future.text"></p>
-        <h3 data-i18n="future.pathTitle"></h3>
-        <div data-render="future"></div>
+        <div class="card cv-future">
+          <h3 data-i18n="future.pathTitle"></h3>
+          <div data-render="future"></div>
+        </div>
       </div>
     </section>
 
     <section class="section cv-section" id="contact" aria-labelledby="contact-title">
       <div class="container" data-contact>
+        <span class="cv-kicker" aria-hidden="true">09</span>
         <h2 id="contact-title" data-i18n="contact.title"></h2>
         <p class="section__lead" data-i18n="contact.text"></p>
         <p class="email-row">
@@ -140,7 +157,7 @@
 
         <!-- Postcard form: same markup as cv.html (contact.js). -->
         <form class="postcard" action="#" novalidate data-contact-form>
-          <svg class="postcard__stamp" viewBox="0 0 56 64" aria-hidden="true" focusable="false"><rect x="2" y="2" width="52" height="60" rx="3" fill="#FBF6F0" stroke="#7A1F3D" stroke-width="2" stroke-dasharray="4 3"/><circle cx="28" cy="30" r="14" fill="#7A1F3D"/><text x="28" y="35" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="700" fill="#FBF6F0">LK</text></svg>
+          <svg class="postcard__stamp" viewBox="0 0 56 64" aria-hidden="true" focusable="false"><rect x="2" y="2" width="52" height="60" rx="3" fill="#FBF6F0" stroke="#7A1F3D" stroke-width="2" stroke-dasharray="4 3"/><circle cx="28" cy="30" r="14" fill="#7A1F3D"/><text x="28" y="35" text-anchor="middle" font-family="'Inter Tight', Arial, sans-serif" font-size="13" font-weight="800" fill="#FBF6F0">LK</text></svg>
           <div class="error-summary is-hidden" role="alert" data-error-summary>
             <p class="error-summary__title" data-i18n="contact.form.errors.summary"></p>
             <ul class="error-summary__list" data-error-list></ul>

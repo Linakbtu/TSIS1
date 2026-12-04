@@ -7,6 +7,12 @@
   <!-- English defaults; i18n.js replaces the title and description with the resolved language. -->
   <title>Lina Kaldanova — Information Systems student at KBTU</title>
   <meta name="description" content="Lina Kaldanova, 3rd-year Information Systems student at KBTU in Almaty: education, courses, projects, hobbies and future plans.">
+  <meta name="theme-color" content="#FBF6F0">
+  <!-- Open Graph: English defaults copied from content/en.js; i18n.js sets the current language.
+       TODO(Lina): add og:image and og:url (absolute URLs) once the InfinityFree domain is known. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lina Kaldanova — Information Systems student at KBTU">
+  <meta property="og:description" content="Lina Kaldanova, 3rd-year Information Systems student at KBTU in Almaty: education, courses, projects, hobbies and future plans.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/journey.css">
@@ -21,6 +27,7 @@
   <script defer src="assets/vendor/gsap.min.js"></script>
   <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
   <script defer src="assets/js/journey.js"></script>
+  <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/terminal.js"></script>
   <script defer src="assets/js/main.js"></script>
 </head>
@@ -39,7 +46,7 @@
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="logo" href="index.html" data-i18n-attr="aria-label:hero.name">
-        <svg class="logo__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" fill="#FBF6F0">LK</text></svg>
+        <svg class="logo__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="'Inter Tight', Arial, sans-serif" font-size="26" font-weight="800" fill="#FBF6F0">LK</text></svg>
       </a>
       <nav class="site-nav">
         <ul class="site-nav__list">
@@ -77,7 +84,7 @@
         <div class="hero__row">
           <p class="hero__intro" data-i18n="hero.intro"></p>
           <div class="hero__actions">
-            <a class="hero__cta" href="#school"><span data-i18n="ui.startJourney"></span> <span aria-hidden="true">↘</span></a>
+            <a class="hero__cta" href="#school" data-magnetic><span data-i18n="ui.startJourney"></span> <span aria-hidden="true">↘</span></a>
             <div class="badge" aria-hidden="true">
               <svg class="badge__ring" viewBox="0 0 200 200" focusable="false">
                 <defs><path id="badge-ring-path" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
@@ -105,7 +112,7 @@
         <div class="panel__intro">
           <span class="panel__num" aria-hidden="true">02</span>
           <p class="panel__place" data-render="chapter-place" data-chapter-id="school"></p>
-          <h2 class="panel__title" id="school-title" tabindex="-1" data-i18n="education.school.title"></h2>
+          <h2 class="panel__title" id="school-title" tabindex="-1"><span class="reveal-line" data-i18n="education.school.title"></span></h2>
         </div>
         <div class="panel__body">
           <div class="panel__group" data-render="school" data-heading="3"></div>
@@ -119,7 +126,7 @@
         <div class="panel__intro">
           <span class="panel__num" aria-hidden="true">03</span>
           <p class="panel__place" data-render="chapter-place" data-chapter-id="kbtu"></p>
-          <h2 class="panel__title" id="kbtu-title" tabindex="-1" data-i18n="education.title"></h2>
+          <h2 class="panel__title" id="kbtu-title" tabindex="-1"><span class="reveal-line" data-i18n="education.title"></span></h2>
         </div>
         <div class="panel__body">
           <div class="panel__group" data-render="university" data-heading="3"></div>
@@ -129,7 +136,7 @@
         <div class="panel__intro">
           <span class="panel__num" aria-hidden="true">04</span>
           <p class="panel__place" data-render="chapter-place" data-chapter-id="courses"></p>
-          <h2 class="panel__title" id="courses-title" tabindex="-1" data-i18n="courses.title"></h2>
+          <h2 class="panel__title" id="courses-title" tabindex="-1"><span class="reveal-line" data-i18n="courses.title"></span></h2>
           <p class="panel__lead" data-i18n="courses.note"></p>
         </div>
         <!-- AC-07: visible counter (not live) + 9 slots; journey.js moves this block into the road HUD while pinned. -->
@@ -151,7 +158,7 @@
         <div class="panel__intro">
           <span class="panel__num" aria-hidden="true">05</span>
           <p class="panel__place" data-render="chapter-place" data-chapter-id="projects"></p>
-          <h2 class="panel__title" id="projects-title" tabindex="-1" data-i18n="projects.title"></h2>
+          <h2 class="panel__title" id="projects-title" tabindex="-1"><span class="reveal-line" data-i18n="projects.title"></span></h2>
         </div>
         <div class="panel__body">
           <div class="panel__group" data-render="projects" data-heading="3"></div>
@@ -161,7 +168,7 @@
         <div class="panel__intro">
           <span class="panel__num" aria-hidden="true">06</span>
           <p class="panel__place" data-render="chapter-place" data-chapter-id="hobbies"></p>
-          <h2 class="panel__title" id="hobbies-title" tabindex="-1" data-i18n="hobbies.title"></h2>
+          <h2 class="panel__title" id="hobbies-title" tabindex="-1"><span class="reveal-line" data-i18n="hobbies.title"></span></h2>
           <p class="panel__lead" data-i18n="hobbies.text"></p>
         </div>
         <div class="panel__body">
@@ -172,7 +179,7 @@
         <div class="panel__intro">
           <span class="panel__num" aria-hidden="true">07</span>
           <p class="panel__place" data-render="chapter-place" data-chapter-id="future"></p>
-          <h2 class="panel__title" id="future-title" tabindex="-1" data-i18n="future.title"></h2>
+          <h2 class="panel__title" id="future-title" tabindex="-1"><span class="reveal-line" data-i18n="future.title"></span></h2>
           <p class="panel__lead" data-i18n="future.text"></p>
         </div>
         <div class="panel__body">
@@ -186,7 +193,7 @@
       <!-- Pinned mode: soft fade + arrow while the current chapter still has content to its right (D-06). -->
       <div class="road__more" aria-hidden="true" data-more><span class="road__more-cue">→</span></div>
       <div class="road__line" aria-hidden="true">
-        <div class="road__coin" data-coin><svg class="road__coin-svg" viewBox="0 0 64 64" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" fill="#FBF6F0">LK</text></svg></div>
+        <div class="road__coin" data-coin><svg class="road__coin-svg" viewBox="0 0 64 64" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="'Inter Tight', Arial, sans-serif" font-size="26" font-weight="800" fill="#FBF6F0">LK</text></svg></div>
       </div>
       <div class="road__hud" data-hud></div>
     </div>
@@ -196,7 +203,7 @@
         <div class="panel__intro">
           <span class="panel__num" aria-hidden="true">08</span>
           <p class="panel__place" data-render="chapter-place" data-chapter-id="contact"></p>
-          <h2 class="panel__title" id="contact-title" tabindex="-1" data-i18n="contact.title"></h2>
+          <h2 class="panel__title" id="contact-title" tabindex="-1"><span class="reveal-line" data-i18n="contact.title"></span></h2>
           <p class="panel__lead" data-i18n="contact.text"></p>
         </div>
 
@@ -209,7 +216,7 @@
 
         <!-- Postcard form: same markup as cv.html (contact.js). -->
         <form class="postcard" action="#" novalidate data-contact-form>
-          <svg class="postcard__stamp" viewBox="0 0 56 64" aria-hidden="true" focusable="false"><rect x="2" y="2" width="52" height="60" rx="3" fill="#FBF6F0" stroke="#7A1F3D" stroke-width="2" stroke-dasharray="4 3"/><circle cx="28" cy="30" r="14" fill="#7A1F3D"/><text x="28" y="35" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="700" fill="#FBF6F0">LK</text></svg>
+          <svg class="postcard__stamp" viewBox="0 0 56 64" aria-hidden="true" focusable="false"><rect x="2" y="2" width="52" height="60" rx="3" fill="#FBF6F0" stroke="#7A1F3D" stroke-width="2" stroke-dasharray="4 3"/><circle cx="28" cy="30" r="14" fill="#7A1F3D"/><text x="28" y="35" text-anchor="middle" font-family="'Inter Tight', Arial, sans-serif" font-size="13" font-weight="800" fill="#FBF6F0">LK</text></svg>
           <div class="error-summary is-hidden" role="alert" data-error-summary>
             <p class="error-summary__title" data-i18n="contact.form.errors.summary"></p>
             <ul class="error-summary__list" data-error-list></ul>
@@ -232,7 +239,7 @@
               <p class="field__error" id="cf-message-error" data-error-for="message"></p>
             </div>
           </fieldset>
-          <button class="btn" type="submit" data-i18n="contact.form.submit"></button>
+          <button class="btn" type="submit" data-magnetic data-i18n="contact.form.submit"></button>
           <p class="form-note" data-i18n="contact.form.privacyNote"></p>
           <p class="form-status" role="status" data-form-status></p>
         </form>
