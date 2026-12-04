@@ -143,11 +143,22 @@
     }
   }
 
+  /* A ?lang= in the address wins over the saved choice on reload, so an in-page switch rewrites it
+   * (R-02, AC-03). The #hash and any other parameter are kept; no new history entry. */
+  function updateUrl(lang) {
+    var params = new URLSearchParams(window.location.search);
+    if (!params.has("lang")) return; // nothing to override: localStorage is enough
+    params.set("lang", lang);
+    try { history.replaceState(history.state, "", window.location.pathname + "?" + params.toString() + window.location.hash); }
+    catch (e) { /* file:// or sandboxed: the saved choice still applies */ }
+  }
+
   /* Switch language without reloading (used by the terminal's `lang` command, AC-11). */
   function set(lang) {
     if (!isSupported(lang)) return false;
     i18n.current = lang;
     writeStorage(lang);
+    updateUrl(lang);
     apply(document);
     document.dispatchEvent(new CustomEvent("lk:langchange", { detail: { lang: lang } }));
     return true;
