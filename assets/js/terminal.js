@@ -289,13 +289,41 @@
   /* ` opens the terminal, except while typing somewhere or with a modifier held. The physical key is
    * checked (e.code), so it also works on Russian and Kazakh layouts, where that key types ё or another
    * letter (R-01); e.key covers layouts that put ` on a different key. */
-  function onDocKey(e) {
+  function isShortcut(e) {
     var isKey = e.key === "`" || (e.code === "Backquote" && !e.shiftKey);
-    if (!isKey || e.ctrlKey || e.altKey || e.metaKey || els.dialog.open) return;
+    if (!isKey || e.ctrlKey || e.altKey || e.metaKey) return false;
     var tgt = e.target;
-    if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tgt.tagName))) return;
+    return !(tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tgt.tagName)));
+  }
+
+  function onDocKey(e) {
+    if (els.dialog.open || !isShortcut(e)) return;
     e.preventDefault();
     open();
+  }
+
+  /* ---------- before init (R-06) ----------
+   * The terminal is built when the browser is idle (main.js). A click on the header button or the shortcut
+   * before that is remembered, and init() opens the terminal as soon as it is ready. */
+  var early = null;
+  var pending = false;
+
+  function listenEarly() {
+    if (early) return;
+    early = {
+      trigger: document.querySelector("[data-terminal-open]"),
+      click: function () { pending = true; },
+      key: function (e) { if (isShortcut(e)) { e.preventDefault(); pending = true; } }
+    };
+    if (early.trigger) early.trigger.addEventListener("click", early.click);
+    document.addEventListener("keydown", early.key);
+  }
+
+  function stopEarly() {
+    if (!early) return;
+    if (early.trigger) early.trigger.removeEventListener("click", early.click);
+    document.removeEventListener("keydown", early.key);
+    early = null;
   }
 
   /* ---------- build ---------- */
@@ -397,6 +425,7 @@
   }
 
   function init() {
+    stopEarly();
     if (!LK.i18n || typeof HTMLDialogElement !== "function") return; // very old browser: button stays inert
     loadStyles();
     build();
@@ -409,7 +438,8 @@
     }
     document.addEventListener("keydown", onDocKey);
     document.addEventListener("lk:langchange", function () { LK.i18n.apply(els.dialog); });
+    if (pending) { pending = false; open(); } // asked for before it was ready (R-06)
   }
 
-  LK.terminal = { init: init, open: open, commands: COMMANDS.concat(EGGS) };
+  LK.terminal = { init: init, listenEarly: listenEarly, open: open, commands: COMMANDS.concat(EGGS) };
 })();

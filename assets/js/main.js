@@ -1,5 +1,5 @@
 /* main.js — bootstrap. Reads <body data-page>, resolves the language, fills static text,
- * renders lists, then (when the browser is idle) starts the contact form, the terminal and the print button.
+ * renders lists and starts the contact form, then (when the browser is idle) the terminal and the print button.
  * Runs last (all scripts are classic <script defer>, so the DOM is ready). */
 (function () {
   "use strict";
@@ -10,7 +10,7 @@
     return;
   }
 
-  /* Work the first paint doesn't need (form, terminal, print button) runs when the browser is idle (DD-09). */
+  /* Work the first paint doesn't need (terminal, print button) runs when the browser is idle (DD-09). */
   function whenIdle(fn) {
     if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 1500 });
     else window.setTimeout(fn, 200);
@@ -48,8 +48,12 @@
       showPage();
     }
 
+    /* R-06: the form is cheap to start, so it works from the first paint (validation, length limits);
+     * the terminal is still built at idle time, but a click or ` before that is remembered. */
+    if (LK.contact) LK.contact.initAll(document);
+    if (LK.terminal) LK.terminal.listenEarly();
+
     whenIdle(function () {
-      if (LK.contact) LK.contact.initAll(document);
       var printBtn = document.querySelector("[data-print]");
       if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
       /* LK terminal: header button + ` key (FR-11, AC-10). */
