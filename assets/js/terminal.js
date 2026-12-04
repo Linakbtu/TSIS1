@@ -285,9 +285,12 @@
     if (els.trigger) els.trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
   }
 
-  /* ` opens the terminal, except while typing somewhere or with a modifier held. */
+  /* ` opens the terminal, except while typing somewhere or with a modifier held. The physical key is
+   * checked (e.code), so it also works on Russian and Kazakh layouts, where that key types ё or another
+   * letter (R-01); e.key covers layouts that put ` on a different key. */
   function onDocKey(e) {
-    if (e.key !== "`" || e.ctrlKey || e.altKey || e.metaKey || els.dialog.open) return;
+    var isKey = e.key === "`" || (e.code === "Backquote" && !e.shiftKey);
+    if (!isKey || e.ctrlKey || e.altKey || e.metaKey || els.dialog.open) return;
     var tgt = e.target;
     if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tgt.tagName))) return;
     e.preventDefault();
