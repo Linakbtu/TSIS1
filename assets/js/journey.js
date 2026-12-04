@@ -544,7 +544,6 @@
   function init() {
     query();
     if (!els.road || !els.track) return;
-    measureHeader();
     renderSlots();
     updateCounter();
 
@@ -568,8 +567,10 @@
       if (target) goTo(target, { instant: true });
       else updateActive();
     };
-    if (target) goTo(target, { instant: true });
-    else updateActive();
+    /* A deep link jumps before the first paint (no flash of the hero); otherwise measuring the header and
+     * nav and finding the active chapter wait until the text has been painted. */
+    if (target) { measureHeader(); goTo(target, { instant: true }); }
+    else afterPaint(function () { measureHeader(); updateActive(); });
     if (document.readyState !== "complete") window.addEventListener("load", function () { if (state.mm) resync(); });
 
     var mqReduced = window.matchMedia(QUERIES.reduced);
