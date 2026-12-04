@@ -196,6 +196,8 @@ img, svg { max-width: 100%; }
   color: var(--cream);           /* cream on blue: ~10.4:1 */
 }
 .noscript p { margin: 0 0 var(--space-2); }
+.noscript a { color: var(--cream); } /* cream on blue ~10.4:1 (burgundy would be ~1.1:1) */
+.noscript a:focus-visible { outline-color: var(--cream); }
 .noscript p:last-child { margin: 0; }
 /* D-14 + D-18: until main.js has rendered the text, the page is an empty shell. html.no-js keeps the
  * JS-only header controls and the empty main/footer invisible (visibility, not display, so nothing
