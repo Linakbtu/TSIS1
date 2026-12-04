@@ -240,6 +240,17 @@ classDiagram
 - *Trade-off:* it's less playful than a game-style site. The very large display type also needs fluid sizing so long Kazakh and Russian words don't overflow.
   Some effects (cursor follower, magnetic buttons, tilt) don't exist on touch devices, so mobile relies on reveals and the vertical road.
 
+**DD-08: Terminal command names stay in English in all three languages, instead of translated commands.**
+- *Why:* commands such as `help`, `courses` and `lang kk` are syntax the visitor types, like shell commands or code.
+  One command set works in kk, ru and en. It's easy to document and test (TC-12), and switching language never changes what you type.
+  Everything the terminal *says* comes from `content/*.js` in the current language: the `help` descriptions, all command output, the welcome and error messages, and the labels of the dialog, input and chip row.
+- *Trade-off:* a visitor who doesn't read Latin script sees English words on the chips and in the `help` list.
+  The translated description next to each command explains it, and the clickable chips mean nobody has to type or remember a command.
+  The greeting easter egg also accepts `сәлем` and `привет`.
+- *Contrast change:* the brief asked for a burgundy prompt on the dark-blue terminal. Burgundy `#7A1F3D` text on blue `#1E3A6E` measured **1.11:1** (WCAG relative-luminance formula), far below 4.5:1.
+  So the prompt is now cream text on a burgundy pill, **9.35:1**. It keeps the burgundy accent and is readable.
+  Other pairs in the terminal: cream text on blue **10.36:1**; echoed prompt, `help` command names and the focus ring in lilac on blue **5.09:1**.
+
 ## 5. Reuse and licensing
 
 | Reused component | License | Where |

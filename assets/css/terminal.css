@@ -1,0 +1,169 @@
+/* terminal.css — the LK terminal dialog (FR-11), Editorial Motion style:
+ * blue screen, cream monospace text, ink outline with a hard offset shadow.
+ * Contrast (DD-08): cream on blue 10.36:1 · cream on burgundy prompt pill 9.35:1 · lilac on blue 5.09:1.
+ * Burgundy text directly on blue would be 1.11:1, so the prompt is a pill instead. */
+
+.terminal {
+  width: min(46rem, calc(100vw - 2rem));
+  max-height: min(40rem, calc(100vh - 2rem));
+  max-height: min(40rem, calc(100dvh - 2rem));
+  padding: 0;
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+  background: var(--blue);
+  color: var(--cream);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  overflow: hidden;
+}
+.terminal[open] { display: flex; flex-direction: column; }
+.terminal::backdrop { background: rgba(251, 246, 240, 0.82); } /* cream veil keeps the ink shadow visible */
+
+/* Focus: the site's blue ring would vanish on the blue screen, so use lilac (5.09:1 on blue). */
+.terminal :focus-visible { outline: 3px solid var(--lilac); outline-offset: 2px; }
+
+.terminal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--ink);
+}
+.terminal__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.terminal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--cream);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cream);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.terminal__close:hover { background: var(--burgundy); }
+
+.terminal__log {
+  position: relative; /* offsetParent for terminal.js reveal() */
+  flex: 1 1 auto;
+  min-height: 8rem;
+  overflow-y: auto;
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.terminal__line { margin: 0 0 var(--space-1); }
+.terminal__line--head { margin-top: var(--space-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.terminal__line--echo { margin-top: var(--space-3); }
+.terminal__line--muted { opacity: 0.9; font-style: italic; } /* still ≥ 8:1 on blue */
+.terminal__echo-prompt { color: var(--lilac); }
+.terminal__list { margin: 0 0 var(--space-2); padding-left: 1.5em; list-style: "– "; }
+.terminal__help { display: grid; grid-template-columns: max-content 1fr; gap: 0 var(--space-4); margin: 0; }
+.terminal__help dt { color: var(--lilac); font-weight: 700; }
+.terminal__help dd { margin: 0; }
+.terminal__link { color: var(--cream); text-decoration: underline; text-underline-offset: 0.2em; }
+.terminal__link:hover { color: var(--lilac); }
+
+.terminal__form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1.5px solid var(--ink);
+}
+.terminal__prompt {
+  flex: none;
+  padding: 0.1em 0.6em;
+  border-radius: 999px;
+  background: var(--burgundy);
+  color: var(--cream);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.terminal__field { position: relative; flex: 1 1 auto; display: flex; min-width: 0; }
+.terminal__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem; /* 16 px: iOS doesn't zoom on focus */
+  caret-color: var(--cream);
+}
+.terminal__input:focus-visible { outline-offset: 0; border-radius: 4px; }
+
+/* Blinking block cursor: shown at the start of the empty, focused field (terminal.js toggles
+ * .has-text). The native caret is hidden only while the block stands in for it. */
+.terminal__field::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.25rem;
+  width: 0.6em;
+  height: 1.15em;
+  margin-top: -0.575em;
+  background: var(--cream);
+  opacity: 0;
+  pointer-events: none;
+}
+.terminal__field:not(.has-text):focus-within::after { opacity: 1; animation: terminal-blink 1s steps(1, end) infinite; }
+.terminal__field:not(.has-text) .terminal__input:focus { caret-color: transparent; }
+@keyframes terminal-blink { 50% { opacity: 0; } }
+
+.terminal__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1.5px solid var(--ink);
+}
+.terminal__chip {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--cream);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  cursor: pointer;
+}
+.terminal__chip:hover { background: var(--cream); color: var(--blue); }
+
+/* Phones: full screen, chips scroll sideways so the log keeps its room. */
+@media (max-width: 599px) {
+  .terminal {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .terminal__chips { flex-wrap: nowrap; overflow-x: auto; }
+  .terminal__chip { flex: none; }
+}
+
+/* Reduced motion: solid cursor, no blinking. */
+@media (prefers-reduced-motion: reduce) {
+  .terminal__field:not(.has-text):focus-within::after { animation: none; opacity: 1; }
+}

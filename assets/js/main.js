@@ -17,9 +17,8 @@
     var printBtn = document.querySelector("[data-print]");
     if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
 
-    /* Placeholder until iteration 2 (terminal.js, FR-11). Intentionally does nothing yet. */
-    var termBtn = document.querySelector("[data-terminal-open]");
-    if (termBtn) termBtn.setAttribute("aria-haspopup", "dialog");
+    /* LK terminal: header button + ` key (FR-11, AC-10). */
+    if (LK.terminal) LK.terminal.init();
 
     /* Home page: journey.js sets up the road and handles the initial #hash itself (pinned track positions). */
     if (LK.journey && document.querySelector("[data-journey]")) {
