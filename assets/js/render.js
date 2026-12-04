@@ -89,12 +89,10 @@
     var groups = el("div", "grid grid--3");
 
     var done = el("div", "card course-group");
-    done.setAttribute("data-course-group", "completed");
     done.appendChild(el(h, null, co.completedTitle));
     var doneList = el("ul", "course-list");
-    co.completed.forEach(function (course, i) {
+    co.completed.forEach(function (course) {
       var li = el("li", "course-list__item");
-      li.setAttribute("data-course-item", String(i)); // hook: iteration 2 counter (AC-07)
       li.appendChild(el("span", "course-list__name", course.name));
       li.appendChild(el("span", "course-list__desc", course.desc));
       doneList.appendChild(li);
@@ -102,12 +100,11 @@
     done.appendChild(doneList);
     groups.appendChild(done);
 
-    [["current", co.currentTitle, co.current], ["next", co.nextTitle, co.next]].forEach(function (g) {
+    [[co.currentTitle, co.current], [co.nextTitle, co.next]].forEach(function (g) {
       var box = el("div", "card course-group");
-      box.setAttribute("data-course-group", g[0]);
-      box.appendChild(el(h, null, g[1]));
+      box.appendChild(el(h, null, g[0]));
       var ul = el("ul", "course-list");
-      g[2].forEach(function (name) {
+      g[1].forEach(function (name) {
         var li = el("li", "course-list__item");
         li.appendChild(el("span", "course-list__name", name));
         ul.appendChild(li);
@@ -180,7 +177,6 @@
     var grid = el("div", "grid grid--2");
     p.items.forEach(function (item) {
       var card = el("article", "card project");
-      card.setAttribute("data-project", item.id); // hook: scene per project in iteration 2
       card.appendChild(el(h, "project__name", item.name));
 
       var status = el("p", "project__status");
@@ -229,7 +225,6 @@
     var grid = el("div", "grid grid--3");
     c.hobbies.items.forEach(function (item) {
       var card = el("article", "card");
-      card.setAttribute("data-hobby", item.id); // hook: hobby icons in iteration 2
       card.appendChild(el(h, null, item.title));
       card.appendChild(el("p", null, item.desc));
       grid.appendChild(card);
