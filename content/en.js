@@ -265,6 +265,7 @@ window.SITE_CONTENT.en = {
     langChanged: "Language switched to English.",
     help: {
       title: "Available commands:",
+      help: "list these commands",
       about: "who I am",
       education: "school, university and achievements",
       courses: "courses I've completed, take now and will take next",

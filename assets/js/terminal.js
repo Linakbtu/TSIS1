@@ -134,6 +134,7 @@
         line(p.labels.status + ": " + item.status);
         line(item.desc);
         line(p.labels.stack + ": " + item.stack.join(", "));
+        line(p.labels.role + ": " + item.role); // same fields as the projects chapter (FR-05)
         if (item.link) linkLine("", item.link, p.labels.link);
         else if (item.linkNote) line(item.linkNote, "muted");
       });
