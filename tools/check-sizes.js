@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* check-sizes.js — dev-only file size check for InfinityFree (NFR-06, A-02). Not uploaded to the host.
- * Run: node tools/check-sizes.js
+ * Run: node tools/check-sizes.js            (the source)
+ *      node tools/check-sizes.js release/site   (another folder, e.g. the minified release copy)
  * Walks the deployable files (root *.html, .htaccess, assets/, content/) and fails if:
  *   - an .html or .js file is >= 1 MB (the host deletes it)
  *   - .htaccess is >= 10 kB
@@ -13,7 +14,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = path.join(__dirname, "..");
+const ROOT = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, "..");
 const KB = 1024, MB = 1024 * 1024;
 const TOTAL_GOAL = 2 * MB;
 const SKIP = new Set([".DS_Store"]);
