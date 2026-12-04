@@ -8,14 +8,20 @@ window.SITE_CONTENT.en = {
   meta: {
     htmlLang: "en",
     langName: "English",
-    langShort: "EN",
+    langShort: "ENG",
+    ogLocale: "en_US",
     titles: {
       journey: "Lina Kaldanova — Information Systems student at KBTU",
       cv: "Classic view — Lina Kaldanova",
       privacy: "Privacy — Lina Kaldanova",
       notFound: "Page not found — Lina Kaldanova"
     },
-    description: "Lina Kaldanova, 3rd-year Information Systems student at KBTU in Almaty: education, courses, projects, hobbies and future plans."
+    descriptions: {
+      journey: "Lina Kaldanova, 3rd-year Information Systems student at KBTU in Almaty: education, courses, projects, hobbies and future plans.",
+      cv: "Classic view of Lina Kaldanova's profile: KBTU education, courses, skills, team projects, activities and contacts on one printable page.",
+      privacy: "What Lina Kaldanova's website shows and doesn't show, what it stores (only your language choice), how the contact form works and how to ask for removal.",
+      notFound: "This page doesn't exist on Lina Kaldanova's website. Go back to the journey or open the classic view."
+    }
   },
 
   ui: {
@@ -23,11 +29,11 @@ window.SITE_CONTENT.en = {
     navJourney: "Journey",
     navCv: "Classic view",
     navPrivacy: "Privacy",
+    mainNav: "Site pages",
     langSwitcher: "Choose language",
     openTerminal: "Open terminal",
     closeTerminal: "Close terminal",
     skipJourney: "Skip the journey — show the classic view",
-    scrollHint: "Scroll to start the journey",
     keyboardHint: "Tip: use the arrow keys to move, or press ` to open the terminal.",
     chapterNav: "Journey chapters",
     goToChapter: "Go to chapter: {name}",
@@ -43,9 +49,7 @@ window.SITE_CONTENT.en = {
   },
 
   hero: {
-    hello: "Hi, I'm",
     name: "Lina Kaldanova",
-    monogramLabel: "LK monogram",
     kicker: "Information Systems · KBTU · Almaty",
     firstName: "Lina",
     lastName: "Kaldanova",
@@ -80,7 +84,7 @@ window.SITE_CONTENT.en = {
       title: "Kazakh-British Technical University (KBTU)",
       school: "School of Information Technology and Engineering (SITE)",
       programme: "Information Systems, bachelor's degree",
-      since: "Since 2024",
+      since: "2024",
       year: "Currently in 3rd year",
       text: "In 2024 I started a bachelor's degree in Information Systems at KBTU's School of Information Technology and Engineering. Now I'm in my 3rd year."
     },
@@ -169,8 +173,9 @@ window.SITE_CONTENT.en = {
     title: "Achievements and activities",
     items: [
       { title: "School diploma with honours", desc: "Graduated from KursAnt private school, Kaskelen." },
+      { title: "DMU Kazakhstan grant, 2nd round", desc: "In 11th grade I advanced to the second round of the bachelor's grant competition at De Montfort University Kazakhstan (Almaty)." },
       { title: "Volunteering", desc: "At school I volunteered with the Almaty Volunteers League (its name at the time). At KBTU I'm taking the Volunteering Activity Services course." },
-      { title: "Math competitions", desc: "Took part in math competitions during my school years." }
+      { title: "Math olympiads and competitions", desc: "Took part in math olympiads and competitions during my school years." }
     ]
   },
 
@@ -218,6 +223,8 @@ window.SITE_CONTENT.en = {
       email: "Your email",
       message: "Message",
       submit: "Send postcard",
+      mailName: "Name",
+      mailEmail: "Email",
       subject: "Message from your website — {name}",
       required: "required",
       errors: {
@@ -240,7 +247,7 @@ window.SITE_CONTENT.en = {
     updated: "Last updated: December 2026",
     sections: [
       { title: "What this site shows", text: "My name, my university, programme, courses, projects, hobbies and professional links (email, LinkedIn, GitHub)." },
-      { title: "What it doesn't show", text: "My photo, phone number, home address, grades, student ID or any documents. Members of my project teams are not named." },
+      { title: "What it doesn't show", text: "My photo, phone number, home address, grades, student ID or any documents. Members of my project teams are not named; the AlmaPass link shows the repository owner's GitHub username, with their permission." },
       { title: "Cookies and storage", text: "This site has no analytics, advertising or tracking. It only remembers your language choice in your browser (localStorage). The hosting provider, InfinityFree, may set a technical cookie that protects the site from bots." },
       { title: "Contact form", text: "The form doesn't send anything to a server. It checks what you typed and opens your own email app with the message filled in." },
       { title: "Questions or removal requests", text: "Write to l_kaldanova@kbtu.kz." }
@@ -259,7 +266,7 @@ window.SITE_CONTENT.en = {
     help: {
       title: "Available commands:",
       about: "who I am",
-      education: "school and university",
+      education: "school, university and achievements",
       courses: "courses I've completed, take now and will take next",
       projects: "my team projects",
       skills: "languages and frameworks",

@@ -13,8 +13,8 @@ All text is in `content/en.js`, `content/ru.js` and `content/kk.js`, with identi
 | Current and next-semester courses | ✓ | ✓ | ✓ | Lina | Official RU/KK course names may differ, so compare with the KBTU portal |
 | Skills | ✓ | ✓ | ✓ | Lina | |
 | MoodFlix project | ✓ | ✓ | ✓ | Lina + team (3 people) | No link (README has student IDs). Teammates aren't named. |
-| AlmaPass project + GitHub link | ✓ | ✓ | ✓ | Lina + team; repo owner `Noth1ngsnew` | **Get the repo owner's permission before linking.** Check the repo for secrets or IDs. |
-| Achievements and activities | ✓ | ✓ | ✓ | Lina | Competitions aren't named (names not remembered) and no placings are claimed |
+| AlmaPass project + GitHub link | ✓ | ✓ | ✓ | Lina + team; repo owner `Noth1ngsnew` | Repo owner's permission confirmed by Lina, 4 Dec 2026 (§2). The privacy page says the link shows the owner's GitHub username. Check the repo for secrets or IDs. |
+| Achievements and activities | ✓ | ✓ | ✓ | Lina | Math olympiads and competitions aren't named (names not remembered) and no placings are claimed. DMU Kazakhstan grant: only "advanced to the 2nd round" is claimed, no result |
 | Hobbies | ✓ | ✓ | ✓ | Lina | Marvel is mentioned in text only, with no images or logos |
 | Future plans | ✓ | ✓ | ✓ | Lina | |
 | Contact: KBTU email, LinkedIn, GitHub | ✓ | ✓ | ✓ | Lina | |
@@ -43,11 +43,13 @@ There are no photographs, certificates or scanned documents on the site.
 | LinkedIn, GitHub | Public | Professional links |
 | Course list and descriptions | Public | Required content |
 | Team members' names, MoodFlix repository | Omitted | Other people's data; the repo contains student IDs |
-| AlmaPass repository link | Public **after permission** | Owned by another account |
+| AlmaPass repository link | Public (permission confirmed) | Owned by another account; the URL shows the owner's GitHub username, as the privacy page states |
+| DMU Kazakhstan grant competition: reached the 2nd round in 11th grade | Public | An achievement stated by Lina; no score, documents or result beyond the round are shown |
 | Hobbies, favourite colours | Public | Personal but harmless; chosen by Lina |
 | Plans (master's in management, Italy) | Public | Required content; general level only |
 
-**Permission from other people:** no other person is named or shown. The only external item is the AlmaPass repository link, which needs the repo owner's OK. Record who agreed and when: TODO.
+**Permission from other people:** no other person is named or shown. The only external item is the AlmaPass repository link, which needs the repo owner's OK.
+Permission from the AlmaPass repository owner: confirmed by Lina, 4 Dec 2026.
 
 ## 3. Privacy and ethical risk assessment
 

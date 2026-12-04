@@ -73,6 +73,7 @@
 
 @media (min-width: 768px) {
   .cv-section { scroll-margin-top: 5rem; }
+  #activities .grid--3 { grid-template-columns: repeat(2, 1fr); } /* 4 achievements: 2 × 2, no lone card */
 }
 
 /* ---------- Print ---------- */

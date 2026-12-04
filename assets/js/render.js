@@ -201,8 +201,7 @@
       metaRow(dl, p.labels.role, item.role);
       card.appendChild(dl);
 
-      /* TODO(Lina): confirm that the AlmaPass repo owner (Noth1ngsnew) agreed to the link
-       * (docs/content-privacy.md §2). If not, set link: "" and write a linkNote in all 3 content files. */
+      /* AlmaPass link: the repository owner's permission is recorded in docs/content-privacy.md §2. */
       if (item.link) {
         card.appendChild(externalLink(item.link, p.labels.link, "btn btn--ghost"));
       } else if (item.linkNote) {

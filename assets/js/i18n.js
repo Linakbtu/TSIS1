@@ -1,6 +1,6 @@
 /* i18n.js — language engine (FR-02, AC-02, AC-03).
  * Resolves the language (?lang= → localStorage['lk-lang'] → navigator.language → en),
- * fills every [data-i18n] node with textContent, sets <html lang>, <title>, the meta description and Open Graph tags,
+ * fills every [data-i18n] node with textContent, sets <html lang>, <title>, the page's meta description and Open Graph tags,
  * marks the active switcher link, adds ?lang= to same-site page links and dispatches "lk:langchange" on document.
  * Exposes window.LK.i18n. Text is set with textContent only (no HTML strings). */
 (function () {
@@ -115,13 +115,16 @@
     document.documentElement.setAttribute("lang", t("meta.htmlLang"));
     document.title = t("meta.titles." + page);
     var desc = document.querySelector('meta[name="description"]');
-    if (desc) desc.setAttribute("content", t("meta.description"));
+    var description = t("meta.descriptions." + page); // one description per page (K4)
+    if (desc) desc.setAttribute("content", description);
     /* Open Graph: same title and description in the current language (static HTML holds the English
      * defaults, which is what crawlers that don't run JS will read). */
     var ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute("content", document.title);
     var ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute("content", t("meta.description"));
+    if (ogDesc) ogDesc.setAttribute("content", description);
+    var ogLocale = document.querySelector('meta[property="og:locale"]');
+    if (ogLocale) ogLocale.setAttribute("content", t("meta.ogLocale"));
   }
 
   /* Fill static nodes under root (default: whole document). */

@@ -161,6 +161,9 @@ html:has(body[data-page="journey"]) {
 .hero__cta:hover { color: var(--cream); background: var(--blue); } /* cream on blue: ~10.6:1 */
 .hero__cta:focus-visible { outline-offset: 4px; border-radius: 50%; }
 .hero__skip { margin: var(--space-4) 0 0; font-size: var(--fs-small); }
+/* Keyboard hint (K3): only where a physical keyboard is likely; muted on cream ~8.9:1. */
+.hero__hint { display: none; margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--fs-small); }
+@media (hover: hover) and (pointer: fine) { .hero__hint { display: block; } }
 .hero__skip a, .panel__back a { display: inline-flex; align-items: center; min-height: var(--tap); } /* AC-12: 44 px targets */
 
 /* Rotating ring badge with "LK" (decorative) */

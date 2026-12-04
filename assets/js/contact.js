@@ -35,8 +35,8 @@
     var address = t("contact.emailAddress");
     var subject = t("contact.form.subject", { name: values.name });
     var body = [
-      t("contact.form.name") + ": " + values.name,
-      t("contact.form.email") + ": " + values.email,
+      t("contact.form.mailName") + ": " + values.name,   // neutral labels: Lina reads this email (K1)
+      t("contact.form.mailEmail") + ": " + values.email,
       "",
       values.message.replace(/\r?\n/g, "\r\n") // RFC 6068: CRLF line breaks in mailto bodies
     ].join("\r\n");

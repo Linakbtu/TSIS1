@@ -113,6 +113,9 @@
         e.labels.started + ": " + e.university.since,
         e.labels.year + ": " + e.university.year
       ]);
+      var a = c().activities; // achievements belong to the school chapter on the journey
+      heading(a.title);
+      list(a.items.map(function (x) { return x.title + " — " + x.desc; }));
     },
     courses: function () {
       var co = c().courses;

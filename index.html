@@ -11,6 +11,7 @@
   <!-- Open Graph: English defaults copied from content/en.js; i18n.js sets the current language.
        TODO(Lina): add og:image and og:url (absolute URLs) once the InfinityFree domain is known. -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Lina Kaldanova — Information Systems student at KBTU">
   <meta property="og:description" content="Lina Kaldanova, 3rd-year Information Systems student at KBTU in Almaty: education, courses, projects, hobbies and future plans.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -48,7 +49,7 @@
       <a class="logo" href="index.html" data-i18n-attr="aria-label:hero.name">
         <svg class="logo__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="31" fill="#7A1F3D"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FBF6F0" stroke-width="2" opacity=".6"/><text x="32" y="41" text-anchor="middle" font-family="'Inter Tight', Arial, sans-serif" font-size="26" font-weight="800" fill="#FBF6F0">LK</text></svg>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" data-i18n-attr="aria-label:ui.mainNav">
         <ul class="site-nav__list">
           <li><a class="site-nav__link" href="index.html" aria-current="page" data-i18n="ui.navJourney"></a></li>
           <li><a class="site-nav__link" href="cv.html" data-i18n="ui.navCv"></a></li>
@@ -95,6 +96,8 @@
           </div>
         </div>
         <p class="hero__skip"><a href="cv.html" data-i18n="ui.skipJourney"></a></p>
+        <!-- Keyboard hint (K3): arrow keys + ` terminal key; shown only with a fine pointer (journey.css). -->
+        <p class="hero__hint" data-i18n="ui.keyboardHint"></p>
       </div>
     </section>
 
