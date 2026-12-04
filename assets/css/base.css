@@ -222,7 +222,7 @@ html.no-js .site-footer { visibility: hidden; animation: lk-show 0s 3s forwards;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1) var(--space-2); /* 8 px between controls on phones so row 1 fits at 360 px (D-17) */
   padding-top: var(--space-2);
   padding-bottom: var(--space-2);
 }
@@ -273,7 +273,7 @@ html.no-js .site-footer { visibility: hidden; animation: lk-show 0s 3s forwards;
 .site-nav__link[aria-current="page"] { color: var(--burgundy); text-decoration: underline; text-decoration-thickness: 2px; }
 
 .lang-switcher__list { gap: var(--space-1); }
-.lang-switcher__link { border: var(--border); border-radius: 999px; padding: 0 var(--space-3); }
+.lang-switcher__link { border: var(--border); border-radius: 999px; padding: 0 var(--space-2); } /* ~49 px wide, still ≥ 44 (D-17) */
 .lang-switcher__link[aria-current="true"] {
   background: var(--ink);
   color: var(--cream);           /* cream on ink: ~16:1 */
@@ -298,6 +298,11 @@ html.no-js .site-footer { visibility: hidden; animation: lk-show 0s 3s forwards;
 }
 .terminal-btn:hover { background: var(--ink); color: var(--cream); }
 
+/* D-17: from 400 px there is room again, so the gap and switcher padding go back to the original values */
+@media (min-width: 400px) {
+  .site-header__inner { column-gap: var(--space-3); }
+  .lang-switcher__link { padding: 0 var(--space-3); }
+}
 @media (min-width: 768px) {
   .site-header__inner { flex-wrap: nowrap; gap: var(--space-4); }
   .site-nav__list { margin-left: 0; gap: 0 var(--space-1); }
