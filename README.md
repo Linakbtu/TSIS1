@@ -10,7 +10,7 @@ It was built for the KBTU Software Engineering assignment TSIS #01 using a docum
 
 ## Features
 
-- An interactive journey page in 8 chapters, built with GSAP ScrollTrigger and original SVG scenes
+- An interactive journey page in 8 chapters, built with GSAP ScrollTrigger, with original SVG artwork (the LK monogram, the rolling LK coin, a rotating badge and the 404 page's road scene)
 - A classic view (`cv.html`) with the same content: accessible and printable
 - Full Kazakh, Russian and English versions, switchable on every page and remembered across pages
 - The "LK terminal", which shows the site content as text commands

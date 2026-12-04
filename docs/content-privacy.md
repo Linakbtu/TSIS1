@@ -20,7 +20,7 @@ All text is in `content/en.js`, `content/ru.js` and `content/kk.js`, with identi
 | Contact: KBTU email, LinkedIn, GitHub | ✓ | ✓ | ✓ | Lina | |
 | Privacy statement | ✓ | ✓ | ✓ | Lina | |
 | Navigation, buttons, validation messages, metadata | ✓ | ✓ | ✓ | Lina | |
-| LK monogram, scene illustrations, icons | — | — | — | Original SVG/CSS made with AI assistance; owner Lina | No third-party images |
+| LK monogram and coin, rotating badge, postcard stamp, 404 road scene | — | — | — | Original SVG/CSS made with AI assistance; owner Lina | No third-party images |
 | Fonts | — | — | — | Third party | SIL OFL, listed in THIRD_PARTY.md |
 | GSAP library | — | — | — | GreenSock | Standard No Charge License, listed in THIRD_PARTY.md |
 
@@ -56,7 +56,7 @@ Permission from the AlmaPass repository owner: confirmed by Lina, 4 Dec 2026.
 | Risk | Description | Mitigation |
 |---|---|---|
 | Oversharing | Personal sites tempt people to publish too much, such as a photo, hometown, phone number or detailed plans | The classification above. No photo, address, phone, IDs or grades. Plans are stated in general terms only. |
-| Copyright | AI-generated art or code may imitate protected works (Marvel characters, game sprites, the KBTU logo) | Only original SVG/CSS scenes. Marvel is mentioned only as text. Libraries and fonts are listed with their licenses. |
+| Copyright | AI-generated art or code may imitate protected works (Marvel characters, game sprites, the KBTU logo) | Only original SVG/CSS artwork (monogram, coin, badge, stamp, 404 scene). Marvel is mentioned only as text. Libraries and fonts are listed with their licenses. |
 | False claims | The AI may invent achievements, skill levels or project results | AGENTS.md forbids invented facts. Lina reviews every string. Course descriptions are marked for verification. Competitions aren't named. |
 | Bias and errors in generated text | Machine-translated Kazakh or Russian may be wrong or sound unnatural. Generated text may sound generic or overstated. | Lina reviews all three languages herself. A native speaker reads the KK and RU versions during user testing. Wording is kept factual. |
 | Account security | GitHub, InfinityFree, email and LinkedIn accounts could be compromised, or credentials could leak into the repo | Use 2FA on GitHub and email, and a unique password for InfinityFree. Never commit credentials (.gitignore). Don't submit passwords. FTP passwords are kept out of the repo. |

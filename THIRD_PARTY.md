@@ -14,5 +14,5 @@ Kazakh letters Ә Ғ Қ Ң Ө Ұ Ү Һ are in the cyrillic-ext subset and І і,
 
 ## Original assets
 
-- All illustrations (scenes, LK monogram coin, icons) are original SVG/CSS made for this project with AI assistance and reviewed by Lina Kaldanova. Owner: Lina Kaldanova.
+- All illustrations (LK monogram and coin, rotating badge, postcard stamp, 404 road scene) are original SVG/CSS made for this project with AI assistance and reviewed by Lina Kaldanova. Owner: Lina Kaldanova.
 - There are no photographs, no third-party images, no logos of KBTU or other organisations, and no Marvel or other copyrighted characters.
