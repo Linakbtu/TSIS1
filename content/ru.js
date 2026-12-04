@@ -20,8 +20,8 @@ window.SITE_CONTENT.ru = {
   ui: {
     skipToContent: "Перейти к основному содержанию",
     navJourney: "Путешествие",
-    navCv: "Классический вид",
-    navPrivacy: "Конфиденциальность",
+    navCv: "Классика",
+    navPrivacy: "Приватность",
     langSwitcher: "Выбрать язык",
     openTerminal: "Открыть терминал",
     closeTerminal: "Закрыть терминал",
