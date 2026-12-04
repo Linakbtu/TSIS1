@@ -1,7 +1,7 @@
 /* i18n.js — language engine (FR-02, AC-02, AC-03).
  * Resolves the language (?lang= → localStorage['lk-lang'] → navigator.language → en),
  * fills every [data-i18n] node with textContent, sets <html lang>, <title>, the meta description and Open Graph tags,
- * marks the active switcher link and dispatches "lk:langchange" on document.
+ * marks the active switcher link, adds ?lang= to same-site page links and dispatches "lk:langchange" on document.
  * Exposes window.LK.i18n. Text is set with textContent only (no HTML strings). */
 (function () {
   "use strict";
@@ -99,6 +99,17 @@
     }
   }
 
+  /* Same-site page links (index, cv, privacy) carry ?lang= too, so the language survives a page change
+   * even when localStorage is blocked (AC-03). Idempotent: an existing ?lang= is replaced. */
+  var PAGE_LINK = /^(\/?(?:index|cv|privacy)\.html)(?:\?lang=[a-z]+)?(#.*)?$/;
+  function updatePageLinks() {
+    var links = document.querySelectorAll("a[href]");
+    for (var i = 0; i < links.length; i++) {
+      var m = PAGE_LINK.exec(links[i].getAttribute("href"));
+      if (m) links[i].setAttribute("href", m[1] + "?lang=" + i18n.current + (m[2] || ""));
+    }
+  }
+
   function applyMeta() {
     var page = document.body.getAttribute("data-page") || "journey";
     document.documentElement.setAttribute("lang", t("meta.htmlLang"));
@@ -125,6 +136,7 @@
     if (root === document) {
       applyMeta();
       updateSwitcher();
+      updatePageLinks();
     }
   }
 

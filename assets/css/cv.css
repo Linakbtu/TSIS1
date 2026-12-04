@@ -18,6 +18,8 @@
   letter-spacing: -0.045em;
   text-transform: uppercase;
   overflow-wrap: normal;
+  -webkit-hyphens: manual;
+  hyphens: manual;
 }
 .cv-name__first, .cv-name__last { display: block; }
 .cv-name__last { color: var(--burgundy); }

@@ -124,6 +124,12 @@ h1, h2, h3 { line-height: 1.2; color: var(--blue); margin: 0 0 var(--space-4); }
 /* Editorial display type: Inter Tight 800, tight tracking (DD-07). */
 h1, h2 { font-family: var(--font-display); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
 h3 { font-weight: 700; letter-spacing: -0.01em; }
+/* Phones: long ru/en words in headings, buttons and cards break with a hyphen, using the dictionary of
+ * <html lang> (set by i18n.js). Browsers have no Kazakh dictionary, so kk falls back to overflow-wrap
+ * (body) and never overflows. The name never splits (.hero__name, .cv-name: hyphens: manual). D-11. */
+@media (max-width: 599px) {
+  h1, h2, h3, h4, .btn, .card, .postcard legend { -webkit-hyphens: auto; hyphens: auto; }
+}
 h1 { font-size: var(--fs-h1); }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); }

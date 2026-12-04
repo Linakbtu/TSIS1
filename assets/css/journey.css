@@ -116,6 +116,8 @@ html:has(body[data-page="journey"]) {
   letter-spacing: -0.045em;
   text-transform: uppercase;
   overflow-wrap: normal;
+  -webkit-hyphens: manual;
+  hyphens: manual;
 }
 .hero__name:focus, .panel__title:focus { outline: none; } /* tabindex="-1": focus target for chapter jumps only */
 /* Masked line: the word slides up out of it. Padding keeps Cyrillic Д feet from being clipped. */
@@ -138,7 +140,6 @@ html:has(body[data-page="journey"]) {
   flex: 0 0 auto;
   width: 7.5rem;
   height: 7.5rem;
-  padding: var(--space-3);
   border-radius: 50%;
   background: var(--burgundy);
   color: var(--cream);
@@ -147,8 +148,16 @@ html:has(body[data-page="journey"]) {
   text-align: center;
   text-decoration: none;
   transition: background-color 0.3s var(--ease-out);
+  /* D-11: ru «путешествие» (106 px) was wider than the 96 px inside a 120 px circle. Smaller padding
+   * and type on phones give it room; label + arrow share one inline box (.hero__cta-text), so the arrow
+   * wraps instead of taking a column. No auto-hyphens here (they split words that fit); overflow-wrap is
+   * the safety net for a longer translation. */
+  padding: var(--space-2);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
 }
 /* The hover scale and magnetic pull are written by motion.js (GSAP) only when motion is allowed. */
+.hero__cta-text { min-width: 0; }
 .hero__cta:hover { color: var(--cream); background: var(--blue); } /* cream on blue: ~10.6:1 */
 .hero__cta:focus-visible { outline-offset: 4px; border-radius: 50%; }
 .hero__skip { margin: var(--space-4) 0 0; font-size: var(--fs-small); }
@@ -175,7 +184,7 @@ html:has(body[data-page="journey"]) {
 
 @media (min-width: 900px) {
   .hero { padding: var(--space-12) 0 var(--space-6); }
-  .hero__cta { width: 9.5rem; height: 9.5rem; font-size: 1.0625rem; }
+  .hero__cta { width: 9.5rem; height: 9.5rem; padding: var(--space-3); font-size: 1.0625rem; }
   .badge { position: absolute; top: -0.5rem; right: var(--space-4); width: 11.875rem; height: 11.875rem; }
   .badge__mono { font-size: 1.75rem; }
 }

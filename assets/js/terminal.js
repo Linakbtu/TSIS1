@@ -91,7 +91,7 @@
       var dl = el("dl", "terminal__help");
       Object.keys(h).forEach(function (name) {
         if (name === "title") return;
-        dl.appendChild(el("dt", null, name));
+        dl.appendChild(el("dt", null, name)).setAttribute("lang", "en"); // command names are English (DD-08, WCAG 3.1.2)
         dl.appendChild(el("dd", null, h[name]));
       });
       print(dl);
@@ -199,7 +199,7 @@
     if (matches.length === 1) {
       els.input.value = matches[0] + (matches[0] === "lang" ? " " : "");
     } else if (matches.length > 1) {
-      line(matches.join("  "), "muted");
+      line(matches.join("  "), "muted").setAttribute("lang", "en");
       reveal();
     } else {
       return false;
@@ -317,6 +317,7 @@
     CHIPS.forEach(function (cmd) {
       var chip = el("button", "terminal__chip", cmd);
       chip.type = "button";
+      chip.setAttribute("lang", "en"); // read with an English voice on kk/ru pages (WCAG 3.1.2)
       chip.addEventListener("click", function () {
         execute(cmd);
         if (dialog.open) input.focus();
