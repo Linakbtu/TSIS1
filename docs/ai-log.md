@@ -14,7 +14,7 @@ In Claude Code, use `/export` or copy the conversation into `docs/ai-transcripts
 | 5 | | Claude Code | Testing | prompts/detailed/06-testing.md | | | | |
 | 6 | | Claude Code | Debugging | prompts/detailed/07-debug-template.md | | | | |
 | 7 | 2026-12-04 | Claude Code, Claude Opus 5.5 | Refactoring | prompts/detailed/08-refactor.md | Audit (unused code, claims, secrets in all 45 commits) and items 1–6, 2c, 2d applied, one commit each | No unused CSS classes, console.log, placeholder text or secrets found; small dead code (`--shadow`, 4 unused `data-*` hooks), stale comments, `contact.js` loaded on 2 pages without a form, "SVG scenes" overclaim in README/docs, privacy statement and content-privacy table incomplete | Item 5 corrected: only declare the 4 `state` fields with their current values, nothing else moved in journey.js. Chose to update the privacy text (2c) and the classification table (2d). Rejected 7–10 (below) | check-i18n, check-sizes and headless Chrome after every commit: D-18 CLS 0.0078 (3 runs; 0.957 with the fix removed), counter 0→9 / 9 and reveals at 1280 and 360 in en/kk/ru, reduced motion, 4 pages × 3 languages without console errors, rendered DOM compared with the previous commit |
-| 8 | | Claude Code (fresh session) | Agentic review | prompts/detailed/09-agentic-review.md | | | | |
+| 8 | 2026-12-04 | Claude Code (fresh session), Claude Opus 5.5 | Agentic review | prompts/detailed/09-agentic-review.md | Review table R-01…R-19 and an AC-01…AC-14 status table; 13 items applied, one commit each (table below) | 0 high, 5 medium, 14 low findings. Partly met: AC-03 (terminal `lang` lost on reload), AC-10 (` key on ru/kk layouts, early clicks), AC-12 (15 px sentences). While applying: D-22 (ru/kk mailto limit ≈ 270 characters), D-23 (R-04 reproduced, plus a counter over-count), D-24 (counter jumps to 9 / 9 when a language switch changes the layout, existing) | Accepted 8, corrected 5 (R-03, R-04, R-05, R-06, R-09: my versions), rejected 5 (R-07, R-08, R-12, R-15, R-16); verified R-19 (secrets in git history) myself: none. Asked for reproduction before any R-04 fix | After every commit: check-i18n, check-sizes, headless Chrome suite (CLS 0.0000, counter 0 → 9 / 9 and reveals at 1280/360 in en/kk, reduced motion, 4 pages × 3 languages × 2 widths without console errors, no-JS on 4 pages, terminal with a ru-layout key, form); `.htaccess` tested in local Apache 2.4.58 (headers, 301, deep 404 in kk, framing blocked); new tests run against the old code first and failed there |
 
 ## Refactoring (prompt 08): suggestions not applied
 
@@ -27,15 +27,43 @@ Proposed by Claude Code during the refactoring audit on 4 Dec 2026, rejected by 
 | 9 | Remove the exported functions nothing calls (`LK.render.renderers`, `LK.contact.validate/buildMailto/LIMITS/init`, `LK.i18n.supported`) | Rejected | Harmless, and useful for testing in the browser console. |
 | 10 | Move the decorative `(01) — ` kicker prefix into `content/*.js` | Rejected | It is `aria-hidden` and the same in every language; it would add 3 keys for no visible change. |
 
+## Agentic review: decisions
+
+Review by Claude Code in a fresh session on 4 Dec 2026 (prompt 09, ai-log row 8). Decisions and reasons by Lina; one commit per applied item.
+
+| ID | Sev | Finding (short) | Decision | Reason | Commit / evidence |
+|---|---|---|---|---|---|
+| R-01 | medium | Terminal shortcut checked `e.key`, so it fails on ru/kk keyboard layouts (key types ё) | Accepted | Kazakh and Russian visitors are a target audience (AC-10) | `50c5d37`; headless key event `ё` + `Backquote` opens it, focus in input |
+| R-02 | medium | Terminal `lang ru` lost on reload when the URL has `?lang=` | Accepted | AC-03 says a reload keeps the language | `aabd6ad`; `lang ru` → URL `?lang=ru#projects` → reload stays ru |
+| R-03 | medium | Long Cyrillic message gives a mailto link longer than some mail apps accept | Corrected | Keep `messageMax` 1000; over ~1900 encoded characters show a translated error (kk/ru/en) suggesting a shorter message or copying the address, and don't open the mail client | `7ac47c6`; 400 Cyrillic letters → error, focus on message; consequence logged as D-22 |
+| R-04 | medium | Pinned panels may clip text after resize / late fonts / text spacing | Corrected | Reproduce first, fix only if reproduced | Reproduced (resize, late fonts), not with text spacing; fixed in `634e45c`, D-23 |
+| R-05 | medium | No security headers (meta CSP can't do `frame-ancestors`) | Corrected | Only `X-Content-Type-Options`, `Referrer-Policy` and `frame-ancestors 'none'`; full CSP stays in the meta tag (two copies would drift); no HSTS because `.app` is preloaded (TC-17) | `b7fe79f`; local Apache: headers on 200 and 404, iframe blocked |
+| R-06 | low | Form and terminal start only at idle time | Corrected | Form starts immediately (cheap); terminal stays on idle but an early click or ` is remembered and opens it when ready | `2a74d8f`; with idle delayed to 3 s: form validates at 0.4 s, early key/click opens the terminal (both failed on the old code) |
+| R-07 | low | Fixed chapter nav comes first in focus order | Rejected | Moving it in the DOM touches the layer and order tested in D-05/D-07; chapter index then content is a logical order | — |
+| R-08 | low | PageUp/PageDown jump whole chapters in stacked mode | Rejected | Chapter jumps with keys are the documented behaviour (D-06); normal scrolling still works | — |
+| R-09 | low | 15 px sentences (terminal output, project context) | Corrected | `.project__context` to 16 px; terminal output stays 15 px monospace and is named a UI element in D-13 / AC-12 | `69257f5` |
+| R-10 | low | `help` doesn't list itself; terminal `projects` has no role | Accepted | FR-11 lists `help`; FR-05 needs the role | `1ff691b`; help shows 12 commands in en/ru/kk |
+| R-11 | low | ru privacy text «с его разрешения» assumes the repo owner's gender | Accepted | en and kk are neutral | `f019da7`; now «разрешение на это получено» |
+| R-12 | low | "private school" and AlmaPass features not backed by docs | Rejected | KursAnt is a private school (my own data); AlmaPass shows "In progress" next to the description, which describes what the platform is designed to do | — |
+| R-13 | low | content-privacy.md still says the course descriptions must be checked | Accepted | I confirmed them on 4 Dec (row 1) | `1dc56e6` |
+| R-14 | low | `--muted` differs from AGENTS.md; contrast comments inconsistent | Accepted | git log: AGENTS.md and the design reference say `#3A3342` (set 20 min after base.css got `#4A4352`), so the CSS was the drift | `835c9aa`; muted/cream 8.82 → 11.28:1 |
+| R-15 | low | Duplicated render/terminal helpers | Rejected | Same reason as refactoring item 8: risk higher than gain before 6 Dec | — |
+| R-16 | low | Email/URLs repeated in 3 content files and 4 noscript blocks | Rejected | Same reason as refactoring item 7: risk higher than gain before 6 Dec | — |
+| R-17 | low | Stale `.htaccess` HTTPS comment | Accepted | | `916e31d` |
+| R-18 | low | Email in the no-JS message is not a link | Accepted | | `4075988`; cream link on blue (~10.4:1), checked with JS off on 4 pages |
+| R-19 | low | Secrets in git history not checked by the reviewer | Verified by Lina | No passwords, FTP data or InfinityFree accounts anywhere in git history | — |
+
 ## Agentic review outcome (at least 3 accepted, 1 corrected and 1 rejected)
 
 | # | Suggestion from the agent | Decision | My reason | Evidence (commit / test) |
 |---|---|---|---|---|
-| 1 | | Accepted | | |
-| 2 | | Accepted | | |
-| 3 | | Accepted | | |
-| 4 | | Corrected (accepted with changes) | | |
-| 5 | | Rejected | | |
+| 1 | R-01: open the terminal with the physical ` key (`e.code`) so it works on ru/kk layouts | Accepted | Kazakh and Russian visitors are a target audience | `50c5d37`; headless ru-layout key test |
+| 2 | R-02: a terminal `lang` switch must survive a reload | Accepted | AC-03 | `aabd6ad`; reload test |
+| 3 | R-14: `--muted` back to the palette value `#3A3342` | Accepted | git log shows the CSS drifted from AGENTS.md and the design reference | `835c9aa` |
+| 4 | R-05: add security headers including the full CSP and HSTS | Corrected (accepted with changes) | Only nosniff, Referrer-Policy and `frame-ancestors 'none'`; the CSP stays in one place (meta) so it can't drift; HSTS not needed on the preloaded `.app` TLD | `b7fe79f`; local Apache test |
+| 5 | R-12: "private school" and AlmaPass features are unbacked claims | Rejected | Both are my own data; "In progress" is shown next to the description | — |
+
+All 19 decisions (8 accepted, 5 corrected, 5 rejected, 1 verified by me) are in "Agentic review: decisions" above.
 
 ## Vibe coding platform used
 
