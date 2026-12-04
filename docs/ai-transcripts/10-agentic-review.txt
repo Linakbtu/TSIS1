@@ -1,0 +1,1329 @@
+
+❯ Prompt 09 — Agentic code review. Follow
+  prompts/detailed/09-agentic-review.md.
+
+  Act as a strict senior reviewer. You have not seen this code being written.
+  Review this repository against:
+  1. Requirements: every FR, NFR and AC in docs/requirements.md. For each AC,
+     say whether the code meets it, with file:line evidence.
+  2. Security: XSS (innerHTML, unescaped input), CSP, the mailto building,
+     external links (rel, target), HTTPS redirect, secrets in git history,
+     third-party code (GSAP licence, fonts).
+  3. Accessibility (WCAG 2.1 AA): keyboard, focus order and traps, the
+     terminal dialog, ARIA misuse, contrast, reduced motion, lang attributes,
+     alt text.
+  4. Maintainability: structure, duplication, naming, comments, content
+     separation, AGENTS.md conformance.
+  5. Privacy and honesty: anything published that docs/content-privacy.md
+     marks private or omitted, any claim not backed by content/*.js.
+
+  Output ONE table: ID (R-01…), severity (high/medium/low), area, file:line,
+  problem, suggested fix. Then a short AC table (AC-01…AC-14: met / partly /
+  not met, evidence). Don't change any files. I will verify each finding
+  and decide to accept, correct or reject it.
+
+⏺ I'll start by reading the detailed prompt and the requirements, then the code.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ Bash can't run (disk full on the temp volume), so I'll continue with the Read
+  tool alone.
+
+  Read 3 files (ctrl+o to expand)
+
+⏺ Now the HTML pages.
+
+  Read 13 files, listed 1 directory · 1 failed (ctrl+o to expand)
+
+⏺ Still reviewing (Bash is blocked by a full disk, so I'm reading files one at a
+  time). Next: CSS, the RU/KK content, and the licence files.
+
+  Read 12 files (ctrl+o to expand)
+
+⏺ I didn't change any files. Bash couldn't run because the disk holding Claude's
+  temp folder is full, so I read every runtime file by hand. I couldn't run git
+  log, node tools/check-i18n.js, node tools/check-sizes.js or a repo-wide grep.
+  Every finding below comes from reading the code, so please confirm each one
+  yourself.
+
+  I found no high-severity problems. I read all 7 runtime JS files and none puts
+  content into innerHTML. Every new-tab link has rel="noopener noreferrer". The
+  mailto parts are encoded, and ?lang= is checked against the list of supported
+  languages. The fonts are self-hosted and their OFL files are present. The
+  GSAP licence header is kept, and THIRD_PARTY.md matches.
+
+  Findings
+
+  ID: R-01
+  Sev: medium
+  Area: Requirements / a11y (AC-10)
+  file:line: terminal.js:290 (assets/js/terminal.js#L290)
+  Problem: The terminal shortcut checks e.key === "". On Russian and Kazakh
+    keyboard layouts that physical key gives ёor another letter, so ru/kk
+    visitors can't open the terminal with the key. They're part of your target
+    audience. | Usee.code === "Backquote"` (the physical key). The check for
+    typing in fields already prevents false triggers.
+  Suggested fix:
+  ────────────────────────────────────────
+  ID: R-02
+  Sev: medium
+  Area: Requirements (AC-03, AC-11)
+  file:line: i18n.js:28-32 (assets/js/i18n.js#L28-L32), i18n.js:147-154
+    (assets/js/i18n.js#L147-L154)
+  Problem: lang ru in the terminal saves the language to localStorage but
+    leaves ?lang=en in the URL. On reload the URL wins, so the page goes back
+    to English.
+  Suggested fix: In set(), rewrite ?lang= with history.replaceState, as
+    setActive already does for the hash.
+  ────────────────────────────────────────
+  ID: R-03
+  Sev: medium
+  Area: Security / function (AC-09)
+  file:line: contact.js:11 (assets/js/contact.js#L11), contact.js:34-46
+    (assets/js/contact.js#L34-L46)
+  Problem: A 1000-character Cyrillic message becomes about 6000+ characters
+    once encoded. Some mail clients (Outlook on Windows, some webmail
+    handlers) cut mailto URLs at about 2000 characters, or silently fail to
+    open.
+  Suggested fix: Measure the encoded buildMailto() length. Above about 1900,
+    show an error telling the visitor to shorten the message or copy the
+    address. Or lower messageMax.
+  ────────────────────────────────────────
+  ID: R-04
+  Sev: medium
+  Area: a11y / FR-09
+  file:line: journey.js:394-397 (assets/js/journey.js#L394-L397),
+    journey.css:429 (assets/css/journey.css#L429)
+  Problem: The check that falls back when panels overflow runs only when
+    pinned mode is set up. Panels use overflow: hidden. After a later resize
+    (still at least 620 px tall), web fonts finishing loading, or larger text
+    spacing (WCAG 1.4.12), content can be clipped with no fallback. Likely,
+    but not confirmed.
+  Suggested fix: Re-run panelsOverflow() in the ScrollTrigger refresh handler
+    and after document.fonts.ready. On overflow, mm.revert() and switch to
+    flow mode.
+  ────────────────────────────────────────
+  ID: R-05
+  Sev: medium
+  Area: Security (NFR-05)
+  file:line: .htaccess, index.html:6 (index.html#L6)
+  Problem: The CSP exists only as a <meta> tag. In a meta tag frame-ancestors
+    is ignored, so nothing stops clickjacking. No X-Content-Type-Options,
+    Referrer-Policy or HSTS header is sent.
+  Suggested fix: Add <IfModule mod_headers.c> with Header set
+    Content-Security-Policy "...; frame-ancestors 'none'",
+    X-Content-Type-Options nosniff, Referrer-Policy no-referrer and
+    Strict-Transport-Security. Check what InfinityFree honours with
+    securityheaders.com.
+  ────────────────────────────────────────
+  ID: R-06
+  Sev: low
+  Area: Function (AC-08, AC-10)
+  file:line: main.js:51-57 (assets/js/main.js#L51-L57)
+  Problem: The form, the maxlength limits and the terminal only start when the
+    browser is idle (up to 1.5 s). A very early submit goes to # with no
+    validation, and an early click on the terminal button does nothing.
+  Suggested fix: Initialise the form handler right away and keep only
+    non-essential work idle. Or block submit until the form is ready.
+  ────────────────────────────────────────
+  ID: R-07
+  Sev: low
+  Area: a11y (focus order 2.4.3)
+  file:line: index.html:75 (index.html#L75)
+  Problem: The chapter nav is the first element in <main> but is fixed to the
+    bottom of the screen. Keyboard users reach 8 bottom-bar links before the
+    hero CTA.
+  Suggested fix: Move the <nav class="chapter-nav"> after the contact section
+    (just before </main>). It's fixed, so its look doesn't change.
+  ────────────────────────────────────────
+  ID: R-08
+  Sev: low
+  Area: a11y
+  file:line: journey.js:316-320 (assets/js/journey.js#L316-L320)
+  Problem: In stacked mode, PageUp/PageDown jump a whole chapter, so keyboard
+    users can't page through a long chapter.
+  Suggested fix: Take over PageUp/PageDown only in pinned mode. Keep the arrow
+    keys for chapters.
+  ────────────────────────────────────────
+  ID: R-09
+  Sev: low
+  Area: Requirements (AC-12)
+  file:line: terminal.css:17 (assets/css/terminal.css#L17), base.css:385
+    (assets/css/base.css#L385)
+  Problem: Terminal output and .project__context sentences are 15 px. They
+    read as body text, not the small UI labels that D-13 allows.
+  Suggested fix: Set them to --fs-base, or name them explicitly in D-13.
+  ────────────────────────────────────────
+  ID: R-10
+  Sev: low
+  Area: Requirements (FR-11)
+  file:line: en.js:266-279 (content/en.js#L266-L279), terminal.js:130-140
+    (assets/js/terminal.js#L130-L140)
+  Problem: help doesn't list help itself, which FR-11 names. The projects
+    command leaves out role and context, so it shows less than FR-05 does.
+  Suggested fix: Add help to terminal.help in all 3 files. Print labels.role
+    in the projects command.
+  ────────────────────────────────────────
+  ID: R-11
+  Sev: low
+  Area: Honesty
+  file:line: ru.js:249 (content/ru.js#L249)
+  Problem: «с его разрешения» assumes the AlmaPass repo owner is male. EN says
+    "their" and KK «оның», which are neutral.
+  Suggested fix: Use neutral wording, e.g. «с разрешения владельца».
+  ────────────────────────────────────────
+  ID: R-12
+  Sev: low
+  Area: Honesty
+  file:line: en.js:78 (content/en.js#L78), en.js:163 (content/en.js#L163)
+  Problem: "private school" isn't in FR-03 or content-privacy.md. AlmaPass is
+    "In progress", but its features (NFT check-in, loyalty levels) are
+    described in the present tense as if they already work.
+  Suggested fix: Lina confirms both. Optionally write the AlmaPass text as
+    plans ("will offer…").
+  ────────────────────────────────────────
+  ID: R-13
+  Sev: low
+  Area: Docs / privacy
+  file:line: content-privacy.md:12 (docs/content-privacy.md#L12)
+  Problem: It still says "Lina must check each description", but commit
+    e61d3aa records that you confirmed them on 4 Dec.
+  Suggested fix: Update the row with the date you confirmed them.
+  ────────────────────────────────────────
+  ID: R-14
+  Sev: low
+  Area: Maintainability
+  file:line: base.css:4 (assets/css/base.css#L4), base.css:68-69
+    (assets/css/base.css#L68-L69)
+  Problem: --muted is #4A4352, but AGENTS.md says #3A3342. The contrast
+    comments disagree with each other: muted 8.8 vs 8.9, error 7.3 vs 6.4.
+  Suggested fix: Choose one value, update AGENTS.md or the token, and
+    recompute the comments.
+  ────────────────────────────────────────
+  ID: R-15
+  Sev: low
+  Area: Maintainability
+  file:line: render.js:103-114 (assets/js/render.js#L103-L114) and
+    render.js:141-152 (assets/js/render.js#L141-L152), render.js:211-233
+    (assets/js/render.js#L211-L233), terminal.js:29-34
+    (assets/js/terminal.js#L29-L34)
+  Problem: Duplicated code: the current/next course list is built twice,
+    activities and hobbies are identical, and el() is copied.
+  Suggested fix: Pull out courseList() and cardGrid(). Share el through
+    LK.dom.
+  ────────────────────────────────────────
+  ID: R-16
+  Sev: low
+  Area: Maintainability / NFR-07
+  file:line: en.js:214-216 (content/en.js#L214-L216), index.html:39-45
+    (index.html#L39-L45)
+  Problem: Non-translatable data (email, URLs, skills, stacks) is repeated in
+    3 language files. The noscript text and email are hardcoded in 4 HTML
+    files. Changing the email means editing about 10 places.
+  Suggested fix: Move shared data to content/common.js. Keep a note in the
+    check script that the noscript copies must match.
+  ────────────────────────────────────────
+  ID: R-17
+  Sev: low
+  Area: Maintainability
+  file:line: .htaccess:1 (.htaccess#L1)
+  Problem: The comment "enable only after SSL is installed" is out of date:
+    the redirect is already on.
+  Suggested fix: Update the comment.
+  ────────────────────────────────────────
+  ID: R-18
+  Sev: low
+  Area: Usability (NFR-08)
+  file:line: index.html:41-43 (index.html#L41-L43) (and 3 other pages)
+  Problem: In the noscript message the email is plain text, not a link.
+  Suggested fix: Wrap it in <a href="mailto:…">.
+  ────────────────────────────────────────
+  ID: R-19
+  Sev: low
+  Area: Security (unverified)
+  file:line: —
+  Problem: I couldn't check git history for secrets because Bash was
+    unavailable.
+  Suggested fix: Run git log -p | grep -iE "pass|ftp|secret|token|epiz_"
+    before you submit.
+
+  AC table
+
+  AC: AC-01
+  Status: met by code, verify on a device
+  Evidence: Header is always visible, index.html:47-70 (index.html#L47-L70).
+    Hero is fluid, journey.css:98-134 (assets/css/journey.css#L98-L134). Needs
+    a check at 360×640 with the fixed nav.
+  ────────────────────────────────────────
+  AC: AC-02
+  Status: met
+  Evidence: i18n.js:113-144 (assets/js/i18n.js#L113-L144) sets lang, title,
+    description, OG tags and all data-i18n text
+  ────────────────────────────────────────
+  AC: AC-03
+  Status: partly
+  Evidence: Works for the switcher and links, i18n.js:18-41
+    (assets/js/i18n.js#L18-L41), i18n.js:104-111
+    (assets/js/i18n.js#L104-L111). Breaks after the terminal lang command plus
+    a reload (R-02).
+  ────────────────────────────────────────
+  AC: AC-04
+  Status: met
+  Evidence: index.html:98 (index.html#L98) leads to cv.html:87-191
+    (cv.html#L87-L191), which has all 7 sections plus skills
+  ────────────────────────────────────────
+  AC: AC-05
+  Status: met
+  Evidence: journey.js:587-591 (assets/js/journey.js#L587-L591),
+    journey.js:473-476 (assets/js/journey.js#L473-L476), motion.js:33-34
+    (assets/js/motion.js#L33-L34), journey.css:570-576
+    (assets/css/journey.css#L570-L576)
+  ────────────────────────────────────────
+  AC: AC-06
+  Status: met
+  Evidence: render.js:174-209 (assets/js/render.js#L174-L209), render.js:30-37
+    (assets/js/render.js#L30-L37)
+  ────────────────────────────────────────
+  AC: AC-07
+  Status: met
+  Evidence: journey.js:104-131 (assets/js/journey.js#L104-L131),
+    journey.js:255-262 (assets/js/journey.js#L255-L262), journey.js:456-459
+    (assets/js/journey.js#L456-L459). 9 courses in each language.
+  ────────────────────────────────────────
+  AC: AC-08
+  Status: met
+  Evidence: contact.js:18-31 (assets/js/contact.js#L18-L31), contact.js:60-92
+    (assets/js/contact.js#L60-L92), contact.js:115 (assets/js/contact.js#L115)
+  ────────────────────────────────────────
+  AC: AC-09
+  Status: met, at risk for long Cyrillic messages
+  Evidence: contact.js:34-46 (assets/js/contact.js#L34-L46), contact.js:121
+    (assets/js/contact.js#L121) (R-03)
+  ────────────────────────────────────────
+  AC: AC-10
+  Status: partly
+  Evidence: Opening, focus, help and Esc with focus return all work,
+    terminal.js:268-295 (assets/js/terminal.js#L268-L295). The key fails on
+    ru/kk layouts (R-01) and before the idle start (R-06).
+  ────────────────────────────────────────
+  AC: AC-11
+  Status: met
+  Evidence: terminal.js:163-166 (assets/js/terminal.js#L163-L166),
+    i18n.js:147-154 (assets/js/i18n.js#L147-L154), journey.js:543-553
+    (assets/js/journey.js#L543-L553)
+  ────────────────────────────────────────
+  AC: AC-12
+  Status: partly
+  Evidence: Nav and button targets are at least 44 px, journey.css:75-79
+    (assets/css/journey.css#L75-L79), base.css:93 (assets/css/base.css#L93).
+    Some body-like text is 15 px (R-09).
+  ────────────────────────────────────────
+  AC: AC-13
+  Status: met
+  Evidence: privacy.sections in en.js, ru.js and kk.js; privacy.html:64-70
+    (privacy.html#L64-L70)
+  ────────────────────────────────────────
+  AC: AC-14
+  Status: met by code, verify on the live site
+  Evidence: .htaccess:8 (.htaccess#L8); absolute paths in 404.html:19-28
+    (404.html#L19-L28); links back at 404.html:84-85 (404.html#L84-L85)
+
+  R-01 to R-05 are the strongest candidates to accept. R-12 is a facts question
+  only you can answer. For your T7 "correct" or "reject" examples, R-08 and R-16
+  are judgement calls you could argue either way.
+
+  Suggested commit message, if you record this review in the AI log:
+  docs(ai-log): agentic review findings R-01…R-19 (prompt 09, T7)
+
+❯ Disk space is fixed, Bash works again. I verified R-19 myself: no
+  passwords, FTP data or InfinityFree accounts anywhere in git history.
+
+  My decisions (record them in docs/ai-log.md row 8 and a table
+  "Agentic review: decisions" with ID, decision, reason):
+
+  ACCEPT as suggested: R-01, R-02, R-10, R-11, R-13, R-14, R-17, R-18.
+
+  CORRECT (apply my version, not yours):
+  - R-05: in .htaccess inside <IfModule mod_headers.c> add only
+    X-Content-Type-Options nosniff, Referrer-Policy
+  strict-origin-when-cross-origin
+    and Content-Security-Policy "frame-ancestors 'none'". Do NOT duplicate the
+    full CSP from the meta tag (two copies would drift). No HSTS header: the
+    .app TLD is HSTS-preloaded (TC-17).
+  - R-06: init the contact form immediately (cheap); keep the terminal on
+    idle, but if the terminal button or the shortcut is used before it is
+    ready, remember it and open the terminal as soon as it is ready.
+  - R-09: .project__context to 16 px; keep terminal output 15 px monospace
+    and name it in D-13 / AC-12 as a UI element.
+  - R-03: keep messageMax; if the encoded mailto is longer than ~1900 chars,
+    show a clear translated error (kk/ru/en) suggesting a shorter message or
+    copying the address. Don't open the mail client in that case.
+  - R-04: first try to reproduce (resize in pinned mode, fonts loading late,
+    WCAG 1.4.12 text-spacing bookmarklet values). Fix only if reproduced; if
+    not, document how you tested and leave it.
+
+  REJECT:
+  - R-12: KursAnt is a private school (my own data); AlmaPass shows
+    "In progress" next to the description, which describes what the platform
+    is designed to do.
+  - R-15, R-16: same reason as refactoring items 8/7 — risk higher than gain
+    before 6 Dec.
+  - R-08: chapter jumps with keys are the documented behaviour (D-06);
+    normal scrolling still works.
+  - R-07: moving the fixed chapter nav in the DOM touches the layer and
+    order tested in D-05/D-07; the current order (chapter index, then
+    content) is logical.
+
+  One commit per item, run check-i18n, check-sizes and your headless checks
+  (D-18 CLS, counter, reveals, terminal with e.code on a ru layout, form)
+  after each. Log any new defect as D-22+. Don't push.
+
+⏺ Bash works again, so I'll first look at the AI log, the defect list and the
+  existing headless checks. Then I'll show you a short plan, as CLAUDE.md asks.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ CLAUDE.md asks for a plan before large changes, so here it is. I'll wait for
+  your OK before touching any files.
+
+  Plan: one commit per item, 13 commits, no push
+
+  #: 1
+  Item: R-01 accept
+  Files: terminal.js
+  What changes: Shortcut checks e.code === "Backquote" (keeps e.key too, for
+    layouts without that key)
+  ────────────────────────────────────────
+  #: 2
+  Item: R-02 accept
+  Files: i18n.js
+  What changes: set() rewrites ?lang= in the URL with replaceState, keeping
+    the #chapter
+  ────────────────────────────────────────
+  #: 3
+  Item: R-10 accept
+  Files: content/*.js, terminal.js
+  What changes: help entry in all 3 languages; projects prints role
+  ────────────────────────────────────────
+  #: 4
+  Item: R-11 accept
+  Files: ru.js
+  What changes: «с разрешения владельца» (I'll say this content change
+    explicitly)
+  ────────────────────────────────────────
+  #: 5
+  Item: R-13 accept
+  Files: docs/content-privacy.md
+  What changes: Row 12: descriptions confirmed by you, 4 Dec 2026
+  ────────────────────────────────────────
+  #: 6
+  Item: R-14 accept
+  Files: base.css, AGENTS.md
+  What changes: I'll check git log for when #4A4352 came in. If it was a
+    deliberate change, I'll update AGENTS.md to match. If not, I'll pick one
+    value and say which. I'll also recompute the contrast comments.
+  ────────────────────────────────────────
+  #: 7
+  Item: R-17 accept
+  Files: .htaccess
+  What changes: Comment updated
+  ────────────────────────────────────────
+  #: 8
+  Item: R-18 accept
+  Files: 4 HTML pages
+  What changes: Email in noscript becomes a mailto: link (text unchanged)
+  ────────────────────────────────────────
+  #: 9
+  Item: R-05 your version
+  Files: .htaccess
+  What changes: <IfModule mod_headers.c> with only the 3 headers you listed;
+    no HSTS (TC-17)
+  ────────────────────────────────────────
+  #: 10
+  Item: R-06 your version
+  Files: main.js, terminal.js
+  What changes: Form starts immediately; terminal stays on idle. An early
+    button click or ` sets a "pending" flag, and init() opens the terminal
+    once it's ready.
+  ────────────────────────────────────────
+  #: 11
+  Item: R-09 your version
+  Files: base.css, requirements.md (AC-12), testing.md (D-13)
+  What changes: .project__context set to 16 px; terminal output named as a UI
+    element
+  ────────────────────────────────────────
+  #: 12
+  Item: R-03 your version
+  Files: contact.js, content/*.js (1 new key × 3)
+  What changes: If the encoded mailto is over 1900 characters, show a
+    translated error on the message field (summary and focus as for other
+    errors) and don't open the mail client. I'll draft the kk/ru text for you
+    to check.
+  ────────────────────────────────────────
+  #: 13
+  Item: R-04 investigate
+  Files: maybe journey.js; testing.md
+  What changes: Try to reproduce first (resize while pinned, delayed fonts,
+    text-spacing CSS in kk/ru/en). Fix only if it reproduces; otherwise
+    document how I tested.
+  ────────────────────────────────────────
+  #: 14
+  Item: Log
+  Files: docs/ai-log.md, docs/testing.md
+  What changes: Fill row 8. Add an "Agentic review: decisions" table
+    (R-01…R-19 with your reasons, R-19 verified by you). Fill the existing
+    5-row outcome table. Log any new defects as D-22+.
+
+  Checks after each commit:
+  - node tools/check-i18n.js and node tools/check-sizes.js.
+  - A headless Chrome script driven over the DevTools protocol, using Node 24's
+    built-in WebSocket, so no npm packages. It lives in the scratchpad, not the
+    repo, and covers:
+    - D-18 CLS
+    - the course counter going from 0 to 9 / 9
+    - reveals
+    - the terminal opened by a Backquote key event with key: "ё" (ru layout)
+    - the form: errors, focus, the long-mailto error
+    - console errors on 4 pages × 3 languages
+
+  Two questions:
+  1. For R-14, is it fine for me to decide from git log?
+  2. Should the transcript for this session go to
+     docs/ai-transcripts/10-agentic-review.txt, or will you export it yourself
+     as before?
+
+  Reply "OK" (plus any changes) and I'll start.
+
+❯ OK, go ahead.
+  1. R-14: yes, decide from git log and say what you found.
+  2. I'll export the transcript myself as before; don't create the file.
+     For R-03, show me the kk/ru error text in your final summary.
+
+⏺ Starting. First the local server and the headless harness in the scratchpad,
+  then a baseline run before any change.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The base.css token #4A4352 has drifted from AGENTS.md's #3A3342 since the 2
+  Dec commits; I'm moving the token to match, which only raises contrast, and
+  checking the numbers next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the headless harness (scratchpad only, raw DevTools protocol, no
+  packages):
+
+  Made 1 scratchpad edit +185, ran 1 shell command (ctrl+o to expand)
+
+⏺ The baseline confirms the ё/Backquote key (R-01) fails. Two test problems need
+  fixing first: the R-02 test passed only because a hash navigation doesn't
+  reload the page, so I'll switch to a real Page.reload, and I'm checking why
+  the 404 page fails only in kk and ru. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The 404 check fails only because Python's http.server serves its own error
+  page (which says lang="en") instead of 404.html, so I'll load /404.html
+  directly to test locally. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The baseline now reproduces R-01 and R-02, and everything else passes. On to
+  commit 1, R-01:
+
+⏺ Update(assets/js/terminal.js)
+  ⎿  Added 4 lines, removed 2 lines
+      285      if (els.trigger) els.trigger.setAttribute("aria-expanded",
+            isOpen ? "true" : "false");
+      286    }
+      287 
+      288 -  /* ` opens the terminal, except while typing somewhere or wi
+          -th a modifier held. */                                        
+      288 +  /* ` opens the terminal, except while typing somewhere or wi
+          +th a modifier held. The physical key is                       
+      289 +   * checked (e.code), so it also works on Russian and Kazakh 
+          +layouts, where that key types ё or another                    
+      290 +   * letter (R-01); e.key covers layouts that put ` on a diffe
+          +rent key. */                                                  
+      291    function onDocKey(e) {
+      290 -    if (e.key !== "`" || e.ctrlKey || e.altKey || e.metaKey ||
+          - els.dialog.open) return;                                     
+      292 +    if ((e.code !== "Backquote" && e.key !== "`") || e.ctrlKey
+          + || e.altKey || e.metaKey || els.dialog.open) return;         
+      293      var tgt = e.target;
+      294      if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SEL
+           ECT)$/.test(tgt.tagName))) return;
+      295      e.preventDefault();
+
+⏺ Shift+Backquote types ~ (or Ё) and shouldn't count, so I'll exclude Shift for
+  the code match:
+
+⏺ Update(assets/js/terminal.js)
+  ⎿  Added 2 lines, removed 1 line
+      289     * checked (e.code), so it also works on Russian and Kazakh
+           layouts, where that key types ё or another
+      290     * letter (R-01); e.key covers layouts that put ` on a diffe
+           rent key. */
+      291    function onDocKey(e) {
+      292 -    if ((e.code !== "Backquote" && e.key !== "`") || e.ctrlKey
+          - || e.altKey || e.metaKey || els.dialog.open) return;         
+      292 +    var isKey = e.key === "`" || (e.code === "Backquote" && !e
+          +.shiftKey);                                                   
+      293 +    if (!isKey || e.ctrlKey || e.altKey || e.metaKey || els.di
+          +alog.open) return;                                            
+      294      var tgt = e.target;
+      295      if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SEL
+           ECT)$/.test(tgt.tagName))) return;
+      296      e.preventDefault();
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ R-01 passes; the only failure left is R-02, which comes next. Committing:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Commit 2, R-02: set() updates ?lang= in the URL.
+
+⏺ Update(assets/js/i18n.js)
+  ⎿  Added 11 lines
+      143      }
+      144    }
+      145 
+      146 +  /* A ?lang= in the address wins over the saved choice on rel
+          +oad, so an in-page switch rewrites it                         
+      147 +   * (R-02, AC-03). The #hash and any other parameter are kept
+          +; no new history entry. */                                    
+      148 +  function updateUrl(lang) {                                  
+      149 +    var params = new URLSearchParams(window.location.search); 
+      150 +    if (!params.has("lang")) return; // nothing to override: l
+          +ocalStorage is enough                                         
+      151 +    params.set("lang", lang);                                 
+      152 +    try { history.replaceState(history.state, "", window.locat
+          +ion.pathname + "?" + params.toString() + window.location.hash)
+          +; }                                                           
+      153 +    catch (e) { /* file:// or sandboxed: the saved choice stil
+          +l applies */ }                                                
+      154 +  }                                                           
+      155 +                                                              
+      156    /* Switch language without reloading (used by the terminal's
+            `lang` command, AC-11). */
+      157    function set(lang) {
+      158      if (!isSupported(lang)) return false;
+      159      i18n.current = lang;
+      160      writeStorage(lang);
+      161 +    updateUrl(lang);                                          
+      162      apply(document);
+      163      document.dispatchEvent(new CustomEvent("lk:langchange", {
+           detail: { lang: lang } }));
+      164      return true;
+
+  Ran 2 shell commands (ctrl+o to expand)
+⏺ Commit 3, R-10: a help entry in all three languages, and projects prints the
+  role.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(assets/js/terminal.js)
+  ⎿  Added 1 line
+      134          line(p.labels.status + ": " + item.status);
+      135          line(item.desc);
+      136          line(p.labels.stack + ": " + item.stack.join(", "));
+      137 +        line(p.labels.role + ": " + item.role); // same fields
+          + as the projects chapter (FR-05)                              
+      138          if (item.link) linkLine("", item.link, p.labels.link);
+      139          else if (item.linkNote) line(item.linkNote, "muted");
+      140        });
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Commit 4, R-11 (Russian wording, content change):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ That repeats «владельца» twice. A smoother neutral version is «…виден
+  GitHub-ник владельца репозитория; разрешение на это получено.»
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Commit 5, R-13 (docs only):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Line 62 has the same stale claim («Course descriptions are marked for
+  verification»), so I'll fix it in the same commit:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Commit 6, R-14: token to #3A3342, plus the contrast comments corrected to the
+  computed values. First, every comment that states a ratio:
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Four comments carry wrong figures (10.6, 10, 6.4 and 6 should be 10.36, 9.35,
+  7.30 and 7.11), and I'm correcting them all now. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Commit 7, R-17 (the stale .htaccess comment):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Commit 8, R-18. A plain link inside the blue noscript bar would be burgundy on
+  blue, about 1.1:1, so the link also needs a cream colour rule:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I'll add a JS-off check to the harness (Emulation.setScriptExecutionDisabled):
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Commit 9, R-05 (your version):
+
+⏺ Update(.htaccess)
+  ⎿  Added 10 lines
+       4  RewriteCond %{HTTPS} off
+       5  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+       6 
+       7 +# Security headers (R-05). Only what a <meta> CSP can't do: the
+         + full Content-Security-Policy stays in the                     
+       8 +# <meta> tag of each page (one copy, no drift); browsers enforc
+         +e both, so this header only adds                               
+       9 +# frame-ancestors (no framing = no clickjacking). No HSTS heade
+         +r: .app is HSTS-preloaded (TC-17).                             
+      10 +# Applies only where mod_headers is enabled.                   
+      11 +<IfModule mod_headers.c>                                       
+      12 +  Header always set X-Content-Type-Options "nosniff"           
+      13 +  Header always set Referrer-Policy "strict-origin-when-cross-o
+         +rigin"                                                         
+      14 +  Header always set Content-Security-Policy "frame-ancestors 'n
+         +one'"                                                          
+      15 +</IfModule>                                                    
+      16 +                                                               
+      17  # Custom 404
+      18  ErrorDocument 404 /404.html
+      19 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The Mac ships Apache 2.4, so I can actually test the .htaccess (headers, 404
+  ErrorDocument, HTTPS rule) with a throwaway config in the scratchpad:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ macOS privacy protection stops Apache reading the Desktop folder, so I'll
+  serve a copy of the site from the scratchpad instead:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Apache already handles the headers, the 301 and the deep-path 404 correctly.
+  I'm running the full Chrome suite through Apache next, and adding a framing
+  test along with a real 404 check. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The only "error" is the 404 status of the missing page itself, which is
+  expected, so I'll filter that one entry:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ In terminal.js I'm turning the shortcut check into a shared isShortcut(), then
+  adding an early listener so a click or keypress during startup still opens
+  the terminal at init(). · summary
+
+⏺ Update(assets/js/terminal.js)
+  ⎿  Added 31 lines, removed 3 lines
+      289    /* ` opens the terminal, except while typing somewhere or wi
+           th a modifier held. The physical key is
+      290     * checked (e.code), so it also works on Russian and Kazakh
+           layouts, where that key types ё or another
+      291     * letter (R-01); e.key covers layouts that put ` on a diffe
+           rent key. */
+      292 -  function onDocKey(e) {                                      
+      292 +  function isShortcut(e) {                                    
+      293      var isKey = e.key === "`" || (e.code === "Backquote" && !e
+           .shiftKey);
+      294 -    if (!isKey || e.ctrlKey || e.altKey || e.metaKey || els.di
+          -alog.open) return;                                            
+      294 +    if (!isKey || e.ctrlKey || e.altKey || e.metaKey) return f
+          +alse;                                                         
+      295      var tgt = e.target;
+      296 -    if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SEL
+          -ECT)$/.test(tgt.tagName))) return;                            
+      296 +    return !(tgt && (tgt.isContentEditable || /^(INPUT|TEXTARE
+          +A|SELECT)$/.test(tgt.tagName)));                              
+      297 +  }                                                           
+      298 +                                                              
+      299 +  function onDocKey(e) {                                      
+      300 +    if (els.dialog.open || !isShortcut(e)) return;            
+      301      e.preventDefault();
+      302      open();
+      303    }
+      304 
+      305 +  /* ---------- before init (R-06) ----------                 
+      306 +   * The terminal is built when the browser is idle (main.js).
+          + A click on the header button or the shortcut                 
+      307 +   * before that is remembered, and init() opens the terminal 
+          +as soon as it is ready. */                                    
+      308 +  var early = null;                                           
+      309 +  var pending = false;                                        
+      310 +                                                              
+      311 +  function listenEarly() {                                    
+      312 +    if (early) return;                                        
+      313 +    early = {                                                 
+      314 +      trigger: document.querySelector("[data-terminal-open]"),
+      315 +      click: function () { pending = true; },                 
+      316 +      key: function (e) { if (isShortcut(e)) { e.preventDefaul
+          +t(); pending = true; } }                                      
+      317 +    };                                                        
+      318 +    if (early.trigger) early.trigger.addEventListener("click",
+          + early.click);                                                
+      319 +    document.addEventListener("keydown", early.key);          
+      320 +  }                                                           
+      321 +                                                              
+      322 +  function stopEarly() {                                      
+      323 +    if (!early) return;                                       
+      324 +    if (early.trigger) early.trigger.removeEventListener("clic
+          +k", early.click);                                             
+      325 +    document.removeEventListener("keydown", early.key);       
+      326 +    early = null;                                             
+      327 +  }                                                           
+      328 +                                                              
+      329    /* ---------- build ---------- */
+      330 
+      331    function build() {
+
+⏺ Update(assets/js/terminal.js)
+  ⎿  Added 1 line
+      425    }
+      426 
+      427    function init() {
+      428 +    stopEarly();                                              
+      429      if (!LK.i18n || typeof HTMLDialogElement !== "function") r
+           eturn; // very old browser: button stays inert
+      430      loadStyles();
+      431      build();
+⏺ Update(assets/js/terminal.js)
+  ⎿  Added 2 lines, removed 1 line
+      438      }
+      439      document.addEventListener("keydown", onDocKey);
+      440      document.addEventListener("lk:langchange", function () { L
+           K.i18n.apply(els.dialog); });
+      441 +    if (pending) { pending = false; open(); } // asked for bef
+          +ore it was ready (R-06)                                       
+      442    }
+      443 
+      443 -  LK.terminal = { init: init, open: open, commands: COMMANDS.c
+          -oncat(EGGS) };                                                
+      444 +  LK.terminal = { init: init, listenEarly: listenEarly, open: 
+          +open, commands: COMMANDS.concat(EGGS) };                      
+      445  })();
+
+⏺ Now main.js: the form starts right after the text is in, and the terminal
+  records early requests:
+
+⏺ Update(assets/js/main.js)
+  ⎿  Added 5 lines, removed 1 line
+      48        showPage();
+      49      }
+      50 
+      51 +    /* R-06: the form is cheap to start, so it works from the f
+         +irst paint (validation, length limits);                        
+      52 +     * the terminal is still built at idle time, but a click or
+         + ` before that is remembered. */                               
+      53 +    if (LK.contact) LK.contact.initAll(document);              
+      54 +    if (LK.terminal) LK.terminal.listenEarly();                
+      55 +                                                               
+      56      whenIdle(function () {
+      52 -      if (LK.contact) LK.contact.initAll(document);            
+      57        var printBtn = document.querySelector("[data-print]");
+      58        if (printBtn) printBtn.addEventListener("click", function
+           () { window.print(); });
+      59        /* LK terminal: header button + ` key (FR-11, AC-10). */
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ To be sure the new test can catch the bug, I'll run it against the previous
+  commit:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The old code fails all three cases and the new code passes them. Committing:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Commit 11, R-09 (your version):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'll also confirm the bigger line doesn't push the projects panel into the
+  overflow fallback at the smallest pinned size (900×620) or at 1280×800:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ At 900×620 all three languages fall back to the stacked layout. That's
+  allowed, but I need to know whether R-09 caused it, so I'll check the previous
+  commit:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ It falls back the same way before R-09, so that's existing behaviour (the
+  designed fallback), not a regression. Committing:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Commit 12, R-03 (your version). New error key
+  contact.form.errors.mailtoTooLong in all three languages, plus a length check
+  on the encoded mailto before it opens:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Now the form test: a short valid message opens mail, a 400-letter Cyrillic
+  message gets the error with focus on the message, and I'll measure the real
+  limits:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both checks pass. With a 1900-character cap, ru/kk messages top out around
+  265–290 Cyrillic characters, though the form allows 1000; I'll log this as
+  D-22 for you to decide on, and I'm committing R-03 next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Commit 13 starts by reproducing the bug in three scenarios (en/ru/kk): heavy
+  load then resizing down to 900×620, web fonts delayed 4 s, and WCAG
+  text-spacing injected after load. Each one checks for clipped text, meaning a
+  pinned panel whose scrollHeight exceeds clientHeight. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The test wasn't registered (it ran nothing). I'll register it, opt-in only:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Pinned mode clips text in short windows (up to 94 px in the kk projects panel)
+  on resize, though a fresh load falls back to stacked correctly. I'll re-run
+  the overflow check on ScrollTrigger refreshes and after web fonts load, so
+  setupPinned() falls back to stacked on its own. · summary
+
+⏺ Update(assets/js/journey.js)
+  ⎿  Added 4 lines, removed 1 line
+      420      setCoin(0);
+      421      els.road.addEventListener("wheel", onWheel, { passive: fal
+           se });
+      422 
+      423 -    /* Positions change on refresh (resize, language); re-meas
+          -ure and re-apply for the current x. */                        
+      423 +    /* Positions change on refresh (resize, language); re-meas
+          +ure and re-apply for the current x.                           
+      424 +     * A panel can also stop fitting after setup (window made 
+          +shorter, web fonts arriving late): then the                   
+      425 +     * page is rebuilt, and the check above switches to the st
+          +acked road instead of clipping text (R-04). */                
+      426      var onRefresh = function () {
+      427 +      if (panelsOverflow()) { refit(); return; }              
+      428        measureExtents();
+      429        updatePinned(visibleX());
+      430      };
+
+⏺ Update(assets/js/journey.js)
+  ⎿  Added 18 lines
+      473      };
+      474    }
+      475 
+      476 +  /* R-04: rebuild the modes on the same chapter (as after a l
+          +anguage change). setupPinned() then sees the                  
+      477 +   * overflow and builds the stacked road. Once per frame at m
+          +ost; the stacked road stays until the next                    
+      478 +   * media-query change or reload, even if the window grows ag
+          +ain. */                                                       
+      479 +  var refitQueued = false;                                    
+      480 +  function refit() {                                          
+      481 +    if (refitQueued) return;                                  
+      482 +    refitQueued = true;                                       
+      483 +    window.requestAnimationFrame(function () {                
+      484 +      refitQueued = false;                                    
+      485 +      if (state.mode !== "pinned" || !state.mm || !panelsOverf
+          +low()) return;                                                
+      486 +      var current = state.current;                            
+      487 +      state.mm.revert();                                      
+      488 +      build();                                                
+      489 +      window.ScrollTrigger.refresh();                         
+      490 +      goTo(current, { instant: true });                       
+      491 +    });                                                       
+      492 +  }                                                           
+      493 +                                                              
+      494    function setupStatic() {
+      495      state.mode = "static";
+      496      collectAll();
+
+⏺ Update(assets/js/journey.js)
+  ⎿  Added 7 lines
+      589      document.addEventListener("lk:langchange", onLangChange);
+      590      window.addEventListener("scroll", onScroll, { passive: tru
+           e });
+      591      window.addEventListener("resize", function () { measureHea
+           der(); onScroll(); });
+      592 +    /* Web fonts that arrive after pinned mode was built chang
+          +e text size: check the fit again (R-04). */                   
+      593 +    if (document.fonts && document.fonts.addEventListener) {  
+      594 +      document.fonts.addEventListener("loadingdone", function 
+          +() {                                                          
+      595 +        if (state.mode === "pinned" && panelsOverflow()) refit
+          +();                                                           
+      596 +        else if (state.mode === "pinned") window.ScrollTrigger
+          +.refresh();                                                   
+      597 +      });                                                     
+      598 +    }                                                         
+      599 
+      600      /* Initial #hash (e.g. ?lang=kk#projects): jump now, again
+            once the modes are built, and again after
+      601       * load when ScrollTrigger has measured everything. */
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All pass now. I'll check the details too: which mode each case ends in,
+  whether the chapter is kept, and console errors:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The pinned check is correct now that English fits at 1280×640, so my earlier
+  assertion was wrong. I still need to confirm whether a plain stacked-mode load
+  at #courses behaves the same way after the counter went from 4 to 9.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ The refit pushed the counter from 3/9 to 9/9 because ScrollTrigger.refresh()
+  runs the stacked catch-up while the window is still at the old pinned scroll
+  position. I'll scroll to the chapter before refreshing to fix it. · summary
+
+⏺ Update(assets/js/journey.js)
+  ⎿  Added 3 lines
+      486        var current = state.current;
+      487        state.mm.revert();
+      488        build();
+      489 +      /* Jump before the refresh: its catch-up collects every 
+          +course card above the current scroll                          
+      490 +       * position, and the old pinned position is far below th
+          +e chapter (it would count 9 / 9). */                          
+      491 +      goTo(current, { instant: true });                       
+      492        window.ScrollTrigger.refresh();
+      493        goTo(current, { instant: true });
+      494      });
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Still 9 / 9, so something else collects the cards. I'll trace which call sets
+  the counter by wrapping the element's textContent setter and recording stack
+  traces:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The trace pins the cause on card triggers firing onEnter inside build() while
+  the window is still at the old pinned position, so the jump has to happen
+  before that; after revert() the page is already stacked, so goTo gets the
+  stacked position right. · summary
+
+⏺ Update(assets/js/journey.js)
+  ⎿  Added 3 lines, removed 3 lines
+      485        if (state.mode !== "pinned" || !state.mm || !panelsOverf
+           low()) return;
+      486        var current = state.current;
+      487        state.mm.revert();
+      488 -      build();                                                
+      489 -      /* Jump before the refresh: its catch-up collects every 
+          -course card above the current scroll                          
+      490 -       * position, and the old pinned position is far below th
+          -e chapter (it would count 9 / 9). */                          
+      488 +      /* Jump in the stacked layout before building: new cours
+          +e-card triggers fire at once for every card                   
+      489 +       * above the scroll position, and the old pinned positio
+          +n is far below the chapter (9 / 9). */                        
+      490        goTo(current, { instant: true });
+      491 +      build();                                                
+      492        window.ScrollTrigger.refresh();
+      493        goTo(current, { instant: true });
+      494      });
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The cards still fire at y=7355. I need the stacked-layout position of #courses
+  to compare:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ At build time the window is still at y=7355, although stacked #courses sits at
+  2385, so the early goTo didn't move it. I'll add a temporary log to refit()
+  (removed again before the commit):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The early jump works now (4662 → 2324 before build()). The earlier trace said
+  y=7355, so there may be a second path. Full trace:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Console messages and the trace array don't share a clock, so I'll timestamp
+  both:
+
+  Searched for 1 pattern, ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ The scroll anchoring in build() moves the window to y=7355 during
+  setupPinned() and never moves back, so the card triggers land in the wrong
+  place. I'm fixing it by saving the scroll position and restoring it on
+  fallback, and removing the debug logs. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The count is fixed at 4 and 9 both before and after. I suspect a language
+  switch that changes the mode, such as en to kk at 1280×700, hits the same
+  mechanism, so I'm testing that next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ This existing defect also fails without my change (R-04), so I'm logging it as
+  D-23 for you to fix. I'll test a one-line reorder in onLangChange as an
+  option, then revert it. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ With the reorder, the count stays 3 / 9. It's restored now, so D-23 stays open
+  for you to decide. Full suite before committing R-04:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Everything passes. Before committing R-04 I'll add the defect entries to
+  testing.md. Here's the defect table format:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Let me review the final journey.js diff before committing:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both scroll fixes are needed: the early goTo in refit(), and the scroll
+  restore in setupPinned() for scroll anchoring. Committing R-04:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Last commit: the documentation. Row 8, the "Agentic review: decisions" table,
+  the 5-row outcome table, and D-22 / D-24 in testing.md.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'll replace the placeholder commit reference in D-23 with the real hash and
+  check the counts:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ A final full run through Apache, so the new headers apply to the finished
+  code. Then I'll stop both local servers:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I applied all 13 items, one commit each (14 commits including the docs), and
+  didn't push. After every commit, check-i18n, check-sizes and the headless
+  Chrome suite all passed. A final run of all 74 browser checks through a local
+  Apache, with the real .htaccess active, passed too.
+
+  What changed
+
+  ┌──────┬─────────┬─────────────────────────────────────────────────────────┐
+  │ Item │ Commit  │                         Change                          │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │      │         │ The terminal opens with the physical ` key (e.code).    │
+  │ R-01 │ 50c5d37 │ Shift is excluded, and typing in form fields is still   │
+  │      │         │ ignored.                                                │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-02 │ aabd6ad │ The terminal lang command also updates ?lang= in the    │
+  │      │         │ address, so a reload keeps the language.                │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-10 │ 1ff691b │ help lists itself, and projects prints the role.        │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-11 │ f019da7 │ The Russian privacy text now says «…виден GitHub-ник    │
+  │      │         │ владельца репозитория; разрешение на это получено.»     │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-13 │ 1dc56e6 │ content-privacy.md row 12, plus a second outdated line  │
+  │      │         │ in the false-claims risk row.                           │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-14 │ 835c9aa │ --muted is now #3A3342, and the contrast comments are   │
+  │      │         │ corrected.                                              │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-17 │ 916e31d │ .htaccess comment updated.                              │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │      │         │ The email in the no-JS message is a mailto link. It's   │
+  │ R-18 │ 4075988 │ cream on the blue bar, because the default burgundy     │
+  │      │         │ would be about 1.1:1.                                   │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-05 │ b7fe79f │ Your 3 headers only.                                    │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │      │         │ The form starts immediately. An early terminal button   │
+  │ R-06 │ 2a74d8f │ click or ` is remembered, and the terminal opens once   │
+  │      │         │ it's ready.                                             │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-09 │ 69257f5 │ Project context line is 16 px. AC-12 and D-13 now name  │
+  │      │         │ the terminal output as a UI element.                    │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-03 │ 7ac47c6 │ Over 1900 encoded characters, the form shows an error   │
+  │      │         │ on the message field and doesn't open the mail app.     │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ R-04 │ 634e45c │ Reproduced, so fixed (details below).                   │
+  ├──────┼─────────┼─────────────────────────────────────────────────────────┤
+  │ Docs │ 7daefa6 │ AI log row 8, the "Agentic review: decisions" table     │
+  │      │         │ (R-01…R-19), the 5-row outcome table, and D-22 to D-24. │
+  └──────┴─────────┴─────────────────────────────────────────────────────────┘
+
+  What git log showed for R-14: base.css got #4A4352 in the iteration-1 commit
+  (2 Dec, 19:40). Twenty minutes later, the Editorial Motion commit set
+  AGENTS.md to #3A3342, which is the value in the design reference. The CSS
+  never followed, so the code was the drift. Muted text on cream rises from
+  8.82:1 to 11.28:1. Four other comments also stated wrong ratios (for example
+  blue on cream is 10.4:1, not 10.6:1), and I corrected those too.
+
+  R-04 test results:
+  - Resizing into a shorter window that still uses the horizontal track clipped
+    text in 17 of 21 cases, up to 94 px in the kk projects panel.
+  - Late fonts clipped in 1 of 9 cases.
+  - WCAG text spacing didn't reproduce.
+
+  While fixing it I found a second problem: the browser's scroll anchoring moved
+  the page and jumped the course counter from 4 / 9 to 9 / 9. That's fixed in
+  the same commit and logged in D-23.
+
+  Content changes: I didn't change any facts. New UI strings: terminal.help.help
+  and contact.form.errors.mailtoTooLong, both in en, ru and kk. One Russian
+  privacy sentence was reworded (R-11).
+
+  R-03 error text — please check it
+
+  - kk: «Бұл хабарлама пошта қолданбасында ашылу үшін тым ұзын. Оны қысқартыңыз
+    немесе жоғарыдағы мекенжайды көшіріп, өз поштаңыздан жазыңыз.»
+  - ru: «Это сообщение слишком длинное, и почтовое приложение не сможет его
+    открыть. Сократите его или скопируйте адрес выше и напишите со своей почты.»
+
+  Two open defects for you to decide
+
+  - D-22: with the 1900-character limit, a Russian or Kazakh message can only be
+    about 265–290 characters before the error appears. That's because each
+    Cyrillic letter becomes 6 characters in the encoded link. The field still
+    allows 1000. English is effectively unaffected.
+  - D-24: this one already existed before the review. Switching to a language
+    that doesn't fit the horizontal track (for example en → kk at 1280×700)
+    jumps the counter to 9 / 9. A one-line fix brought the count back to 3 / 9
+    in testing, but I didn't apply it.
+
+  ACs covered: AC-03, AC-08, AC-09, AC-10, AC-11, AC-12, AC-13, AC-14, plus
+  FR-05, FR-09, FR-11, NFR-03, NFR-05 and NFR-08.
+
+  How you can check by hand
+
+  1. Switch your Mac to the Russian layout and press ё on the home page. The
+     terminal should open.
+  2. In the terminal, type lang ru, then reload. The page should stay in
+     Russian.
+  3. Paste a long Russian message (about 300 or more characters) into the form
+     and submit. You should see the error, with focus on the message field.
+  4. On desktop, open the journey in a tall window, then make the window short.
+     Text should never be cut off; the page switches to the stacked layout
+     instead.
+  5. After you upload, check the response headers at securityheaders.com.
+
+  The commits are already made. Suggested message for the transcript commit once
+  you've exported it: docs: AI transcript 10, agentic review session (prompt
+  09)
+
+❯ <ide_opened_file>The user opened the file
+  /Users/linakaldanova/Desktop/TSIS1/content/en.js in the IDE. This may or may
+  not be related to the current task.</ide_opened_file>
+❯ R-03 kk/ru texts: checked, correct.
+  D-24: apply your one-line fix, run the full suite, commit
+  ("fix: D-24 …"), update the D-24 row.
+  D-22: won't fix — mailto length is a limit of mail clients, the error
+  text already tells the visitor to copy the address; ~280 Cyrillic
+  characters is enough for a postcard message. Mark D-22 as
+  "Won't fix (Lina, 4 Dec 2026)" with that reason. Commit, don't push.
+
+⏺ I'll restart the local server, apply the D-24 fix, and run the full suite plus
+  the R-04/D-24 scenarios.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The full suite passes (72 checks; the 2 Apache-only checks are skipped on the
+  Python server). The R-04/D-24 scenarios are still running in the background,
+  and I'll wait for them before committing.
+
+⏺ Background command "Apply D-24 fix and run all checks" completed (exit code 0)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ All scenarios pass, including D-24, and a switch that stays pinned is covered
+  too. I'm adding the D-24 row and its commit next. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I applied the D-24 fix and marked D-22 as won't fix. Both are committed and
+  nothing is pushed. Before committing I ran check-i18n, check-sizes, the full
+  headless suite (72 checks) and all the R-04 scenarios, and everything passed.
+
+  - D-24 (37c02c7): I added the one line in journey.js: after a language switch,
+    the page now jumps to the current chapter before the layout is rebuilt.
+    - At 1280×700, switching en → kk keeps the counter at 3 / 9 (it used to jump
+      to 9 / 9), on the same chapter.
+    - Switching kk → en, back into the horizontal track, also keeps the chapter.
+    - I updated the D-24 row in docs/testing.md with the fix, the commit and
+      these results.
+  - D-22 (d71f145): the row now says "Won't fix (Lina, 4 Dec 2026)" with your
+    reason: the length limit belongs to mail clients, the error already tells
+    visitors to copy the address, and about 280 Cyrillic characters is enough
+    for a postcard. I also updated AI log row 8 to record both outcomes.
+
+  ACs covered: AC-07 and FR-09 (counter and journey). No content files changed.
+
+  To check by hand: in a 1280×700 window, open index.html?lang=en#courses and
+  scroll until a few course cards are collected. Then switch to ҚАЗ in the
+  terminal (lang kk). The counter should keep the same number, and the page
+  should stay on the Courses chapter.
+
+  The commit messages are already written. For your transcript export, use:
+  docs: AI transcript 10, agentic review session (prompt 09)
+
+❯ Please delete the temporary Chrome profiles and other temp files your
+  test scripts created outside the repo, and tell me how much space was
+  freed.
+
+⏺ I'll find what the test runs left behind before deleting anything.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The list has duplicates (the same folder found once with T// and once with
+  T/). Before deleting, I'll de-duplicate and confirm each one is a Chrome
+  profile created today by these runs:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 41 folders are my harness's leftover Chrome profiles, about 3.7 GB, plus
+  0.6 MB of scratch files, and I'm deleting them now while measuring free space
+  before and after. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I deleted the temp files: 3.61 GB was freed. Free space on the disk went from
+  9.37 GB to 12.99 GB.
+
+  - 41 temporary Chrome profiles (chr-* in your macOS temp folder,
+    /var/folders/…/T/), 3.7 GB together. All were created today, and none was in
+    use.
+  - The scratchpad test files: the local Apache config and logs, the copy of the
+    site Apache served, my backup copy of journey.js (the committed version is
+    in the repo), and saved test output. About 0.6 MB.
+
+  Nothing in the repo was touched, and no Chrome or Apache test process is still
+  running.
+
+  Still in the scratchpad: check.mjs, the test script itself (25 kB), so the
+  checks can be run again if needed. The scratchpad may be cleared on reboot, so
+  copy the script out if you want to keep it.
+
+  The script created a new profile on every run and never deleted it, which is
+  why 3.7 GB built up. Profiles like these may also have caused the full disk at
+  the start of the session. If you plan to keep using the script, I can make it
+  delete its profile when it finishes.
