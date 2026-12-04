@@ -45,6 +45,8 @@ There are no photographs, certificates or scanned documents on the site.
 | Team members' names, MoodFlix repository | Omitted | Other people's data; the repo contains student IDs |
 | AlmaPass repository link | Public (permission confirmed) | Owned by another account; the URL shows the owner's GitHub username, as the privacy page states |
 | DMU Kazakhstan grant competition: reached the 2nd round in 11th grade | Public | An achievement stated by Lina; no score, documents or result beyond the round are shown |
+| Volunteering at school with the Almaty Volunteers League (named as it was called then) | Public | An activity stated by Lina; only the organisation is named, no other people |
+| Planned course IT Project Management ("Next" step of the future path) | Public | A study plan stated by Lina; general level only, like the other plans |
 | Hobbies, favourite colours | Public | Personal but harmless; chosen by Lina |
 | Plans (master's in management, Italy) | Public | Required content; general level only |
 
