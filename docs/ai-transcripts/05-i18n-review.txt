@@ -1,0 +1,1075 @@
+
+❯ Review the multilingual experience against FR-02, AC-02, AC-03, AC-13 and the
+  TSIS rule that "untranslated or misleading text counts as an incomplete
+  requirement".
+
+  1. Search every HTML and JS file for hardcoded visible text (including
+  aria-label, alt, title, placeholder, validation messages and the terminal)
+  that bypasses content/*.js. List each one with file:line, then fix it. The
+  terminal command names stay in English on purpose (DD-08).
+  2. Check that <html lang>, <title>, the meta description and Open Graph text
+  change on every page in all 3 languages.
+  3. Compare en.js, ru.js and kk.js string by string. Report:
+     (a) meaning differences between languages, (b) awkward or unnatural
+  Russian or Kazakh, (c) terminology that's inconsistent (for example the same
+  course named two ways),
+     (d) Kazakh-specific letters written with Russian look-alikes (ә→а, қ→к,
+  ң→н, ө→о, ұ/ү→у, і→и). Note: the surname is «Калданова» with к in Kazakh too
+  — Lina confirmed this, so don't flag it.
+     Show me a table of suggestions. Don't change content files until I approve
+  each change. I'm the final reviewer of my own language versions.
+  4. Check that long Kazakh and Russian words don't overflow buttons or cards
+  at 360 px (hyphens: auto with the right lang, wrapping and so on).
+
+⏺ I'll start by surveying the files.
+
+  Read 3 files, listed 1 directory (ctrl+o to expand)
+
+⏺ Now the HTML pages.
+
+  Read 4 files (ctrl+o to expand)
+
+⏺ Now the JS files.
+
+  Read 7 files (ctrl+o to expand)
+
+⏺ Now let me check CSS for text in content:, hyphenation and wrapping rules,
+  plus requirements IDs.
+
+  Searched for 2 patterns, read 2 files, listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Let me scan kk.js for words with no Kazakh-specific letters, to catch
+  look-alike substitutions (ә→а, қ→к, etc.).
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+⏺ I have enough to write up the review. Writing the plan file with all findings.
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/pasted-content-id-04c3-review-deep-sifakis-o
+     f-973be9ca-26d4-4370-a8ca-720950e36ef7.md · /plan to edit
+     Multilingual review: FR-02, AC-02, AC-03, AC-13
+
+     Context
+
+     TSIS rule: "untranslated or misleading text counts as an incomplete
+     requirement". Lina asked for four things:
+     (1) an audit of hardcoded visible text, then a fix for each item found;
+     (2) a check of lang, title, description and OG on every page;
+     (3) a string-by-string kk/ru/en comparison as a table of suggestions, with
+     no content-file edits until she approves each row;
+     (4) an overflow check at 360 px.
+     I read every HTML, JS and CSS file plus all three content files. I also ran
+     two read-only scripts: one for mixed-script words and one for kk words
+     with no Kazakh-specific letters.
+
+     ---
+
+     1. Hardcoded visible text: findings
+
+     Overall, the code is clean. All visible text, aria-label, title, validation
+     messages and terminal output come from content/*.js.
+     - Checked and fine because they are decorative or language-neutral:
+       - (01) —  in index.html:78 (index.html#L78) and cv.html:68 (cv.html#L68),
+         (404) in 404.html:66 (404.html#L66), the LK monograms in the SVGs and
+         the badge, and ✓ ✦ → ↘ × ▶ ❚❚ >_. All of these are aria-hidden.
+       - The <noscript> text in all four HTML files is a deliberate verbatim
+         copy of ui.noscript (it has to work without JS). I compared it: it
+         matches all three content files exactly.
+       - The terminal prompt guest@lina:~$ and the command names are kept by
+         DD-08.
+     - None of the forms has a placeholder, and none of the pages has an alt
+       attribute or an <img>.
+
+     Real issues (code fixes):
+
+     #: C1
+     Where: terminal.js:317-325 (assets/js/terminal.js#L317-L325) (chips),
+       :92-95 (assets/js/terminal.js#L92-L95) (help <dt>), :202
+       (assets/js/terminal.js#L202) (Tab-completion list)
+     Problem: The English command names have no lang="en". On a kk or ru
+       page a screen reader reads "help" and "courses" with a Kazakh or
+       Russian voice (WCAG 3.1.2, Language of Parts).
+     Fix: Set lang="en" on chip buttons, help <dt> elements and the
+       completion line. Code only.
+     ────────────────────────────────────────
+     #: C2
+     Where: contact.js:37-42 (assets/js/contact.js#L37-L42)
+     Problem: The mailto body reuses the form labels, so Lina receives "Your
+       name: Ivan / Ваше имя: …". That's misleading text in the email.
+     Fix: Use new keys contact.form.mailName / mailEmail → needs content row
+       K1.
+     ────────────────────────────────────────
+     #: C3
+     Where: <nav class="site-nav"> in all 4 HTML files
+     Problem: This is one of 2–3 <nav> landmarks on each page and the only
+       one without a name, so it's announced as plain "navigation".
+     Fix: data-i18n-attr="aria-label:ui.mainNav" → needs content row K2.
+     ────────────────────────────────────────
+     #: C4
+     Where: Internal links (index.html, cv.html, privacy.html) in header,
+       footer, 404
+     Problem: AC-03 relies only on localStorage. If storage is blocked
+       (writeStorage swallows the error), the language resets on the next
+       page.
+     Fix: In i18n.js, append ?lang=<current> to same-site page links (same
+       pattern as updateSwitcher). No content change.
+     ────────────────────────────────────────
+     #: C5
+     Where: Unused keys hero.hello, hero.monogramLabel, ui.scrollHint,
+       ui.keyboardHint
+     Problem: These are dead strings (not a bug), but ui.keyboardHint would
+       make the ` shortcut and the arrow keys discoverable.
+     Fix: Your choice: either show ui.keyboardHint under the hero skip link,
+       or delete the four keys → row K3.
+
+     2. lang, title, meta and OG per page
+
+     i18n.js applyMeta() (i18n.js:102-114 (assets/js/i18n.js#L102-L114)) sets
+     <html lang>, <title> (by body[data-page]: journey, cv, privacy, notFound),
+     the meta description, og:title and og:description. Every page has
+     data-page, and every key exists in all three files, so this passes in code.
+     I'll confirm it at runtime (see Verification).
+     Known limits to note in the report (no fix proposed):
+     - Crawlers and social previews that don't run JS always see the English
+       static defaults. The only way around that would be separate static pages
+       per language, which is out of scope. I'll document it in docs/testing.md.
+     - All four pages share one description. The privacy and 404 pages describe
+       the whole site. That's optional row K4.
+     - No og:locale. That's optional and covered in K4.
+
+     3. String-by-string comparison: suggestions (NOTHING applied until you
+     approve a row)
+
+     Legend: (a) meaning, (b) unnatural, (c) inconsistent terms, (d) look-alike
+     letters.
+     (d) result: I found no Kazakh letters replaced by Russian look-alikes and
+     no mixed Latin/Cyrillic words in any file. I checked this with a script and
+     then by eye through all 160 kk words that have no Kazakh-specific letter.
+     The «Калданова» spelling is excluded, as you asked.
+
+     Row: T1
+     Key: future.text
+     Lang: kk
+     Now: «…— көбінесе Италияда»
+     Suggested: «…— мүмкін, Италияда»
+     Type / why: (a) көбінесе means "mostly/usually", not "most likely"
+     ────────────────────────────────────────
+     Row: T2
+     Key: journey.chapters[future].place
+     Lang: all
+     Now: Next stop: Italy / Следующая остановка: Италия / Келесі аялдама:
+       Италия
+     Suggested: add "probably": "Next stop: Italy?" or "Next stop: Italy
+       (probably)"
+     Type / why: (a) states as fact what future.text calls "most likely"
+     ────────────────────────────────────────
+     Row: T3
+     Key: activities.items[2].title+desc
+     Lang: en
+     Now: Math competitions
+     Suggested: Math olympiads (if true)
+     Type / why: (a) ru and kk say "олимпиады/олимпиадалар". Which word is
+       accurate?
+     ────────────────────────────────────────
+     Row: T4
+     Key: projects.items[almapass].desc
+     Lang: ru
+     Now: «Платформа мероприятий Алматы»
+     Suggested: «Платформа мероприятий в Алматы»
+     Type / why: (a) as written, it sounds like the city's official platform
+     ────────────────────────────────────────
+     Row: T5
+     Key: privacy.sections[1].text vs AlmaPass link
+     Lang: all
+     Now: "Members of my project teams are not named"
+     Suggested: either drop the link (TODO in render.js:204) or add "…except
+       the repository owner's GitHub username in the AlmaPass link"
+     Type / why: (a)/AC-13: the URL github.com/Noth1ngsnew/… shows a
+       teammate's handle
+     ────────────────────────────────────────
+     Row: T6
+     Key: meta.titles.journey
+     Lang: ru
+     Now: «студентка «Информационных систем» в КБТУ»
+     Suggested: «Лина Калданова — студентка КБТУ, «Информационные системы»»
+     Type / why: (b) genitive inside quotes is clumsy
+     ────────────────────────────────────────
+     Row: T7
+     Key: skills.title
+     Lang: ru
+     Now: «Открытые навыки»
+     Suggested: «Освоенные навыки» (or «Разблокированные навыки» to keep the
+       game tone)
+     Type / why: (a) «открытые» reads as "public/open"
+     ────────────────────────────────────────
+     Row: T8
+     Key: skills.title
+     Lang: kk
+     Now: «Ашылған дағдылар»
+     Suggested: «Меңгерілген дағдылар»
+     Type / why: (b) same issue as T7
+     ────────────────────────────────────────
+     Row: T9
+     Key: activities.title
+     Lang: ru
+     Now: «Достижения и активности»
+     Suggested: «Достижения и деятельность»
+     Type / why: (b) «активности» is an anglicism
+     ────────────────────────────────────────
+     Row: T10
+     Key: projects.items[moodflix].role
+     Lang: ru
+     Now: «Все трое участников команды вместе работали над всеми частями…»
+     Suggested: «Мы втроём вместе работали над всеми частями приложения.»
+     Type / why: (b) the "все… всеми" repetition
+     ────────────────────────────────────────
+     Row: T11
+     Key: projects.items[moodflix].context
+     Lang: kk
+     Now: «(3 адамдық команда)»
+     Suggested: «(үш адамнан тұратын команда)»
+     Type / why: (b)
+     ────────────────────────────────────────
+     Row: T12
+     Key: projects.items[almapass].desc
+     Lang: kk
+     Now: «адалдық деңгейлері»
+     Suggested: «лоялдылық деңгейлері»
+     Type / why: (b) адалдық means "honesty/faithfulness"
+     ────────────────────────────────────────
+     Row: T13
+     Key: projects.items[almapass].stack[3]
+     Lang: kk
+     Now: «Polygon тестнеті»
+     Suggested: «Polygon тестілік желісі»
+     Type / why: (b)/(c) slang; ru already says «тестовая сеть»
+     ────────────────────────────────────────
+     Row: T14
+     Key: contact.text, contact.form.success, privacy.sections[3].text
+     Lang: kk
+     Now: «поштаңыздың қосымшасы»
+     Suggested: «пошта қолданбаңыз»
+     Type / why: (b) the standard UI word for "app" is қолданба; қосымша
+       also means "attachment"
+     ────────────────────────────────────────
+     Row: T15
+     Key: contact.form.errors.nameTooLong
+     Lang: kk
+     Now: «Аты 80 таңбадан аспауы керек.»
+     Suggested: «Атыңыз 80 таңбадан аспауы керек.»
+     Type / why: (b)/(c) the other errors address the visitor as "your"
+     ────────────────────────────────────────
+     Row: T16
+     Key: hobbies.items[baking].title/desc
+     Lang: kk
+     Now: «Тоқаш пісіру» / «Тоқаш пісіргенді…»
+     Suggested: «Пісірме» / «Тәтті пісірме пісіргенді жақсы көремін.»
+     Type / why: (a) тоқаш is "buns" only; en/ru mean baking in general
+     ────────────────────────────────────────
+     Row: T17
+     Key: privacy.sections[1].text
+     Lang: kk
+     Now: «…студенттік ID-ім және ешқандай құжат.»
+     Suggested: «…студенттік ID-ім және құжаттарым.»
+     Type / why: (b) doesn't fit the list's grammar
+     ────────────────────────────────────────
+     Row: T18
+     Key: hero.intro, future.pathTitle vs course names
+     Lang: ru
+     Now: «IT» and «ИТ» both used
+     Suggested: pick one: «ИТ» everywhere (ИТ-аудит, ИТ-инфраструктура
+       already use it)
+     Type / why: (c)
+     ────────────────────────────────────────
+     Row: T19
+     Key: courses.next[0]
+     Lang: kk
+     Now: «Backend-фреймворк (Spring)»
+     Suggested: «Бэкенд-фреймворк (Spring)»
+     Type / why: (c) the Web Development description uses «бэкенді» in
+       Cyrillic
+     ────────────────────────────────────────
+     Row: T20
+     Key: future.path[2].when
+     Lang: kk
+     Now: «2027 көктемі»
+     Suggested: «2027 жылдың көктемі»
+     Type / why: (c) matches courses.nextTitle
+     ────────────────────────────────────────
+     Row: T21
+     Key: ui.navCv / ui.navPrivacy
+     Lang: ru
+     Now: «Классика» / «Приватность»
+     Suggested: keep (your D-10 decision), or change the titles to match.
+       FYI only.
+     Type / why: (c) the page titles say «Классический вид» /
+       «Конфиденциальность»
+     ────────────────────────────────────────
+     Row: T22
+     Key: meta.langShort
+     Lang: kk/ru/en
+     Now: ҚАЗ · RU · EN
+     Suggested: ҚАЗ · РУС · ENG, or KK · RU · EN
+     Type / why: (c) the scripts are mixed. Your call.
+     ────────────────────────────────────────
+     Row: T23
+     Key: education.labels.started + university.since
+     Lang: all
+     Now: "Started: Since 2024" / «Начало обучения: С 2024 года» / «Оқу
+       басталды: 2024 жылдан бастап»
+     Suggested: since → "2024"; kk label → «Оқуға түскен жылы»
+     Type / why: (b) label and value repeat each other
+     ────────────────────────────────────────
+     Row: T24
+     Key: ui.pauseMotion / ui.playMotion
+     Lang: ru, kk
+     Now: «Остановить/Запустить анимацию», «тоқтату/қосу»
+     Suggested: «Приостановить/Возобновить анимацию», «Анимацияны
+       кідірту/жалғастыру»
+     Type / why: (a) "stop/start" vs "pause/resume"
+     ────────────────────────────────────────
+     Row: T25
+     Key: ui.keyboardHint (unused)
+     Lang: kk
+     Now: «бағыттауыш пернелермен»
+     Suggested: «бағыт пернелерімен»
+     Type / why: (b) only matters if C5 shows the hint
+
+     New keys that the code fixes need (same keys in all 3 files):
+
+     Row: K1
+     Key: contact.form.mailName / mailEmail
+     en: Name / Email
+     ru: Имя / Email
+     kk: Аты / Email
+     ────────────────────────────────────────
+     Row: K2
+     Key: ui.mainNav
+     en: Site pages
+     ru: Страницы сайта
+     kk: Сайт беттері
+     ────────────────────────────────────────
+     Row: K3
+     Key: ui.keyboardHint: show it, or delete the 4 unused keys
+     en:
+     ru:
+     kk:
+     ────────────────────────────────────────
+     Row: K4 (optional)
+     Key: meta.descriptions.{journey,cv,privacy,notFound} + meta.ogLocale
+       (en_US / ru_RU / kk_KZ)
+     en: per-page text, drafted when you approve
+     ru:
+     kk:
+
+     4. Overflow at 360 px
+
+     - The CSS has no hyphens anywhere. body { overflow-wrap: break-word }
+       (base.css:120 (assets/css/base.css#L120)) prevents page overflow, but it
+       breaks words mid-letter with no hyphen.
+     - Likely overflow 1: the round hero CTA (journey.css:134-150
+       (assets/css/journey.css#L134-L150)). It's 120 px wide with 12 px padding,
+       so there's about 96 px for text. The ru word «путешествие» is about 100
+       px wide at 16 px bold, so the text spills past the circle edge as cream
+       text on a cream background.
+     - Likely overflow 2: the ru privacy <h1> «Заявление о конфиденциальности»
+       at 32 px. That word is about 328 px wide, which only just fits the 328 px
+       container or breaks mid-word.
+     - The other long words fit their boxes by estimate. These are kk
+       «Киберқауіпсіздік», «Суперқаһармандар», «Қазақстан-Британ» and ru
+       «Объектно-ориентированное», and the boxes are card h3, course cards,
+       panel titles inside the 292 px mobile road, buttons and tags. I'll
+       confirm with measurement.
+     - Hyphenation: hyphens: auto follows the <html lang> that i18n.js sets.
+       Chrome, Firefox and Safari have ru and en dictionaries but no browser has
+       a kk dictionary. For Kazakh the fallback stays overflow-wrap, and if
+       something still breaks badly, a soft hyphen () in that one word (a
+       content row).
+     - Fix (CSS only): in base.css, under @media (max-width: 599px), add
+       hyphens: auto to h1, h2, h3, h4, .btn, .card, .postcard legend and
+       -webkit-hyphens for Safari. Keep .hero__name and .cv-name at hyphens:
+       manual because the name must never be split. On .hero__cta, add hyphens:
+       auto; overflow-wrap: anywhere and a slightly smaller font size below 600
+       px.
+
+     ---
+
+     Implementation order
+
+     Phase A (on plan approval: code, CSS and docs only, no content-file text
+     changes)
+     1. assets/js/terminal.js: C1 (lang="en" on chips, help <dt>, completion
+        line).
+     2. assets/js/i18n.js: C4 (?lang= on internal page links, refreshed in
+        apply() / updateSwitcher()).
+     3. assets/css/base.css and assets/css/journey.css: section 4 hyphenation
+        and the CTA fix.
+     4. docs/testing.md: add defect rows D-11 (CTA/h1 overflow) and D-12
+        (terminal lang, mailto labels), and add a note on the OG limit to TC-02.
+
+     Phase B (only the rows you approve)
+     5. Edit content/en.js, ru.js and kk.js for the approved T and K rows,
+     keeping keys identical across all three.
+     6. Wire C2, C3 and C5 in contact.js and the 4 HTML files once K1, K2 and K3
+     are approved.
+     ➡️ When you answer this plan, list the rows you approve (for example "T1,
+     T4, T6–T12, K1, K2"), plus any wording changes. Rows you don't list stay
+     unchanged.
+
+     Verification
+
+     - A headless Chrome script in the scratchpad (Node 22 built-in WebSocket
+       and CDP, no packages, not committed) loads index, cv, privacy and 404 ×
+       ?lang=kk|ru|en at 360×740, 768 and 1280. It reports:
+       - html.lang, title, meta description, og:title and og:description against
+         the content files (task 2);
+       - every element where scrollWidth > clientWidth or that extends past the
+         viewport (task 4);
+       - visible text nodes on kk/ru pages that contain Latin words outside an
+         allowlist (brands, tech names, commands, email). That's an automated
+         "untranslated text" check.
+     - I'll take screenshots of the hero CTA and privacy h1 in ru and kk at 360
+       px, before and after.
+     - A quick key-parity check (a node one-liner) that the three files still
+       have identical keys after Phase B.
+     - Your manual checks:
+       - With VoiceOver in kk, open the terminal and hear the chips read in
+         English.
+       - Turn off localStorage (or use Safari private browsing), switch to ҚАЗ,
+         and click Classic view: it should stay in kk.
+       - Send a test postcard and check the email labels.
+     - The final report follows CLAUDE.md: what changed, the ACs covered (FR-02,
+       AC-02, AC-03, AC-13, plus WCAG 3.1.2 and NFR-01), how to verify, and a
+       commit message. No push.
+
+⏺ Plan approved, but no content rows were listed, so I'll do Phase A only (code,
+  CSS, docs) and leave all content files untouched. First I'll take a baseline
+  measurement in headless Chrome.
+
+  Made 1 scratchpad edit +57, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Meta, title, lang and OG checks pass on all 4 pages in 3 languages at 3
+  widths, with no horizontal scroll; the 768 px nav overflow is in an
+  intentionally scrolling list. The CTA's child spans hid it from my probe, so
+  I'm checking the screenshots next. · summary
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Both fit, but the CTA is very tight: «путешествие» runs right up to the edge
+  of the circle. I'll measure it exactly.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The Russian CTA text overflows its 96 px box at 106 px, and the privacy
+  heading fits with 3 px to spare. Next I'll fix the terminal language tags.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Next, C4: carry ?lang= on internal page links in i18n.js.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the CSS: hyphenation on narrow screens, plus room for the CTA text.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'll remove the now-duplicate padding line, then re-measure.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The numbers didn't change, which points to Chrome's cache. I'll clear it and
+  measure again.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The label-and-arrow break happens because the ↘ arrow sits in its own flex
+  column and takes up width. Wrapping the label and arrow in one inline box
+  should let the arrow wrap onto its own line and keep the word whole. · summary
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ Hyphenation breaks «Начать путе-» and «Start the jour-» mid-word, but the
+  whole CTA fits at 104 px, so I'm removing hyphens from it and keeping only
+  overflow-wrap: anywhere as a fallback. · summary
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ The CTA is clean in ru and kk, and every Kazakh letter renders. Next I'll
+  check the ru privacy h1 at 320 px and confirm C1 and C4 at runtime, including
+  the case where localStorage is blocked.
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ At 320 px the ru heading now breaks with a proper Russian hyphen
+  («конфиденциаль-ности») instead of a bare mid-word break. Last, the
+  docs/testing.md log.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Phase A is done: code, CSS and docs only. You approved the plan without
+  listing any rows, so I haven't changed content/*.js at all (the diff is
+  empty). The suggestions table (T1–T25, K1–K4) is in the plan file; reply with
+  the rows you want, for example "T1, T4, T6, K1, K2".
+
+  What I checked
+  - Hardcoded text (task 1): the code is clean. All visible text, aria-label,
+    title, validation messages and terminal output come from the content files.
+    The only text written directly in HTML or JS is decorative and hidden from
+    screen readers ((01) —, (404), LK, the arrows and symbols), plus the
+    <noscript> message, which matches all three content files word for word.
+  - Page metadata (task 2): I loaded all 4 pages in all 3 languages at 360, 768
+    and 1280 px in headless Chrome. <html lang>, <title>, the meta description,
+    og:title and og:description were correct every time. One limit: link
+    previews (crawlers that don't run JS) always show the English text. I wrote
+    that down in TC-02.
+  - Look-alike letters (task 3d): no Kazakh letter replaced by a Russian one,
+    and no word mixing Latin and Cyrillic letters, in any file. I checked this
+    with a script and then read through the remaining Kazakh words by eye.
+
+  What I fixed
+  1. Round "Start the journey" button (D-11). In Russian, «путешествие» measured
+     106 px in a 96 px space and ran into the edge of the circle at 360 px. Now
+     the label and arrow share one line box, and the button has slightly
+     smaller padding and text on phones. Result: ru is 100 px in a 104 px space,
+     and no word is split.
+  2. Long headings on phones (D-11). Headings, buttons and cards now break long
+     words with a proper hyphen, using the page language. At 320 px the Russian
+     privacy heading shows «конфиденциаль-ности». The name never splits.
+     Browsers have no Kazakh hyphenation dictionary, so Kazakh words still wrap
+     without a hyphen; none of them overflows.
+  3. Terminal (D-12). The command chips, the command names in help and the
+     Tab-completion list now have lang="en", so a screen reader on a kk or ru
+     page reads them with an English voice.
+  4. Language kept across pages (D-12). Links to the home, classic view and
+     privacy pages now carry ?lang=. I tested it with localStorage blocked:
+     going from index.html?lang=kk to the classic view stays in Kazakh. The
+     terminal's lang command updates these links too.
+
+  Still open: the email body still says "Your name: …" because the fix needs new
+  content keys (row K1). The same applies to the main-nav label (K2) and the
+  unused keys (K3). I haven't written tools/check-i18n.js; you didn't ask for it
+  this time.
+
+  Requirements covered: FR-02, AC-02 (verified at runtime), AC-03 (now works
+  without localStorage), WCAG 3.1.2 and NFR-01. AC-13 is only partly done: the
+  privacy page says no teammates are named, but the AlmaPass link shows the
+  repository owner's GitHub username. That's row T5, waiting for your decision.
+
+  How to verify
+  - Run python -m http.server 8000, set DevTools to 360 px, open ?lang=ru and
+    look at the round button.
+  - Open privacy.html?lang=ru at 320 px and check the heading.
+  - In a Safari private window, switch to ҚАЗ and click «Классикалық көрініс»:
+    the page should stay in Kazakh.
+  - With VoiceOver on a kk page, open the terminal and listen to the chips.
+
+  Suggested commit message
+  fix(i18n): hyphenation and hero CTA fit at 360 px, lang="en" on terminal
+  commands, ?lang= on page links (FR-02, AC-02, AC-03, D-11, D-12)
+
+❯ Please paste the full suggestions table (T1–T25 and K1–K4) here in the chat,
+  with the current text, the suggested text and the reason for each row.
+
+⏺ These are suggestions only. I haven't changed any content file, and only the
+  rows you approve will be applied. I've marked uncertain points: you're the
+  judge for Kazakh and Russian.
+
+  Types: (a) the meaning differs between languages, (b) awkward or unnatural
+  wording, (c) the same thing is named two ways.
+
+  Look-alike letters (d): I found none, so no row below covers them. No Kazakh
+  letter is replaced by a Russian look-alike, and no word mixes Latin and
+  Cyrillic letters. «Калданова» was excluded, as you asked.
+
+  T: wording in the existing keys
+
+  Row: T1
+  Key: future.text
+  Lang: kk
+  Current: «…— көбінесе Италияда»
+  Suggested: «…— мүмкін, Италияда»
+  Type: reason: (a) көбінесе means "mostly/usually", not "most likely" as in
+    en/ru
+  ────────────────────────────────────────
+  Row: T2
+  Key: journey.chapters (future) .place
+  Lang: all
+  Current: Next stop: Italy / Следующая остановка: Италия / Келесі аялдама:
+    Италия
+  Suggested: add doubt, e.g. "Next stop: Italy?" / «Следующая остановка:
+    Италия?» / «Келесі аялдама: Италия?»
+  Type: reason: (a) this states as fact what future.text calls "most likely"
+  ────────────────────────────────────────
+  Row: T3
+  Key: activities.items[2] title + desc
+  Lang: en
+  Current: Math competitions / "Took part in math competitions…"
+  Suggested: Math olympiads / "Took part in math olympiads…" (only if that's
+    accurate)
+  Type: reason: (a) ru and kk say олимпиады / олимпиадалар. Which word is
+    true?
+  ────────────────────────────────────────
+  Row: T4
+  Key: projects.items (almapass) .desc
+  Lang: ru
+  Current: «Платформа мероприятий Алматы: …»
+  Suggested: «Платформа мероприятий в Алматы: …»
+  Type: reason: (a) as written it sounds like the city's official platform
+  ────────────────────────────────────────
+  Row: T5
+  Key: privacy.sections[1].text + AlmaPass link
+  Lang: all
+  Current: "…Members of my project teams are not named."
+  Suggested: Either remove the AlmaPass link (the TODO in render.js:204), or
+    add "…except the repository owner's GitHub username in the AlmaPass link."
+    in all 3 languages
+  Type: reason: (a) AC-13: the link github.com/Noth1ngsnew/… shows a
+    teammate's handle, so the privacy page is inaccurate
+  ────────────────────────────────────────
+  Row: T6
+  Key: meta.titles.journey
+  Lang: ru
+  Current: «Лина Калданова — студентка «Информационных систем» в КБТУ»
+  Suggested: «Лина Калданова — студентка КБТУ, «Информационные системы»»
+  Type: reason: (b) genitive inside quotes is clumsy
+  ────────────────────────────────────────
+  Row: T7
+  Key: skills.title
+  Lang: ru
+  Current: «Открытые навыки»
+  Suggested: «Освоенные навыки» (or «Разблокированные навыки» to keep the game
+    tone)
+  Type: reason: (a) «открытые» reads as "public/open", not "unlocked"
+  ────────────────────────────────────────
+  Row: T8
+  Key: skills.title
+  Lang: kk
+  Current: «Ашылған дағдылар»
+  Suggested: «Меңгерілген дағдылар»
+  Type: reason: (b) same problem as T7
+  ────────────────────────────────────────
+  Row: T9
+  Key: activities.title
+  Lang: ru
+  Current: «Достижения и активности»
+  Suggested: «Достижения и деятельность»
+  Type: reason: (b) «активности» is an anglicism
+  ────────────────────────────────────────
+  Row: T10
+  Key: projects.items (moodflix) .role
+  Lang: ru
+  Current: «Все трое участников команды вместе работали над всеми частями
+    приложения.»
+  Suggested: «Мы втроём вместе работали над всеми частями приложения.»
+  Type: reason: (b) "все… всеми" repeats
+  ────────────────────────────────────────
+  Row: T11
+  Key: projects.items (moodflix) .context
+  Lang: kk
+  Current: «…командалық жоба (3 адамдық команда)»
+  Suggested: «…командалық жоба (үш адамнан тұратын команда)»
+  Type: reason: (b) more natural phrasing
+  ────────────────────────────────────────
+  Row: T12
+  Key: projects.items (almapass) .desc
+  Lang: kk
+  Current: «…жеңілдіктері бар адалдық деңгейлері»
+  Suggested: «…жеңілдіктері бар лоялдылық деңгейлері»
+  Type: reason: (b) адалдық means "honesty/faithfulness", not the marketing
+    sense of "loyalty"
+  ────────────────────────────────────────
+  Row: T13
+  Key: projects.items (almapass) .stack[3]
+  Lang: kk
+  Current: «Solidity (Polygon тестнеті)»
+  Suggested: «Solidity (Polygon тестілік желісі)»
+  Type: reason: (b)/(c) "тестнет" is slang; ru already says «тестовая сеть»
+  ────────────────────────────────────────
+  Row: T14
+  Key: contact.text, contact.form.success, privacy.sections[3].text
+  Lang: kk
+  Current: «поштаңыздың қосымшасы» (3 places)
+  Suggested: «пошта қолданбаңыз» / «пошта қолданбаңызды»
+  Type: reason: (b) the usual UI word for "app" is қолданба; қосымша also
+    means "attachment"
+  ────────────────────────────────────────
+  Row: T15
+  Key: contact.form.errors.nameTooLong
+  Lang: kk
+  Current: «Аты 80 таңбадан аспауы керек.»
+  Suggested: «Атыңыз 80 таңбадан аспауы керек.»
+  Type: reason: (b)/(c) the other errors address the visitor as "your"
+    (Атыңызды, Email-іңізді)
+  ────────────────────────────────────────
+  Row: T16
+  Key: hobbies.items (baking) title + desc
+  Lang: kk
+  Current: «Тоқаш пісіру» / «Тоқаш пісіргенді жақсы көремін.»
+  Suggested: «Пісірме» / «Тәтті пісірме пісіргенді жақсы көремін.»
+  Type: reason: (a) тоқаш means buns only; en/ru mean baking in general. I'm
+    not sure about the best Kazakh word, so please check
+  ────────────────────────────────────────
+  Row: T17
+  Key: privacy.sections[1].text
+  Lang: kk
+  Current: «…студенттік ID-ім және ешқандай құжат.»
+  Suggested: «…студенттік ID-ім және құжаттарым.»
+  Type: reason: (b) «ешқандай құжат» doesn't fit the grammar of the "my …"
+    list
+  ────────────────────────────────────────
+  Row: T18
+  Key: hero.intro, future.pathTitle
+  Lang: ru
+  Current: «…через IT в КБТУ…», «Мой путь между IT и бизнесом»
+  Suggested: «…через ИТ в КБТУ…», «Мой путь между ИТ и бизнесом»
+  Type: reason: (c) ru also uses «ИТ» (ИТ-аудит, ИТ-инфраструктура,
+    ИТ-проектами). Pick one; "IT" everywhere also works
+  ────────────────────────────────────────
+  Row: T19
+  Key: courses.next[0]
+  Lang: kk
+  Current: «Backend-фреймворк (Spring)»
+  Suggested: «Бэкенд-фреймворк (Spring)»
+  Type: reason: (c) the Web Development description uses «бэкенді» in Cyrillic
+  ────────────────────────────────────────
+  Row: T20
+  Key: future.path[2].when
+  Lang: kk
+  Current: «2027 көктемі»
+  Suggested: «2027 жылдың көктемі»
+  Type: reason: (c) matches courses.nextTitle («2027 жылдың көктемі»)
+  ────────────────────────────────────────
+  Row: T21
+  Key: ui.navCv / ui.navPrivacy
+  Lang: ru
+  Current: «Классика» / «Приватность»
+  Suggested: keep (your D-10 choice so the menu fits one row), or change the
+    page titles to match
+  Type: reason: (c) the page titles say «Классический вид» /
+    «Конфиденциальность». For information; no change needed
+  ────────────────────────────────────────
+  Row: T22
+  Key: meta.langShort
+  Lang: all
+  Current: ҚАЗ · RU · EN
+  Suggested: ҚАЗ · РУС · ENG or KK · RU · EN
+  Type: reason: (c) mixed scripts in the switcher. Your call
+  ────────────────────────────────────────
+  Row: T23
+  Key: education.labels.started + education.university.since
+  Lang: all
+  Current: "Started: Since 2024" / «Начало обучения: С 2024 года» / «Оқу
+    басталды: 2024 жылдан бастап»
+  Suggested: since → "2024" in all three; kk label → «Оқуға түскен жылы»
+  Type: reason: (b) the label and the value say the same thing twice
+  ────────────────────────────────────────
+  Row: T24
+  Key: ui.pauseMotion / ui.playMotion
+  Lang: ru, kk
+  Current: «Остановить анимацию» / «Запустить анимацию»; «Анимацияны тоқтату»
+    / «Анимацияны қосу»
+  Suggested: «Приостановить анимацию» / «Возобновить анимацию»; «Анимацияны
+    кідірту» / «Анимацияны жалғастыру»
+  Type: reason: (a) the button pauses and resumes; it doesn't stop and start
+  ────────────────────────────────────────
+  Row: T25
+  Key: ui.keyboardHint (currently not shown anywhere)
+  Lang: kk
+  Current: «…бағыттауыш пернелермен жылжыңыз…»
+  Suggested: «…бағыт пернелерімен жылжыңыз…»
+  Type: reason: (b) бағыт пернелері is the usual term. Only matters if K3
+    shows the hint
+
+  K: new keys (the same keys go into all 3 files)
+
+  Row: K1
+  Key: contact.form.mailName, contact.form.mailEmail
+  en: Name / Email
+  ru: Имя / Email
+  kk: Аты / Email
+  Why: The email you receive currently says "Your name: Ivan" because it
+    reuses the form labels. These labels are used in the email instead
+  ────────────────────────────────────────
+  Row: K2
+  Key: ui.mainNav
+  en: Site pages
+  ru: Страницы сайта
+  kk: Сайт беттері
+  Why: Gives the header menu an accessible name. It's the only <nav> on each
+    page without one
+  ────────────────────────────────────────
+  Row: K3
+  Key: ui.keyboardHint: show or delete
+  en: (existing text)
+  ru: (existing text)
+  kk: (existing text, or T25)
+  Why: Show: a small hint under "Skip the journey" makes the ` terminal key
+    and the arrow keys discoverable. **Delete:** removes the 4 unused keys
+    (hero.hello, hero.monogramLabel, ui.scrollHint, ui.keyboardHint)
+  ────────────────────────────────────────
+  Row: K4 (optional)
+  Key: meta.descriptions.{journey,cv,privacy,notFound} + meta.ogLocale
+  en: I'll draft the texts if you approve; locale en_US
+  ru: locale ru_RU
+  kk: locale kk_KZ
+  Why: Right now all 4 pages share one description, so the privacy and 404
+    pages describe the whole site
+
+  For T2, T3, T5, T21, T22 and K3, please also tell me which option you want.
+  For any other row, you can write your own wording instead of mine.
+
+❯ Here are my decisions on the suggestions table. Apply them to all three
+  content files, keep identical keys, then show me a short list of every
+  changed string.
+
+  ACCEPT as suggested: T1, T4, T7, T8, T9, T10, T11, T12, T13, T14, T15, T17,
+  T18 (use «ИТ» in ru), T19, T20, T23, T24, T25, K1, K2, K4.
+  For K4, draft the four descriptions in all three languages from existing
+  facts only, and list them in your summary so I can review them.
+
+  ACCEPT WITH MY WORDING:
+  - T6 ru title: «Лина Калданова — студентка программы «Информационные системы»
+  в КБТУ»
+  - T16 kk: title «Нан-тоқаш пісіру», desc «Нан-тоқаш пісіргенді жақсы
+  көремін.»
+  - T22: language switcher labels ҚАЗ · РУС · ENG. Check the header still fits
+  one row at 360 px in all three languages.
+  - K3: SHOW ui.keyboardHint (small hint under "Skip the journey", with the T25
+  kk wording) and DELETE the other unused keys (hero.hello,
+  hero.monogramLabel, ui.scrollHint) if nothing uses them.
+
+  REJECT: T2 (keep "Next stop: Italy"), T21 (keep the short ru menu labels).
+
+  T3 — it was both. Use:
+  - en: title "Math olympiads and competitions", desc "Took part in math
+  olympiads and competitions during my school years."
+  - ru: title «Математические олимпиады и конкурсы», desc «В школьные годы
+  участвовала в олимпиадах и конкурсах по математике.»
+  - kk: title «Математикалық олимпиадалар мен байқаулар», desc «Мектепте оқып
+  жүргенде математикадан олимпиадалар мен байқауларға қатыстым.»
+
+  T5 — the repository owner gave permission. Keep the AlmaPass link and change
+  privacy.sections[1].text:
+  - en: "…Members of my project teams are not named; the AlmaPass link shows
+  the repository owner's GitHub username, with their permission."
+  - ru: «…Участники моих проектных команд не названы; в ссылке на AlmaPass
+  виден GitHub-ник владельца репозитория — с его разрешения.»
+  - kk: «…Жоба командаларымның мүшелерінің аттары аталмайды; AlmaPass
+  сілтемесінде репозиторий иесінің GitHub атауы оның рұқсатымен көрсетілген.»
+    Remove the related TODO in render.js, and in docs/content-privacy.md record
+  "Permission from the AlmaPass repository owner: confirmed by Lina, 4 Dec
+  2026".
+
+  NEW ACHIEVEMENT — add it to activities.items as the second item (after the
+  school diploma), and add a row to docs/content-privacy.md (classification:
+  public):
+  - en: title "DMU Kazakhstan grant, 2nd round", desc "In 11th grade I advanced
+  to the second round of the bachelor's grant competition at De Montfort
+  University Kazakhstan (Almaty)."
+  - ru: title «Грант DMU Kazakhstan: 2-й тур», desc «В 11 классе прошла во
+  второй тур конкурса на грант на бакалавриат в De Montfort University
+  Kazakhstan (Алматы).»
+  - kk: title «DMU Kazakhstan гранты: 2-тур», desc «11-сыныпта De Montfort
+  University Kazakhstan (Алматы) бакалавриатына арналған грант конкурсының
+  екінші турына өттім.»
+    Make sure the new card fits in chapter 02 in the pinned track and in the
+  classic view, and that the terminal's activity output includes it.
+
+  Run your key-parity check and tell me how to verify.
+
+⏺ I'll apply your decisions. A few files outside content/ also need changes:
+  i18n.js (K4), contact.js (K1), the four HTML pages (K2, K4 and the hint),
+  render.js (remove the TODO), terminal.js (show activities) and
+  docs/content-privacy.md. I'll start by reading the remaining pieces.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ In the pinned track, a fourth activity card widens chapter 02 rather than
+  making it taller, since the cards sit in one row. I'll verify the pin holds,
+  then make the content edits file by file, checking that each original string
+  appears exactly once. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All edits matched exactly once. Next, the key-parity check, a scan for
+  leftover «IT» in ru, and confirmation that the deleted keys aren't referenced
+  anywhere.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Key parity is OK: 256 leaf keys in each file. The only empty strings are the
+  two intentional ones (MoodFlix has no link, AlmaPass needs no link note). Now
+  I'll update the code that uses the new keys.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the four HTML pages: per-page English default descriptions, og:locale, the
+  nav label, and the keyboard hint on the home page.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now docs/content-privacy.md.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The diff no longer shows the earlier Phase A files, so I'll check whether you
+  committed them.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Phase A is committed, so this diff contains only the new work. Next I'll
+  restart the test servers and run the full browser check.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 36 page, language and width combinations pass with nothing overflowing;
+  the targeted checks on the header, chapter pinning, classic view, terminal,
+  email and hint are next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All tests pass so far except one surprising hint on touch target 360, which is
+  probably because headless Chrome still reports a mouse. I'm rerunning that
+  check with touch emulated and then reviewing the screenshots. · summary
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ The touch hint is hidden as intended, and the DMU card shows the → cue in the
+  pinned track. The classic view leaves one card alone on its second row, so I'm
+  switching that section to 2 × 2 on tablet and desktop. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ All your decisions are applied across the three content files, and every check
+  passes. The two items to review are the K4 page descriptions I drafted
+  (listed below) and one terminal decision at the end.
+
+  Checks:
+  - Key parity: all three files have the same 256 keys. The only empty strings
+    are the two that are meant to be empty (MoodFlix has no link, AlmaPass needs
+    no link note).
+  - Page metadata: I loaded all 4 pages in all 3 languages at 360, 768 and 1280
+    px in headless Chrome. lang, title, the new per-page description, og:title,
+    og:description and og:locale were correct each time. No page scrolls
+    sideways.
+  - Header at 360 px: the menu fits one row on every page in all three
+    languages, and the header height is unchanged (109 px).
+  - New card in chapter 02: it appears second, after the diploma. It makes the
+    chapter wider, not taller, and the chapter stays pinned with no overflow at
+    1280×800, 1280×720 and 1440×900 in all 3 languages.
+  - Classic view: the card appears second. With 4 cards the 3-column grid left
+    one card alone, so I changed this section to 2 × 2 from 768 px up (cv.css).
+  - Terminal: there was no activities output before. The education command now
+    prints the achievements list, including the new grant, after the university.
+
+  Changed strings
+
+  Accepted as suggested
+  - T1 kk future.text: «көбінесе Италияда» → «мүмкін, Италияда»
+  - T4 ru AlmaPass desc: «Платформа мероприятий Алматы» → «…в Алматы»
+  - T7 ru skills.title: «Освоенные навыки»
+  - T8 kk skills.title: «Меңгерілген дағдылар»
+  - T9 ru activities.title: «Достижения и деятельность»
+  - T10 ru MoodFlix role: «Мы втроём вместе работали над всеми частями
+    приложения.»
+  - T11 kk MoodFlix context: «(үш адамнан тұратын команда)»
+  - T12 kk: «лоялдылық деңгейлері»
+  - T13 kk: «Solidity (Polygon тестілік желісі)»
+  - T14 kk, 3 places: «пошта қолданбаңыз ашылады» (contact text, success
+    message), «пошта қолданбаңызды ашады» (privacy page)
+  - T15 kk: «Атыңыз 80 таңбадан аспауы керек.»
+  - T17 kk privacy: «…студенттік ID-ім және құжаттарым.»
+  - T18 ru: «через ИТ в КБТУ», «Мой путь между ИТ и бизнесом»
+  - T19 kk: «Бэкенд-фреймворк (Spring)»
+  - T20 kk: «2027 жылдың көктемі»
+  - T23 since is now "2024" in all three languages; the kk label is «Оқуға
+    түскен жылы»
+  - T24 ru: «Приостановить / Возобновить анимацию»; kk: «Анимацияны кідірту /
+    жалғастыру»
+  - T25 kk: «…бағыт пернелерімен жылжыңыз…»
+
+  Your wording
+  - T3, T5: applied exactly as you wrote them in all three languages.
+  - T6 ru title: «Лина Калданова — студентка программы «Информационные системы»
+    в КБТУ»
+  - T16 kk: «Нан-тоқаш пісіру» / «Нан-тоқаш пісіргенді жақсы көремін.»
+  - T22: the switcher now shows ҚАЗ · РУС · ENG.
+  - New achievement: added as the second item in all three languages, as you
+    wrote it.
+
+  New keys
+  - K1 (labels in the email you receive): Name / Имя / Аты, and Email in all
+    three. The email now reads «Имя: Иван», not «Ваше имя».
+  - K2 (ui.mainNav): Site pages / Страницы сайта / Сайт беттері
+  - K3: the hint now shows under "Skip the journey", only on devices with a
+    mouse, since it's about keyboard keys. I deleted hero.hello,
+    hero.monogramLabel and ui.scrollHint; nothing used them.
+  - K4: meta.ogLocale is en_US / ru_RU / kk_KZ. meta.description became
+    meta.descriptions.{journey, cv, privacy, notFound}. journey keeps the old
+    text. These are the three I drafted, using only facts already on the site:
+
+  Page: cv
+  en: Classic view of Lina Kaldanova's profile: KBTU education, courses,
+    skills, team projects, activities and contacts on one printable page.
+  ru: Классический вид профиля Лины Калдановой: образование в КБТУ, курсы,
+    навыки, командные проекты, достижения и контакты на одной странице для
+    печати.
+  kk: Лина Калданова профилінің классикалық көрінісі: ҚБТУ-дегі білімі,
+    курстары, дағдылары, командалық жобалары, жетістіктері мен байланыстары —
+    басып шығаруға ыңғайлы бір бетте.
+  ────────────────────────────────────────
+  Page: privacy
+  en: What Lina Kaldanova's website shows and doesn't show, what it stores
+    (only your language choice), how the contact form works and how to ask for
+    removal.
+  ru: Что показано и чего нет на сайте Лины Калдановой, что он хранит (только
+    выбранный язык), как работает форма обратной связи и как попросить об
+    удалении.
+  kk: Лина Калданованың сайтында не көрсетіледі және не көрсетілмейді, сайт
+    нені сақтайды (тек таңдалған тілді), байланыс формасы қалай жұмыс істейді
+    және жоюды қалай сұрауға болады.
+  ────────────────────────────────────────
+  Page: notFound
+  en: This page doesn't exist on Lina Kaldanova's website. Go back to the
+    journey or open the classic view.
+  ru: Такой страницы нет на сайте Лины Калдановой. Вернитесь к путешествию или
+    откройте классический вид.
+  kk: Лина Калданованың сайтында мұндай бет жоқ. Саяхатқа оралыңыз немесе
+    классикалық көріністі ашыңыз.
+
+  Other files:
+  - The English text in each HTML page's <head> now matches these new
+    descriptions.
+  - I removed the AlmaPass TODO from render.js.
+  - docs/content-privacy.md records "Permission from the AlmaPass repository
+    owner: confirmed by Lina, 4 Dec 2026". It also has the new DMU row (public)
+    and updated notes on achievements and AlmaPass.
+
+  Decision for you: the terminal's help still describes education as "school and
+  university", but it now also prints achievements. Should I update that line
+  in all three languages?
+
+  Requirements covered: FR-02, AC-02, AC-03, AC-13 (the privacy statement is now
+  accurate about the AlmaPass link) and WCAG 2.4.1/1.3.1 (named nav).
+
+  How to verify:
+  1. Run python -m http.server 8000.
+  2. On every page, switch ҚАЗ / РУС / ENG at 360 px. The header should stay one
+     row, and the switcher should show ҚАЗ · РУС · ENG.
+  3. On the home page at 1280 px, go to chapter 02: the DMU card should be
+     second, with → showing more to the right.
+  4. Open cv.html#activities: the four cards should sit 2 × 2.
+  5. Open the terminal and type education: the achievements should print after
+     the university.
+  6. Send a test postcard in РУС: the email should start «Имя: …».
+  7. In DevTools → Elements, check that og:locale and the description change on
+     privacy.html?lang=kk.
+  8. Read the K4 table above.
+
+  Suggested commit message:
+  feat(i18n): apply Lina's language review, DMU grant achievement, per-page
+  descriptions, og:locale, nav label, keyboard hint (FR-02, AC-02, AC-03, AC-13)
