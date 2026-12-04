@@ -1,0 +1,1470 @@
+
+❯ Help me execute the test plan in docs/testing.md (T6). The site is now live
+  at https://lina-portfolio.freedev.app (InfinityFree, HTTPS works, the custom
+  404 works).
+
+  1. Write two dev-only Node scripts with no dependencies:
+     - tools/check-i18n.js: loads the 3 content files, compares their key
+  structure including array lengths, and reports missing or extra keys,
+  unexpected empty strings (allow the two intentional ones: MoodFlix link and
+  AlmaPass linkNote) and leftover TODO. Exits with code 1 on any problem.
+     - tools/check-sizes.js: walks the deployable files (*.html, .htaccess,
+  assets/, content/) and fails if any HTML/JS file is >= 1 MB, .htaccess >= 10
+  kB or any other file >= 10 MB. Prints the total size.
+  2. Run both scripts and grep -rn "innerHTML" assets/js, and show me the
+  output. Record them as A-01, A-02 and A-07 in docs/testing.md.
+  3. For TC-01 to TC-18, write the Result column for every test you actually
+  ran (local headless Chrome is fine; say "local" or "live" in Evidence). Leave
+  the ones you can't run (real phone, Safari, another person, HTTPS on the
+  live site) as "To do by Lina".
+  4. Give me a short step-by-step checklist for what I must do myself:
+  Lighthouse (mobile) on the live home page and cv.html, the W3C validator by
+  URL for all 4 pages, WAVE, the W3C link checker, a real phone, and the user
+  test with a classmate (TC section 3).
+     Don't mark anything as passed unless you actually ran it.
+
+  Listed 2 directories, ran 1 shell command (ctrl+o to expand)
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Plan is written; asking for your approval now.
+
+⏺ Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/pasted-content-id-6467-help-m-concurrent-owl
+     -of-ca401d69-a54c-4c41-8dcf-2ce25adcb7a3.md · /plan to edit
+     Plan: execute T6 test plan (docs/testing.md)
+
+     Context
+
+     The site is live at https://lina-portfolio.freedev.app. T6 needs filled-in
+     evidence: two dev-only check scripts (A-01, A-02), the innerHTML grep
+     (A-07), Results for TC-01…TC-18 that were actually run, and a checklist for
+     what only Lina can do. tools/ doesn't exist yet. Current state: the only
+     empty strings in content are projects.items[moodflix].link and
+     projects.items[almapass].linkNote (all 3 langs); no TODO strings; grep
+     innerHTML assets/js currently prints nothing.
+
+     1. New files (Node 22, no dependencies, not deployed)
+
+     tools/check-i18n.js
+     - Loads content/en.js, ru.js, kk.js with vm.runInNewContext in a sandbox {
+       window: {} }, reads window.SITE_CONTENT.<lang>.
+     - Walks en as reference and compares ru/kk recursively: missing keys, extra
+       keys, type mismatch (object/array/string), array length mismatch. Paths
+       printed like projects.items[1].linkNote.
+     - Empty/whitespace-only strings are errors, except the allow-list
+       identified by item id, not index: projects.items[id=moodflix].link,
+       projects.items[id=almapass].linkNote.
+     - Any string value containing TODO is an error; also scans the raw source
+       of each file for TODO (comments) and reports it.
+     - Prints a summary per language (key count, problems); process.exit(1) on
+       any problem.
+
+     tools/check-sizes.js
+     - Deployable set: root *.html, .htaccess, everything under assets/ and
+       content/ (recursive). Skips .DS_Store and lists skipped files.
+     - Limits: .html/.js ≥ 1 MB (1 048 576 B) fail; .htaccess ≥ 10 kB (10 240 B)
+       fail; anything else ≥ 10 MB fail.
+     - Prints each file with size, the largest files, and the total; notes
+       (warning only) if total > 2 MB. Exit 1 on any failure.
+
+     Header comment in each: purpose, how to run, "dev only, not uploaded".
+
+     2. Run and record
+
+     - node tools/check-i18n.js, node tools/check-sizes.js, grep -rn "innerHTML"
+       assets/js → show raw output to Lina, fill A-01, A-02, A-07 (Result +
+       Evidence: date, totals).
+
+     3. Run TC-01…TC-18
+
+     Method (same as previous transcripts): python3 -m http.server 8000 locally
+     + a throwaway headless Chrome script in the scratchpad
+     (/Applications/Google Chrome.app, Node built-in WebSocket + CDP, not
+     committed). Live checks: same script against the live URL, plus curl.
+
+     ┌─────┬────────────────────────────────────────────────┬─────────────┐
+     │ TC  │                 What I'll run                  │    Where    │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │ 01  │ 1280×720 and 360×740: name, role, intro,       │ local       │
+     │     │ switcher in first viewport (bounding rects)    │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ 4 pages × en→kk→ru: html lang, title, meta     │             │
+     │ 02  │ desc, og:title/desc, no node with en text left │ local       │
+     │     │  in kk/ru                                      │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │ 03  │ ru → cv.html → reload → privacy.html, check    │ local       │
+     │     │ <html lang>                                    │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ Screenshot Kazakh text + document.fonts.check  │ live (local │
+     │ 04  │ for Inter/Inter Tight with ӘҒҚҢӨҰҮҺІ; I view   │  fallback)  │
+     │     │ the screenshot                                 │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ Collect all same-site hrefs on 4 pages, fetch  │             │
+     │ 05  │ each = 200; click chapter nav buttons →        │ local       │
+     │     │ section in view                                │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │ 06  │ Click skip-journey link → cv.html, all         │ local       │
+     │     │ sections present                               │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │ 07  │ Emulate reduced motion: no pin spacer /        │ local       │
+     │     │ transforms, all 6 chapters visible             │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │ 08  │ Scroll through courses → counter text 9 / 9    │ local       │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ Projects: status/stack/role present; AlmaPass  │             │
+     │ 09  │ link has target=_blank + rel; MoodFlix note    │ local       │
+     │     │ shown (not clicking out to GitHub)             │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │ 10  │ Empty / abc / 5-char message: per-field errors │ local       │
+     │     │  in kk/ru/en, activeElement = first invalid    │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ Valid submit: intercept navigation, check      │             │
+     │ 11  │ generated mailto: (address, subject, body).    │ local       │
+     │     │ Partial: email app opening = Lina              │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │ 12  │ `, help, courses, lang kk, exit, Esc: focus,   │ local       │
+     │     │ output language, focus return                  │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ Scripted Tab through each page: every focused  │             │
+     │ 13  │ element has visible outline, skip link works,  │ local       │
+     │     │ Tab cycle returns to start (no trap). Partial: │             │
+     │     │  Lina still does a real keyboard pass          │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ 360/768/1280/1920: scrollWidth ≤ innerWidth    │             │
+     │ 14  │ (except track), min font size, tap targets ≥   │ local       │
+     │     │ 44 px. Real phone = Lina                       │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │ 15  │ Chrome only → result "Chrome: …; Firefox,      │ —           │
+     │     │ Edge, Safari iOS: To do by Lina"               │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ curl live /does-not-exist (status + custom     │ live +      │
+     │ 16  │ page); headless live 404 with saved language;  │ local       │
+     │     │ JS disabled (CDP) → noscript with email        │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ Left as To do by Lina (you listed it); I'll    │             │
+     │ 17  │ only note a curl -I http:// redirect result in │ live        │
+     │     │  Evidence if it works                          │             │
+     ├─────┼────────────────────────────────────────────────┼─────────────┤
+     │     │ Headless Chrome on live / : all responses 200, │             │
+     │ 18  │  no third-party hosts, total transfer < 1.5    │ live        │
+     │     │ MB. If InfinityFree's bot check blocks         │             │
+     │     │ headless Chrome → To do by Lina                │             │
+     └─────┴────────────────────────────────────────────────┴─────────────┘
+
+     Result wording: Pass, Fail, Partial, or To do by Lina; Evidence says
+     local/live, date 2026-12-04, viewport and lang. Nothing marked Pass unless
+     run. Any failure gets a D-13+ row in section 5 (description + cause), not
+     fixed without Lina's OK. Sections 4 and 6 left as they are (I'll mention
+     which could now be ticked).
+
+     4. Reply to Lina
+
+     Raw output of the three commands, a TC result summary, then a step-by-step
+     checklist: Lighthouse mobile (incognito, / and /cv.html, save HTML reports
+     to evidence/), W3C Nu by URL ×4 pages (incl. /does-not-exist), WAVE on 4
+     pages, W3C Link Checker (recursive), real phone (TC-01/04/14/17 on phone),
+     Safari/Firefox/Edge (TC-15), HTTPS padlock (TC-17), user test with a
+     classmate (section 3 tasks, timing, quotes). Ends with what changed, AC
+     IDs, how to verify, suggested commit message (test: i18n and size check
+     scripts, T6 results (NFR-06, NFR-07, A-01, A-02, A-07)). No push.
+
+     Verification
+
+     - Both scripts exit 0 on the current repo; temporarily feeding a broken
+       copy (in scratchpad, not the repo) confirms exit 1 for a missing key, an
+       extra empty string and a TODO.
+     - node tools/check-sizes.js total matches du of the deployable set.
+
+⏺ Plan approved. I'm writing the two check scripts first.
+
+⏺ Write(tools/check-i18n.js)
+  ⎿  Wrote 123 lines to tools/check-i18n.js
+       1 #!/usr/bin/env node
+       2 /* check-i18n.js — dev-only translation check (NFR-07, A-01). No
+         t uploaded to the host.
+       3  * Run: node tools/check-i18n.js
+       4  * Loads content/en.js, ru.js and kk.js, uses en as the referenc
+         e and reports:
+       5  *   - missing / extra keys, type mismatches and array length mi
+         smatches in ru and kk
+       6  *   - empty strings (except the two intentional ones listed in
+         ALLOWED_EMPTY)
+     … +117 lines (ctrl+o to expand)
+
+⏺ Write(tools/check-sizes.js)
+  ⎿  Wrote 74 lines to tools/check-sizes.js
+       1 #!/usr/bin/env node
+       2 /* check-sizes.js — dev-only file size check for InfinityFree (N
+         FR-06, A-02). Not uploaded to the host.
+       3  * Run: node tools/check-sizes.js
+       4  * Walks the deployable files (root *.html, .htaccess, assets/,
+         content/) and fails if:
+       5  *   - an .html or .js file is >= 1 MB (the host deletes it)
+       6  *   - .htaccess is >= 10 kB
+       7  *   - any other file is >= 10 MB
+       8  * Prints every file, the total size, and a warning if the total
+     … +67 lines (~2 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both scripts pass on the repo and the grep finds nothing. Next I'll simplify
+  one helper, then feed the i18n check a broken copy to confirm it fails.
+
+⏺ Update(tools/check-i18n.js)
+  ⎿  Added 1 line, removed 3 lines
+      42  // Is this empty string one of the allowed ones? parentPath is 
+          like "projects.items[0]".
+      43  function isAllowedEmpty(parentPath, parent, key) {
+      44    return ALLOWED_EMPTY.some(function (a) {
+      45 -    return parentPath.indexOf(a.list + "[") === 0 &&           
+      46 -      /^\S+\[\d+\]$/.test(parentPath) &&                       
+      47 -      parentPath.slice(0, parentPath.lastIndexOf("[")) === a.li
+         -st &&                                                          
+      45 +    return parentPath.replace(/\[\d+\]$/, "") === a.list && par
+         +entPath !== a.list &&                                          
+      46        parent && parent.id === a.id && key === a.key;
+      47    });
+      48  }
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The i18n checker catches a missing key, unexpected empty strings and TODOs,
+  and exits 1. Now I'm reading the page markup so I can write the headless
+  Chrome tests.
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Writing a throwaway headless-Chrome harness in the scratchpad (Node's built-in
+  WebSocket + DevTools protocol, no packages), and starting a local server.
+
+  Made 2 scratchpad edits +182, ran 3 shell commands (ctrl+o to expand)
+
+⏺ Everything in that batch passed. The only flag is a title="English" attribute
+  in kk/ru, which I'm checking now.
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Now TC-07 to TC-12: reduced motion, course counter, projects, form validation,
+  mailto and terminal.
+
+  Made 1 scratchpad edit +135, ran 1 shell command (ctrl+o to expand)
+
+⏺ TC-07, TC-10 and TC-12 passed, and the mailto console errors are just headless
+  Chrome lacking a mail app. I'm re-running the kk counter jump and the missing
+  new tab with slower scrolling and a real click. · summary
+
+  Made 1 scratchpad edit +30, ran 1 shell command (ctrl+o to expand)
+
+⏺ The counter rose by 1 at a time to 9/9 when I scrolled slowly, so the earlier
+  jump was from scrolling too fast. The click missed because scrollIntoView
+  can't reach a link inside the pinned track, so I'm scrolling the page until
+  the link is visible. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ TC-09 passed: a real click opens GitHub in a new tab and the page stays put.
+  Next, TC-13 (keyboard only) and TC-14 (responsive).
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ No horizontal scroll, all buttons and nav links are at least 44 px, and focus
+  rings are visible. Off-screen focus on cv/privacy is likely from my 60 ms
+  wait, so I'm re-checking with a longer one; the 14–15 px secondary labels I'll
+  log as a defect. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Smooth scrolling explains all but one case: at 360 px on the home page, the
+  focused AlmaPass link sits below the screen (top 885 in a 740 px viewport).
+  I'm tracking its position over time.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The link scrolls fully into view; the smooth scroll is just long (about 1,100
+  px over 700 ms), so it's not a defect. Next I'm running curl against the 404
+  page and the HTTP→HTTPS redirect on the live site. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ The server gave curl an empty reply. Retrying with a browser user-agent and
+  checking DNS, in case the host is blocking curl.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ With a browser user-agent the site answers (the host rejects curl's default
+  one). Re-running the live checks that way.
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ cd /private/tmp/claude-501/s/199746073842/scratchpad && UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"; U=https://lina-portfolio.freedev.app
+     for path in / /cv.html /privacy.html /does-not-exist /404.html; do curl -sS -m 20 -A…
+  ⎿  Blocked by auto mode
+     │ Auto mode: [Unauthorized Access]
+
+⏺ The browser request was blocked by the host's bot filter, so I'm not going
+  around it and the live parts of TC-04, TC-16, TC-17 and TC-18 are going to
+  Lina. I'll run local versions of those tests where they still tell us
+  something. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Fonts check out: Chrome renders the Kazakh text with the web fonts only, with
+  no system fallback. I'm looking at the glyph screenshot to confirm by eye.
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ All 18 Kazakh letters render correctly in Inter and Inter Tight. The counter
+  at 360 px jumped from 0 / 9 straight to 9 / 9, so I'm re-running that scroll
+  slowly to see how it actually climbs. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ At 360 px the counter also climbs one step at a time to 9/9 in all three
+  languages, so the first run's sampling was simply too fast. All runs are done,
+  and I'm now writing the results into docs/testing.md. · summary
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The no-JS message works, but the rest of the page is an empty shell with blank
+  language circles and a terminal button that does nothing, which I'm logging
+  as a minor open defect. I'm writing the results into the doc now. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Background command "Serve the site locally on port 8000" failed with exit code
+  144
+
+⏺ I wrote both check scripts, ran them and the grep, and recorded the results in
+  docs/testing.md. I couldn't run anything against the live site: it rejects
+  automated requests unless they pretend to be a browser, and the permission
+  check stopped me doing that. So every test I ran was local, in headless
+  Chrome, and anything that needs the live site is marked "To do by Lina".
+
+  1. Command output (A-01, A-02, A-07)
+
+  $ node tools/check-i18n.js
+  ✓ en: 256 values, OK (reference)
+  ✓ ru: 256 values, OK, same structure as en
+  ✓ kk: 256 values, OK, same structure as en
+  Allowed empty strings: projects.items[id=moodflix].link,
+  projects.items[id=almapass].linkNote
+  PASSED: kk, ru and en have identical keys, no unexpected empty strings, no
+  TODO      (exit 0)
+
+  $ node tools/check-sizes.js
+    … 30 files listed …  largest: gsap.min.js 71.6 kB, .htaccess 0.7 kB
+  Files: 30, total: 467.7 kB (478912 bytes)
+  PASSED: all HTML/JS < 1 MB, .htaccess < 10 kB, other files < 10 MB
+  (exit 0)
+
+  $ grep -rn "innerHTML" assets/js
+  (no output, exit 1 = no matches)
+
+  To check that tools/check-i18n.js really fails, I ran it on a broken copy of
+  the content files. It caught a missing key, an unexpected empty string and a
+  TODO, and exited with 1. I only tested tools/check-sizes.js on the real files,
+  so its fail path hasn't been tried.
+
+  2. Test results (TC-01 to TC-18)
+
+  Result: Pass
+  Tests: TC-01, 02, 03, 05, 06, 07, 08, 09, 10, 12, 13
+  ────────────────────────────────────────
+  Result: Partial
+  Tests: TC-04 (fonts fine locally; live site and phone not checked), TC-11
+    (correct mailto: link built; headless Chrome has no mail app), TC-14 (see
+    D-13), TC-16 (no-JS message and saved-language 404 work locally; live
+    /does-not-exist not checked), TC-18 (local: 22 requests, all 200, no
+    third-party, 436 kB)
+  ────────────────────────────────────────
+  Result: To do by Lina
+  Tests: TC-15 (Firefox, Edge, Safari), TC-17 (HTTPS)
+
+  TC-13 passed with simulated Tab key presses, not a person at a keyboard. Each
+  row's Evidence column says how it was run.
+
+  Two new open defects, not fixed:
+  - D-13: TC-14 expects text of at least 16 px. Body text is 16 px, but several
+    smaller labels are 14–15 px (nav on phones, tags, chapter nav, footer and so
+    on). You can either raise them to 16 px (the Russian nav already wraps at
+    360 px, see D-10) or reword the target as "body text ≥ 16 px". It's your
+    call.
+  - D-14: with JavaScript off, the message with your email shows correctly.
+    Below it the page is an empty shell: blank language circles and a terminal
+    button that does nothing. It's minor.
+
+  3. Your checklist
+
+  1. Lighthouse, mobile (A-04): open Chrome incognito →
+     https://lina-portfolio.freedev.app/ → DevTools → Lighthouse → Mobile, all
+     categories → Analyze. Do the same for /cv.html. Save each report as HTML
+     into evidence/ and write the 4 scores into A-04.
+  2. W3C validator (A-03): at https://validator.w3.org/nu/ use "Check by
+     address" for /, /cv.html, /privacy.html and /does-not-exist. Screenshot
+     each result.
+  3. WAVE (A-05): at https://wave.webaim.org check the same 4 URLs and note the
+     error count. If WAVE is also blocked by the host, use the axe DevTools
+     extension instead.
+  4. Link checker (A-06): at https://validator.w3.org/checklink check / with
+     "Check linked documents recursively" ticked. This also tests the GitHub and
+     LinkedIn links.
+  5. Live site checks (TC-16, 17, 18):
+     - Open /does-not-exist after choosing РУС: you should see the Russian 404
+       page.
+     - Open http://lina-portfolio.freedev.app: it should redirect to https://,
+       show the padlock, and the Console should have no mixed-content warnings.
+     - In DevTools → Network, with "Disable cache" ticked, reload: every file
+       should be 200, from your domain only, under 1.5 MB in total.
+  6. Real phone (TC-01, 04, 14): check the first screen, the Kazakh letters, and
+     that nothing scrolls sideways, in all 3 languages.
+  7. Other browsers (TC-15, plus TC-11): try Safari on an iPhone, then Firefox
+     and Edge. Send the form once to confirm your mail app opens with everything
+     filled in.
+  8. User test with a classmate (section 3): give them the 5 tasks without help.
+     Time each task, write down what they say, and fill in tester, date and
+     device.
+
+  What changed
+
+  - New files: tools/check-i18n.js and tools/check-sizes.js. They have no
+    dependencies, are dev-only and aren't uploaded to the host.
+  - docs/testing.md: Result and Evidence filled for TC-01 to TC-18, A-01, A-02
+    and A-07; D-13 and D-14 added. Sections 4 and 6 are untouched.
+  - evidence/: 3 local screenshots (TC-04 ×2, TC-16). This folder is outside the
+    deployed files.
+  - No content facts changed. The test scripts I used for the browser runs are
+    only in the scratchpad and aren't committed.
+
+  ACs with passing local evidence: AC-01, 03, 04, 05, 06, 07, 08, 10, 11. AC-02
+  and AC-09 need your live/phone checks.
+
+  How to verify: run node tools/check-i18n.js and node tools/check-sizes.js, and
+  read the diff of docs/testing.md.
+
+  Suggested commit message:
+  test: i18n and size check scripts, T6 results (NFR-06, NFR-07, A-01, A-02,
+  A-07)
+
+❯ Decisions: D-13 — keep the 14–15 px labels; change TC-14/AC-12 wording to
+  "body text ≥ 16 px, small UI labels ≥ 14 px" and mark D-13 as resolved by
+  requirement clarification. D-14 — hide the language switcher, pause and
+  terminal buttons when JavaScript is off (e.g. a no-js class removed by
+  i18n.js), so the no-JS page shows only the message.
+
+  I also ran the manual user test (section 3) on the LIVE site with a classmate
+  ("Classmate A") on an iPhone, Safari, 4 Dec 2026. All 5 tasks were
+  completed: found current courses, switched to Kazakh, opened AlmaPass on
+  GitHub, sent a postcard (Mail opened with "Name:" and "Email:" lines), opened
+  the terminal and ran help. Phone screenshots are in docs/evidence/. Please
+  fill in section 3, and update TC-01, TC-04, TC-08, TC-09, TC-11, TC-12, TC-14
+  and TC-16 (I opened /abc on the live site in РУС and got the Russian 404)
+  with "live" evidence. Also move your evidence/ folder into docs/evidence/ so
+  there's one folder.
+
+  Two more bugs found on the phone — add them and fix them:
+  - D-15: on mobile, the sticky "Courses collected: 9 / 9" pill sits on top of
+  the course cards and hides their text. It must not cover content.
+  - D-16: in the terminal on iPhone, after submitting a command the typed text
+  stays in the input; the next typed text is appended ("help. [name]"). The
+  input must be cleared after every command, including when submitted from the
+  iOS keyboard.
+
+⏺ I'll start by looking at the phone screenshots, since the live evidence should
+  only say what they actually show.
+
+  Read 6 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ The screenshots confirm your report, and the terminal one shows D-16 still has
+  "help" sitting in the input after the command ran. I'm reading the counter
+  pill, terminal input and header code next. · summary
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+⏺ The D-16 text likely comes from iOS predictive text committing a pending word
+  after submit, since the code already clears the input. I'm now checking the
+  requirement wording, the D-14 page headers, and how --header-h is set.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Making the fixes. D-14 first: a no-js class on <html> in all 4 pages, which
+  i18n.js removes as soon as it runs.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(assets/css/base.css)
+  ⎿  Added 4 lines
+      198  }
+      199  .noscript p { margin: 0 0 var(--space-2); }
+      200  .noscript p:last-child { margin: 0; }
+      201 +/* D-14: controls that only work with JS are hidden until i18n
+          +.js removes html.no-js. */                                    
+      202 +html.no-js .lang-switcher,                                    
+      203 +html.no-js .motion-btn,                                       
+      204 +html.no-js .terminal-btn { display: none; }                   
+      205 
+      206  /* ---------- Header ---------- */
+      207  .site-header {
+
+⏺ Update(assets/js/i18n.js)
+  ⎿  Added 3 lines
+      11    var DEFAULT_LANG = "en";
+      12    var LK = (window.LK = window.LK || {});
+      13 
+      14 +  /* JS runs: show the JS-only header controls (hidden by html.
+         +no-js in base.css, D-14). */                                   
+      15 +  document.documentElement.classList.remove("no-js");          
+      16 +                                                               
+      17    function isSupported(lang) {
+      18      return SUPPORTED.indexOf(lang) !== -1 && !!(window.SITE_CON
+          TENT && window.SITE_CONTENT[lang]);
+      19    }
+
+⏺ D-15: the counter pill stops being sticky, so it sits above the cards like
+  normal content. Each card's own stamp still shows when it's collected.
+
+⏺ Update(assets/css/journey.css)
+  ⎿  Added 3 lines, removed 3 lines
+      319  .card h3, .card h4 { color: var(--ink); letter-spacing: -0.01e
+           m; }
+      320 
+      321  /* ---------- Courses (AC-07) ---------- */
+      322 +/* Stacked layouts: the counter sits in the flow above the car
+          +ds. It was sticky, but then it covered the                    
+      323 + * card text on phones (D-15); each card's stamp still shows w
+          +hen it is collected. Pinned mode moves it                     
+      324 + * into the road HUD instead (.road__hud .collected). */      
+      325  .collected {
+      323 -  position: sticky;            /* stays in view while the cour
+          -se cards scroll past (stacked layout) */                      
+      324 -  top: calc(var(--header-h, 6rem) + var(--space-2));          
+      325 -  z-index: 3;                                                 
+      326    display: flex;
+      327    flex-wrap: wrap;
+      328    align-items: center;
+
+⏺ Now D-16 in the terminal: autocorrect off, and the input is cleared after
+  every command, including when the iOS keyboard puts the text back.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ If the visitor recalls a command with ↑ and then types, my prefix check would
+  strip the recalled text, so I'm resetting the guard on history recall and Tab
+  completion and skipping it for pastes. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Syntax is fine. Starting the local server to test all three fixes in headless
+  Chrome.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ All three fixes pass locally, and I'm checking the screenshots by eye next.
+  · summary
+
+  Read 2 files (ctrl+o to expand)
+⏺ The no-JS page now hides the three controls, but the hero button circle and LK
+  badge still render as empty shapes, so I'll flag that at the end. I'm
+  retaking the D-15 screenshot and comparing the 360 px Russian header against
+  the last commit. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The wrapped header is identical at the last commit, so my changes didn't cause
+  it. It's an older issue at 360 px and I'll log it separately. Checking the
+  retaken D-15 screenshots.
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ The counter now sits above the cards and covers nothing. Next, the docs: move
+  evidence/ into docs/evidence/, then update the requirement wording, section 3,
+  the TC rows and the defect log.
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Writing the doc updates now.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'm trimming section 3's "what happened" cells so they only state what you
+  reported and what the screenshots show. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ D-14, D-15 and D-16 are fixed and tested in headless Chrome. Section 3 and the
+  TC rows you listed are updated in docs/testing.md, and evidence/ is now part
+  of docs/evidence/. The fixes aren't deployed yet, so D-15 and D-16 still need
+  your re-test on the iPhone after upload.
+
+  Fixes
+
+  - D-15, counter pill covering cards: the pill was position: sticky, so the
+    cards scrolled underneath it. It's now a normal block above the course
+    cards, and each card's ✓ stamp still shows when it's collected. Desktop is
+    unchanged: the counter stays in the bar along the bottom there. At 360 and
+    768 px in kk/ru/en it covers nothing and still counts 0 → 9 / 9. Change is
+    in journey.css (assets/css/journey.css).
+    - The catch: on phones the counter now scrolls away with the page instead of
+      staying on screen. If you want it always visible, a box above the bottom
+      chapter nav with space reserved for it would also cover nothing, but it's
+      more work.
+  - D-16, terminal text not clearing: the code already cleared the input before
+    running the command. So the likely cause is iOS predictive text putting the
+    word back right after the submit. I couldn't test on iOS, so that's a
+    diagnosis from the code. In terminal.js (assets/js/terminal.js) the terminal
+    now:
+    - turns autocorrect off for the input;
+    - clears the input again once the keyboard has finished;
+    - removes the old command text if the keyboard re-inserts it, so "help.
+      [name]" becomes "[name]".
+
+    In Chrome I simulated the re-insert, and history (↑), Tab completion and
+    retyping a command still work.
+  - D-14, page without JS: <html class="no-js"> on all 4 pages. i18n.js
+    (assets/js/i18n.js) removes it as soon as it runs, and base.css
+    (assets/css/base.css) hides the language switcher, pause and terminal
+    buttons while it's there. Tested with JS off and on, on 4 pages at 360 and
+    1280 px.
+    - Not quite "only the message" yet: the empty hero button circle, the LK
+      badge and the outlined chapter numbers still show. One more CSS rule
+      hiding main and the footer when JS is off would leave only the message.
+      Say if you want it.
+
+  Docs
+
+  - D-13: marked resolved by clarifying the requirement. AC-12 in
+    requirements.md (docs/requirements.md) and the TC-14 expected result now say
+    "body text ≥ 16 px, small UI labels ≥ 14 px".
+  - Section 3: filled in, with 5 of 5 tasks, a table per task and your
+    screenshots. You didn't give times or quotes, so I left TODO(Lina) for
+    those.
+  - TC-01, 04, 08, 09, 11, 12, 14, 16: live evidence added, using only what you
+    reported or what the screenshots show. TC-11's Mail result is marked as
+    reported by you, since there's no screenshot. TC-08, TC-12 and TC-14 say
+    "phone re-test after deploy: Lina" because they depend on D-15 and D-16.
+  - TC-15: I also updated it to Partial, since Safari on iOS is now covered by
+    the user test. Firefox and Edge are still to do.
+  - New D-17, open: at 360 px the terminal button wraps onto a second header
+    row. It's the same on the last commit, so these fixes didn't cause it, and
+    it doesn't happen on your iPhone screenshots. It's your call whether to fix
+    it.
+  - Screenshots: the local no-JS one is renamed
+    TC-16-local-nojs-before-D-14.png, and two new after-fix screenshots for D-14
+    and D-15 are in docs/evidence/.
+
+  Checks: check-i18n and check-sizes both pass (469.6 kB total), and grep
+  innerHTML finds nothing. No content facts changed.
+
+  ACs covered: AC-07 and AC-12 (D-15, D-13), AC-10 and AC-11 (D-16), AC-14
+  (D-14).
+
+  How to verify: upload, then on the iPhone:
+  1. Scroll through Courses: the pill should never sit over a card.
+  2. In the terminal, type help, press Return, then type a name: the input
+     should start empty.
+  3. Turn JS off in desktop Chrome and open /: only the message and logo should
+     be in the header.
+
+  Suggested commits:
+  - fix(ui): counter pill no longer covers cards, terminal input cleared on iOS,
+    no-JS header (D-14, D-15, D-16, AC-07, AC-10, AC-14)
+  - test: user test results, live evidence, AC-12 clarification, evidence moved
+    to docs/evidence (D-13, D-17, AC-12)
+
+⏺ Background command "Serve the site locally on port 8000" failed with exit code
+  144
+
+⏺ That message only means the local preview server stopped. I shut it down
+  myself after testing, so nothing failed. The changes and test results above
+  are unaffected. To preview again, run python3 -m http.server 8000 in the
+  project folder.
+
+❯ Two tasks, in order. Show me a plan before task 2 and wait for my OK.
+
+  TASK 1 — commit the finished testing work
+  The D-13…D-16 work (testing.md section 3, TC rows, evidence move, no-js
+  class, D-15 pill, D-16 input clear) is done but uncommitted. Run
+  node tools/check-i18n.js and node tools/check-sizes.js, then make
+  meaningful commits (e.g. "fix: D-14 hide JS-only controls without JS",
+  "fix: D-15 …", "fix: D-16 …", "docs: user test results and live
+  evidence"). Do not push.
+
+  TASK 2 — raise Lighthouse Performance (mobile) from 76 to ≥ 85
+  Evidence: docs/evidence/A-04-lighthouse-home.html (local run, Python
+  http.server, no gzip). Diagnostics: main-thread work 2.1 s, 3 long tasks,
+  unused JS 52 KiB, minify JS 35 KiB, minify CSS 14 KiB, unused CSS 12 KiB.
+
+  1. First read the report JSON inside that HTML and list the metrics
+     (FCP, LCP, TBT, SI, CLS), the LCP element and the long tasks with
+     their scripts. Tell me which metric costs the most points.
+  2. Then propose fixes ranked by expected gain. Consider:
+     - load gsap + ScrollTrigger only when the pinned desktop mode is
+       actually used (not on mobile flow/static mode, not with reduced
+       motion), via a script element added from our own JS (CSP 'self'
+       still OK);
+     - split journey.js setup so the first paint doesn't wait for it;
+       run terminal/motion/contact init in requestIdleCallback (with a
+       setTimeout fallback);
+     - avoid forced layouts (reading sizes after writing styles) in the
+       setup loops;
+     - preload only the font file used by the LCP text, font-display swap;
+     - .htaccess: mod_deflate gzip for html/css/js/svg (InfinityFree may
+       ignore it: harmless);
+     - minification ONLY as a release step: tools/build-release.js that
+       writes minified copies into release/ for the zip, source files stay
+       readable, keep the GSAP and OFL license headers. No runtime
+       framework, no bundler in the site itself. Ask me before adding any
+       npm dependency.
+  3. Rules: no visual or behaviour change (pinned road, coin, counter,
+     terminal, reduced motion, classic view, kk/ru/en all keep working),
+     no innerHTML, AGENTS.md constraints still hold.
+  4. After the fixes: re-run Lighthouse mobile on index.html locally
+     (headless Chrome is fine), save as
+     docs/evidence/A-04-lighthouse-home-after.html, and also run cv.html →
+     docs/evidence/A-04-lighthouse-cv.html. Re-run TC-01, TC-08, TC-12,
+     TC-13 quickly at 360 and 1280.
+  5. Update docs/testing.md (A-04 row: before 76 → after N, what changed)
+     and add a decision row in docs/design.md if loading strategy changed.
+  6. Commit in meaningful steps ("perf: …", "test: …"). Do not push.
+
+  Do NOT fix D-17 in this step; just leave it open in the defects table.
+
+⏺ Starting Task 1: running both checks.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both pass. Committing in four steps: D-14, D-15, D-16, then the docs.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Task 1 is done: four commits, nothing pushed, and the working tree is clean.
+  For Task 2 I'm reading the Lighthouse report JSON inside your HTML.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ LCP is the biggest cost. This is Lighthouse 13, which renamed some audits, so
+  I'm looking up the new IDs for the LCP element and long tasks.
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ The report gives the key numbers. Before planning I need to know how GSAP is
+  used in each journey mode and in what order things start up.
+
+  Searched for 2 patterns, ran 1 shell command (ctrl+o to expand)
+
+⏺ Task 1 is done. Both checks passed (i18n: 256 values per language, sizes:
+  469.6 kB total), and I made 4 commits. Nothing is pushed:
+
+  f4b3c4f fix: D-14 hide JS-only controls without JS (no-js class removed by
+  i18n.js) (AC-14)
+  14f8bfd fix: D-15 courses counter pill no longer sticky on stacked layouts, so
+  it never covers cards (AC-07, AC-12)
+  5ccbe1e fix: D-16 terminal input cleared after every command, incl. iOS
+  predictive text re-insert (AC-10, AC-11)
+  9f6217c docs: user test results, live evidence, AC-12 clarification, evidence
+  moved to docs/evidence (D-13, D-17, AC-12)
+
+  Task 2, step 1: what the report says
+
+  Lighthouse 13.5 ran in mobile mode (simulated slow 4G, CPU slowed 4×) on
+  localhost:8000/ with the page in Russian.
+
+  ┌─────────────┬────────┬───────┬──────────────────────────────────────┐
+  │   Metric    │ Value  │ Score │ Points lost (≈ weight × (1 − score)) │
+  ├─────────────┼────────┼───────┼──────────────────────────────────────┤
+  │ LCP         │ 4.1 s  │ 0.47  │ ≈ 13.3                               │
+  ├─────────────┼────────┼───────┼──────────────────────────────────────┤
+  │ FCP         │ 3.1 s  │ 0.46  │ ≈ 5.4                                │
+  ├─────────────┼────────┼───────┼──────────────────────────────────────┤
+  │ TBT         │ 240 ms │ 0.85  │ ≈ 4.5                                │
+  ├─────────────┼────────┼───────┼──────────────────────────────────────┤
+  │ Speed Index │ 3.1 s  │ 0.93  │ ≈ 0.7                                │
+  ├─────────────┼────────┼───────┼──────────────────────────────────────┤
+  │ CLS         │ 0      │ 1     │ 0                                    │
+  └─────────────┴────────┴───────┴──────────────────────────────────────┘
+
+  - LCP element: the intro paragraph under your name (section#start …
+    p.hero__intro, the Russian intro text). The server answers in 13 ms; the
+    rest of the measured delay (547 ms) is waiting to render that text.
+  - Long tasks: main.js 247 ms (startup: render + journey setup),
+    ScrollTrigger.min.js 91 ms and 53 ms.
+  - CPU per script: ScrollTrigger 943 ms, main.js 483 ms, gsap 215 ms.
+    Main-thread time is 2.1 s in total, of which 0.9 s is style and layout.
+
+  LCP costs the most points. The main reason: all visible text is put in by
+  JavaScript, and main.js only runs after every defer script has downloaded.
+  That's about 290 KB, and GSAP + ScrollTrigger alone are 118 KB of it. So the
+  first text paint waits for GSAP. FCP has the same cause.
+
+  Important: on mobile the page uses the flow mode, and flow mode also uses GSAP
+  today (coin moving down the road, the card counter). So "load GSAP only for
+  the pinned desktop mode" means rewriting flow mode in plain JS.
+
+  Step 2: plan, ranked by expected gain
+
+  #: 1
+  Change: GSAP only when needed. Remove the two <script> tags. A small
+    LK.loadGsap() adds them from our own JS, which CSP 'self' allows.
+    ScrollTrigger loads only in pinned mode; GSAP core also loads where the
+    cursor and magnetic effects are possible (fine pointer + motion). Flow
+    mode is rewritten without GSAP and keeps the same behaviour: coin position
+    and rolling from the road's progress, with smoothing like the current
+    scrub; cards counted at 85 % of the screen with IntersectionObserver; the
+    "passed the courses chapter" safety net and catch-up on reload. Static and
+    reduced-motion modes need no GSAP. Mode changes (resize, rotation) use
+    matchMedia listeners. In pinned mode html.is-pinned is set right away, so
+    the desktop layout doesn't jump while GSAP loads; if GSAP fails, it falls
+    back to static as today.
+  Files: journey.js, motion.js, main.js, index.html
+  Expected effect (mobile): Biggest: −118 KB before the first text, −1.1 s
+    CPU. LCP and FCP about −0.6 s each, TBT mostly gone
+  ────────────────────────────────────────
+  #: 2
+  Change: Split startup. main.js renders text first. Journey setup runs in the
+    next task; terminal, contact form and motion setup run in
+    requestIdleCallback, with a setTimeout fallback.
+  Files: main.js
+  Expected effect (mobile): TBT: one 247 ms task becomes several short ones
+  ────────────────────────────────────────
+  #: 3
+  Change: Avoid forced layouts. In measureHeader and the setup loops, read
+    sizes first and write styles after; drop unneeded measuring at startup.
+  Files: journey.js
+  Expected effect (mobile): Small TBT gain
+  ────────────────────────────────────────
+  #: 4
+  Change: Lazy terminal.css. terminal.js adds the stylesheet when it builds
+    the dialog, so it no longer blocks the first paint.
+  Files: terminal.js, 4 HTML files
+  Expected effect (mobile): Small FCP gain (−5.5 KB blocking)
+  ────────────────────────────────────────
+  #: 5
+  Change: gzip in .htaccess. mod_deflate for html/css/js/svg inside
+    <IfModule>, so it's harmless if InfinityFree ignores it.
+  Files: .htaccess
+  Expected effect (mobile): Live site only (Python's local server never
+    compresses)
+  ────────────────────────────────────────
+  #: 6
+  Change: tools/build-release.js. Writes minified copies into release/ for the
+    zip; source files stay as they are. Licence headers in GSAP and the OFL
+    files are kept.
+  Files: new tool
+  Expected effect (mobile): Live / zip only; no effect on the local score
+  ────────────────────────────────────────
+  #: —
+  Change: Font preload: I suggest skipping it. font-display: swap is already
+    on all 5 fonts, and Lighthouse reports no font issue. Which file the intro
+    text needs depends on the language, which is only known in JS, so a static
+    preload would often fetch the wrong file.
+  Files: —
+  Expected effect (mobile): ≈ 0
+  ────────────────────────────────────────
+  #: opt.
+  Change: Load only the current language's content file (others on demand for
+    the terminal's lang). You didn't list this. It saves about 33 KB before
+    the first text, but lang kk in the terminal would have to wait for a
+    download. I suggest skipping it unless 1–4 fall short of 85.
+  Files: i18n.js, terminal.js
+  Expected effect (mobile): −0.15 s LCP
+
+  My estimate: 1 + 2 should take Performance from 76 to about 85–90. I'll
+  measure after each step, not guess.
+
+  Steps 4–6 after your OK:
+  - Re-run: Lighthouse mobile on index.html and cv.html, saved as the two report
+    files you named.
+  - Re-test: TC-01, 08, 12 and 13 at 360 and 1280 px, plus reduced motion, a
+    kk/ru/en switch, and the pinned road and coin on desktop.
+  - Docs: A-04 row updated (76 → N, what changed). A new DD-09 in design.md for
+    "GSAP loaded on demand, flow mode without GSAP".
+  - Commits: perf commits per step, then one test commit. No push, and D-17
+    stays open.
+
+  One decision for you, on minification in step 6:
+  - (a) My recommendation: no new dependency. A small Node script compresses the
+    CSS, and for our own JS removes only comments and indentation, which is
+    safe without a real parser. It saves about 60 % of the 35 KiB. The minified
+    copies are re-tested in headless Chrome.
+  - (b) Add terser as a dev-only npm dependency. Proper JS minification, but
+    it's a package you'd have to approve and document.
+
+  Do you approve the plan, and should minification be (a) or (b)?
+
+❯ Approved with one correction to step 1. Minification: (a), no new dependency.
+
+  Step 1, revised — do it in two stages and measure between them:
+  1a. Keep GSAP in every mode and keep flow mode's code as it is. Only change
+      when GSAP loads: remove the two <script> tags, render all text first,
+      then inject gsap.min.js and ScrollTrigger.min.js from our JS after the
+      first paint (gsap first, ScrollTrigger in its onload, so order is
+      guaranteed), and run journey setup when both are loaded. Keep
+      html.is-pinned set right away so the desktop layout doesn't jump,
+      and keep the static fallback if loading fails.
+      Do not load GSAP at all with reduced motion / static mode.
+  1b. ONLY if Performance is still < 85 after 1a + 2 + 3 + 4: stop and show
+      me the numbers before rewriting flow mode without GSAP. Don't start
+      1b on your own.
+
+  Steps 2, 3, 4, 5, 6: approved as proposed.
+  Font preload: agree, skip it (write the reason in DD-09).
+  Optional per-language content loading: skip.
+
+  Measure Lighthouse mobile after 1a and after each further step, and put
+  the series (76 → … → N) in the A-04 row. Commit per step, don't push,
+  D-17 stays open.
+
+⏺ Plan approved: 1a, then 2–6, measuring after each step. First I need a way to
+  run Lighthouse from the command line, so I'm checking what's installed.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ No Lighthouse CLI is available and Chrome's built-in version won't run
+  headless, so I'll commit the code steps one at a time and measure each. I'm
+  reading the remaining forced-reflow list and motion.js startup first.
+  · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Most of journey.js can load before GSAP, since only build() and the
+  pinned/flow setup need it. I'm checking that motion.js's has-reveal init won't
+  make headings flash if it moves after GSAP loads. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Reveals use IntersectionObserver plus CSS, not GSAP, so they can start at boot
+  as before. Only the cursor follower and magnetic buttons need GSAP, and those
+  start once it has loaded. Writing 1a now.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ 1a is written. I'm testing it in headless Chrome: modes at 1280, 360 and
+  reduced motion, the counter, deep links, a language switch, which scripts get
+  requested, and console errors.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Most of the build works, but the 360 px scroll loop leaves the counter at 0 /
+  9 with the coin stuck, and runtime reduced-motion toggling doesn't start GSAP.
+  I'm re-running that loop against the last commit to check whether the 360 px
+  failure comes from my change or from the test. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Flow mode matches across old and new code in every combination I tried, so the
+  earlier 0/9 was a test artefact that I'll recheck in the full regression.
+  Next I'm comparing the reduced-motion switch between old and new code.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Both versions switch to pinned when reduced motion is turned off at runtime,
+  so that t12 failure was also an artefact. Committing 1a.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'm splitting startup so text, is-pinned and reveals stay in the first task,
+  with header/nav measurement moved after first paint (deep links still jump
+  before it) and the contact form, terminal and print button deferred to
+  requestIdleCallback. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · I have no Lighthouse CLI here (Chrome's built-in Lighthouse can't be run
+     headless). How should I measure Lighthouse mobile after each step (1a, 2,
+     3, 4)? → npx lighthouse (Recommended)
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+❯ Before any perf change, measure the current commit with the same npx
+  method (3 runs, median) as the baseline. Keep my DevTools 76 in the A-04
+  row as a separate note.
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/pasted-content-id-6467-help-m-concurrent-owl
+     -of-ca401d69-a54c-4c41-8dcf-2ce25adcb7a3.md · /plan to edit
+     Plan: Lighthouse mobile Performance 76 → ≥ 85 (A-04), remaining steps
+
+     Context
+
+     Lina's Lighthouse mobile run on index.html scored 76. LCP 4.1 s costs the
+     most (≈13 points), then FCP 3.1 s and TBT 240 ms. The cause: all text is
+     rendered by JS in main.js, which waited for every defer script, including
+     GSAP + ScrollTrigger (118 KB). Lina approved: 1a (GSAP loaded after first
+     paint), then steps 2–6; 1b (flow mode without GSAP) only after showing her
+     numbers if the score stays < 85. Minification is option (a), no dependency.
+     No font preload; the reason goes in DD-09. No per-language loading. D-17
+     stays open. Commit per step, no push.
+
+     Done so far
+
+     - Task 1: four commits (D-14, D-15, D-16, docs).
+     - 1a, committed 7db3539: GSAP tags removed from index.html. journey.js has
+       loadGsap() (gsap first, ScrollTrigger in its onload), afterPaint() and
+       startMotion(); html.is-pinned is set at once; static fallback on failure;
+       no GSAP with reduced motion (loaded if that setting turns off later).
+       motion.js starts cursor and magnets on lk:gsapready. Tested at 1280/360
+       in pinned, flow and reduced modes, deep links, terminal lang kk, GSAP
+       blocked, reduced→motion at runtime. No console errors.
+     - Step 2, written, not yet tested or committed: main.js runs contact, print
+       and terminal in whenIdle() (requestIdleCallback with setTimeout
+       fallback). journey.js init measures the header/nav and runs
+       updateActive() after the first paint, except on a #hash deep link (still
+       before the first paint).
+
+     Remaining steps
+
+     1. Step 2: re-run the regression harness (scratchpad t12.js, t5.js TC-13
+        part, terminal check), then commit perf: …startup split….
+     2. Step 3, forced layouts: measureHeader() in assets/js/journey.js reads
+        offsetHeight and the nav rect first, then writes both custom properties.
+        Check setupPinned/setupFlow for read-after-write in loops. Test, then
+        commit.
+     3. Step 4, lazy terminal.css: remove the <link> from the 4 HTML pages;
+        terminal.js build() appends <link rel="stylesheet"
+        href="assets/css/terminal.css"> (path works from every page). Check the
+        dialog never shows unstyled: append in init() at idle, before it can
+        open. Test, then commit.
+     4. Baseline first (Lina, mid-task): before any perf result counts, measure
+        9f6217c (the last commit before any perf change) with the same npx
+        method, 3 runs, median. That's the start of the series. Lina's DevTools
+        76 stays in the A-04 row as a separate note, because it was measured
+        another way.
+        Measure with npx lighthouse@13.5.0 (Lina approved; npm cache only,
+        nothing added to the repo), using the installed Chrome. Mobile preset,
+        local python3 -m http.server, same as her run. Check out each commit
+        (7db3539 1a, step 2, step 3, step 4) into a scratchpad copy; run 3× each
+        and take the median. If the final score is < 85: stop and show Lina the
+        series (1b needs her OK).
+     5. Step 5, .htaccess: <IfModule mod_deflate.c> AddOutputFilterByType
+        DEFLATE for text/html, text/css, application/javascript, image/svg+xml.
+        Keep it under 10 kB. Commit.
+     6. Step 6, tools/build-release.js: no dependencies. Copies the deployable
+        set into release/site/. CSS: strip comments and whitespace (careful with
+        strings, url() and calc() spaces). Own JS and content/*.js: remove
+        comments and leading indentation only, with a small tokenizer that
+        respects strings and regex literals. Copy assets/vendor/*, fonts, OFL
+        files and images as is (GSAP license headers untouched). Then run
+        check-sizes logic on the output and zip it if zip exists. Re-test the
+        built copy with the harness (TC-01/08/12). Commit.
+     7. Final runs: Lighthouse mobile →
+        docs/evidence/A-04-lighthouse-home-after.html and
+        docs/evidence/A-04-lighthouse-cv.html. Re-run TC-01, TC-08, TC-12 and
+        TC-13 at 360 and 1280; also run check-i18n, check-sizes and the
+        innerHTML grep.
+     8. Docs: A-04 row with the npx series baseline 9f6217c → 1a → 2 → 3 → 4 =
+        N, and a separate note "DevTools run by Lina: 76", plus what changed and
+        the cv score. In docs/design.md, add DD-09: GSAP loaded on demand after
+        first paint, none with reduced motion; idle init; font preload skipped
+        (font-display: swap; which subset depends on the language, known only in
+        JS); gzip via .htaccess; minify only in the release step. Update the
+        TC-01/08/12/13 evidence lines if anything changed. D-17 untouched.
+        Commit test: … and docs: ….
+
+     Rules kept
+
+     No visual or behaviour change; no innerHTML; CSP 'self'; no runtime
+     dependency; source files stay readable; kk/ru/en keep working; reduced
+     motion shows everything; no push.
+
+     Verification
+
+     Harness checks for each step: mode (pinned/flow/static), counter 0→9, coin
+     moving, deep link #projects kk and #courses ru, terminal open, lang kk and
+     Esc focus return, Tab order and focus rings, reduced motion requests no
+     vendor files, GSAP blocked → static, console clean. Lighthouse medians
+     recorded per commit.
+
+⏺ I'm measuring the baseline at commit 9f6217c first, three runs with the
+  median, and then I'll confirm that Lighthouse 13.5.0 runs via npx. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Run-to-run scores vary: run 1 got 76 with CLS 0, while runs 2 and 3 show CLS
+  around 0.9. I'm reading the layout-shift details to find out why before the
+  baseline is trusted. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Runs 2 and 3 came out in Russian despite the en-US locale, and the big layout
+  shift matches D-10's wrapping nav changing as the web fonts load. I'm checking
+  which language run 1 used and where the Russian came from. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All three runs were in Russian, so they're comparable; the CLS swings come
+  from web fonts arriving after the first paint, and the npx baseline median is
+  62 versus your one-off DevTools 76. Since painting text earlier makes that
+  late font arrival more likely, I'm measuring 1a now. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The median for the 1a variant is 65 (best run 83), and LCP improved by 0.4–0.9
+  s. CLS of 0.9 in two of three runs still costs about 25 points, so I'm
+  checking whether the header height in Russian (412 px, with and without web
+  fonts) is the cause. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Fonts being blocked left the header height unchanged at 109 px in every
+  language, so that guess was wrong. I'm now reproducing Lighthouse's
+  slow-network, 4× CPU conditions to record which elements shift. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The big layout shift (0.957) reproduces at about 1.5–1.9 s under throttling:
+  the hero is empty when the page paints, and the content below jumps when
+  JavaScript fills in the text. I'm checking whether the earlier commit 770e007
+  shows the same shift. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The 0.957 shift predates D-14 and 1a, so I'm logging it as D-18; I'll finish
+  the approved regression test and commit before deciding on it. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Step 2 matches 1a on all checks and the console is clean; I'm re-running the
+  dedicated flow and reduced-motion checks against step 2 to rule out the two
+  t12.js failures as artefacts. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Step 2 now has a median score of 67 because CLS jumped to 0.9, which D-18
+  alone accounts for, so I've paused because the fix also changes what
+  non-JavaScript visitors see, which is your D-14 decision. · summary
+
+⏺ Answered Claude's questions:
+  ⎿  · Lighthouse mobile (npx, median of 3): baseline 9f6217c = 62 → after 1a =
+     65 → after step 2 = 67. LCP improved 3.9 s → 3.2 s, TBT is ~100 ms, but CLS
+     is 0.9 (≈25 points lost). Cause (new defect D-18, already present on the
+     commit you measured at 76; your run just didn't hit it): on a slow load the
+     browser paints the page before JS has inserted the text; the empty hero is
+     short, then the text pushes everything down. My fix: keep <main>, the
+     footer and the chapter nav `visibility: hidden` until main.js has rendered
+     the text (removed in the same step as the text, so no empty frame), and
+     hide the D-14 header controls with `visibility: hidden` instead of
+     `display: none` (header keeps its size). With JS: nothing changes visually
+     except the empty shell is never shown. Without JS: only the header (logo,
+     links) and the noscript message, which is what you wanted for D-14.
+     Expected score ≈ 88–92. How should I proceed? → Fix D-18 as proposed (own
+     commit, then measure, then steps 3–6), with one
+     safeguard: the page must never stay hidden if JS fails at runtime.
+     - Remove the hiding in a finally block after rendering (also on error),
+       and add a fallback: if the text isn't shown after ~3 s, show the page
+       anyway.
+     - Check it: temporarily throw an error inside render in a local test,
+       confirm the page becomes visible, then remove the test code.
+     - Re-run TC-01 and TC-16 (no-JS) after the fix.
+     Log D-18 in testing.md with the CLS numbers before/after.
+
+⏺ Going with the safeguard and logging D-18: the class comes off in a finally, a
+  pure-CSS 3-second fallback covers a script that never loads, and a <noscript>
+  stylesheet keeps the D-14 view as message only. I'm checking that every page
+  loads main.js and that reduced motion doesn't disable the fallback. · summary
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Reduced motion only shortens animation durations and keeps delays, so the
+  3-second fallback still works there. 404.html uses absolute paths, so its
+  noscript link will too. Implementing.
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ I've written the fix and am now testing it four ways: under throttled layout,
+  with JS disabled, with a forced render error in a scratch copy, and with all
+  scripts blocked. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ CLS drops from 0.957 to 0.008. What's left is a small header adjustment (nav
+  52 → 44 px when the link text arrives), well under the 0.1 "good" limit. Now
+  the failure tests.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All safeguards check out across the failure cases, and I'm deleting the
+  scratch copy and then checking the no-JS screenshot. · summary
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The no-JS page now shows only the message and the logo. Re-running TC-01 to
+  TC-06 (including the 404 page in the saved language) as a regression check
+  after the fix.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All tests pass across the three languages, widths and pages checked, with no
+  console errors. I'm committing the D-18 fix and then measuring it. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Performance median is now 86 and CLS dropped from 0.900 to 0.008, though LCP
+  rose to 3.9 s since the text now appears all at once. Next I'm reading both
+  sizes in measureHeader() before writing them. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Skipping the write when the value is unchanged would help, since setting a
+  custom property on <html> forces a full-page style recalculation, and
+  measureHeader() also runs on every ScrollTrigger refresh. I'll apply that
+  next. · summary
+
+⏺ Update(assets/js/journey.js)
+  ⎿  Added 12 lines, removed 5 lines
+      67 
+      68    /* The sticky header covers the top of the page and the fixed
+           chapter nav covers the bottom.
+      69     * Both are measured (not guessed) so panels, the road line a
+          nd page padding keep clear of them in
+      70 -   * every browser and at any zoom (D-04). Measured on init, re
+         -size and mode changes. */                                      
+      70 +   * every browser and at any zoom (D-04). Measured on init, re
+         +size and mode changes.                                         
+      71 +   * Both sizes are read before anything is written (one layout
+         +, not two), and a custom property on <html>                    
+      72 +   * is only written when it changes: each write restyles the w
+         +hole page (A-04, forced reflow). */                            
+      73    function measureHeader() {
+      74      var header = document.querySelector(".site-header");
+      75      var nav = document.querySelector(".chapter-nav");
+      74 -    state.headerH = header ? header.offsetHeight : 0;          
+      75 -    root.style.setProperty("--header-h", state.headerH + "px");
+      76 -    if (nav) {                                                 
+      77 -      var navSpace = Math.max(0, Math.ceil(window.innerHeight -
+         - nav.getBoundingClientRect().top));                            
+      76 +    var headerH = header ? header.offsetHeight : 0;            
+      77 +    var navSpace = nav ? Math.max(0, Math.ceil(window.innerHeig
+         +ht - nav.getBoundingClientRect().top)) : null;                 
+      78 +    state.headerH = headerH;                                   
+      79 +    if (state.headerVar !== headerH) {                         
+      80 +      state.headerVar = headerH;                               
+      81 +      root.style.setProperty("--header-h", headerH + "px");    
+      82 +    }                                                          
+      83 +    if (navSpace !== null && state.navVar !== navSpace) {      
+      84 +      state.navVar = navSpace;                                 
+      85        root.style.setProperty("--nav-space", navSpace + "px");
+      86      }
+      87      return state.headerH;
+
+⏺ The setup loops are otherwise fine: they only write classes and elements, and
+  the per-frame coin reads come after the previous frame's layout, so nothing is
+  forced. Re-testing step 3.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The score is still 86 after step 3, as expected. Next I'm lazy-loading
+  terminal.css, after confirming it only styles the dialog and leaves the header
+  button alone. · summary
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ All the styling applies only to the dialog, and since a closed <dialog> isn't
+  displayed, nothing would show unstyled. I'm having terminal.js add the
+  stylesheet at idle, in the same folder as base.css so the 404.html paths still
+  resolve. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ 88 (median; runs 87, 92, 88). That's above 85, so 1b isn't needed. Step 5:
+  gzip in .htaccess.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Build script is in tools/build-release.js; CSS gets compressed, JS loses
+  comments and blank lines, and the rest is copied as is. Self-checks follow,
+  and check-sizes.js gets an optional folder argument. · summary
+
+⏺ Write(tools/build-release.js)
+  ⎿  Wrote 212 lines to tools/build-release.js
+      1 #!/usr/bin/env node
+      2 /* build-release.js — dev-only release step (A-04, DD-09). Not up
+        loaded to the host. No dependencies.
+      3  * Run: node tools/build-release.js
+      4  * Copies the deployable files (root *.html, .htaccess, assets/,
+        content/) into release/site/ and
+      5  * minifies only there; the source files stay readable:
+      6  *   - our CSS: comments and extra whitespace removed (strings un
+        touched, /*! comments kept)
+      7  *   - our JS and content/*.js: comments, indentation and blank l
+     … +206 lines (~7 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The build passed all its own checks and shrank from 476 kB to 431 kB, and I've
+  zipped it to release/site-2026-12-04.zip. Next I'm confirming CSS
+  minification changed no computed styles across the key pages at both widths,
+  then running the behaviour tests on the minified copy. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Identical computed styles for every element in both widths. Now the behaviour
+  tests against the minified copy.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The minified build matches the full one across all modes, terminal pages and
+  test cases with no console errors. I'm committing the build tool now, leaving
+  out the zip since release/ is gitignored. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Step 7, final Lighthouse runs on the current commit: the home page and
+  cv.html, 3 runs each. I'll keep the median report of each as evidence.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The home page scored 84 this time on identical code, mainly from TBT swings,
+  so its median over six runs is 87. I'll report that honestly and now measure
+  the minified release copy. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The minified release copy has a median score of 88 across its three runs, and
+  I'm saving the evidence reports next: the 6-run median for the home page and
+  the median run for cv. After that come the final TC-01, 08, 12 and 13 re-runs
+  at 360 and 1280. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ TC-01, 12 and 13 pass, and the counter hits 9/9 in both modes. In pinned mode
+  the coin stalled at x = 581 instead of the usual ~1112, so I'm re-running that
+  scroll to check whether it's a real regression. · summary
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The coin crossed the full road in all 4 repeats (ending at 1112), so I'm
+  re-running the long t12.js sequence once more to rule out a state-dependent
+  bug. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The TC-08 failure didn't reproduce in six more runs, so I'll log it as a
+  one-off in the evidence. Next I'm checking how design.md writes decision
+  records and what deploy.md says about uploading for step 8. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'm updating deploy.md to upload the release/site/ build instead of the source
+  files, and checking which other categories your original report covers before
+  I write the A-04 row. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Your report shows Accessibility, Best Practices and SEO all at 100, but that
+  was before my changes. One full-category run on the final commit to confirm
+  none of them dropped:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Accessibility, Best Practices and SEO hold at 100 on both pages, and
+  Performance has a median of 87 across seven runs of the final code (spread
+  81–92). I'm writing the docs next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Script error: the regex expected two spaces in empty table cells, and the A-04
+  row has one. Nothing was written. Fixing the pattern and re-running.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ The table structure is intact and all three checks pass. Total size is now
+  476.2 kB across 31 files (noscript.css is new), so I'm adding that to the A-02
+  evidence too.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Performance on the home page now has a median of 87 (cv.html: 97), so step 1b
+  wasn't needed and I didn't start it. The biggest gain came from a bug I found
+  along the way, D-18, which I fixed with your safeguards. Everything is
+  committed; nothing is pushed, and D-17 is still open.
+
+  A-04 series (Lighthouse 13.5.0 mobile via npx, local server, page in Russian,
+  median of 3 runs)
+
+  ┌────────────────────────┬─────────┬────────┬─────────────────────────────┐
+  │          Step          │ Commit  │ Median │            Notes            │
+  ├────────────────────────┼─────────┼────────┼─────────────────────────────┤
+  │ Baseline               │ 9f6217c │ 62     │ runs 76 / 60 / 62 (CLS 0.9  │
+  │                        │         │        │ in 2 of 3)                  │
+  ├────────────────────────┼─────────┼────────┼─────────────────────────────┤
+  │ 1a GSAP after first    │ 7db3539 │ 65     │ LCP 3.9 → 3.5 s             │
+  │ paint                  │         │        │                             │
+  ├────────────────────────┼─────────┼────────┼─────────────────────────────┤
+  │ 2 startup split, idle  │ a7761c0 │ 67     │ TBT ≈ 100 ms; CLS 0.9 in    │
+  │ init                   │         │        │ all 3 runs                  │
+  ├────────────────────────┼─────────┼────────┼─────────────────────────────┤
+  │ D-18 fix               │ 4b756f3 │ 86     │ CLS 0.90 → 0.008            │
+  ├────────────────────────┼─────────┼────────┼─────────────────────────────┤
+  │ 3 forced layouts       │ 34677b4 │ 86     │                             │
+  ├────────────────────────┼─────────┼────────┼─────────────────────────────┤
+  │ 4 terminal.css lazy    │ aa1595a │ 88     │                             │
+  ├────────────────────────┼─────────┼────────┼─────────────────────────────┤
+  │ Final                  │ 486ec27 │ 84     │ same page code as step 4    │
+  └────────────────────────┴─────────┴────────┴─────────────────────────────┘
+
+  - The score swings with TBT (83–244 ms). Across 7 runs of the final code it
+    ranged 81–92 with a median of 87, so a single 3-run median can land just
+    under 85, like the 84 above. I wrote the full range into the A-04 row rather
+    than just the best number.
+  - Minified release copy: 88. cv.html: 97. Accessibility, Best Practices and
+    SEO are 100 on both pages.
+  - Your DevTools 76 is in the A-04 row as a separate note. That run happened to
+    get CLS 0; the same code scores 60–76 with npx because of D-18.
+
+  D-18 (new defect, fixed)
+
+  On a slow load the browser painted the page before JavaScript had put in the
+  text. The short, empty hero then got pushed down when the text arrived, a
+  layout shift of about 0.957. The bug was already there on 770e007, the commit
+  you measured at 76.
+
+  The fix keeps main, the footer and the JS-only header controls invisible
+  (visibility: hidden, so nothing changes size) until the text is rendered. Your
+  safeguards are in:
+  - the page is shown in a finally, so it also appears if rendering throws;
+  - a 3-second CSS fallback shows it even if no script runs at all;
+  - with JS switched off, a <noscript> stylesheet cancels that fallback.
+
+  I tested a forced error in render (in a scratch copy, then deleted; no test
+  code is in the repo), all scripts blocked, and JS switched off. TC-01 to TC-06
+  and TC-16 pass again.
+
+  The page without JavaScript now looks different: only the logo, the header and
+  the message show. That's what you wanted for D-14, but it is a visible
+  change.
+
+  Other things
+
+  - Re-tests at 360 and 1280 on the final commit: TC-01, TC-08, TC-12 and TC-13
+    pass, and also on the minified copy. That copy's computed styles are
+    identical to the source for every element on the index, cv and 404 pages.
+  - One-off coin stall: in one long test run the pinned coin stopped at 581 px.
+    It didn't happen again in 10 more runs; it's noted in the TC-08 evidence.
+  - Release tool: node tools/build-release.js writes a minified, checked copy to
+    release/site/ and zips it; it takes the build from 476 kB to 431 kB.
+    check-sizes.js now takes an optional folder to check. I also added this step
+    to docs/deploy.md, which you didn't ask for but which the release tool
+    needs.
+  - Docs: DD-09 in design.md records the new loading order, including why
+    there's no font preload.
+  - Final checks: check-i18n passes, check-sizes passes (476.2 kB), and grep
+    innerHTML finds nothing.
+
+  ACs: A-04 (A-02 also re-checked), AC-14, NFR-06.
+
+  Commits: 7db3539, a7761c0, 4b756f3, 34677b4, aa1595a, b755c78, 486ec27,
+  49bced2, 6d0a8e6.
+
+  What to check yourself:
+  1. Run node tools/build-release.js and upload the contents of release/site/.
+  2. Run Lighthouse in DevTools on the live site. Gzip may help there if
+     InfinityFree applies it.
+  3. On desktop, look at the pinned road once: it now starts a moment after the
+     text appears.
+  4. Re-test D-15 and D-16 on the iPhone after the upload.
