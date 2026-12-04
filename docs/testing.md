@@ -123,6 +123,7 @@ Build `release/site-v1.0.0.zip` (38 files, 247 kB, `tools/build-release.js`), up
 
 | Check | Result | Evidence |
 |---|---|---|
+| R-01: terminal shortcut on the Russian layout | Pass: on the Mac's Russian keyboard layout the `ё` key (physical `` ` ``) opens the terminal on the live site (Lina, Chrome incognito) | manual, confirmed by Lina |
 | R-02: language kept after reload | Russian stays after reload (privacy page) | `docs/evidence/R-02-live-chrome-ru-after-reload-v1.png` |
 | R-10: `help` lists itself | Pass on iPhone | `docs/evidence/R-10-live-iphone-terminal-help-v1.jpg` |
 | R-11 + 2c: privacy texts | New ru wording and the new "what this site shows" line are live (ru on Mac, en on iPhone) | `docs/evidence/R-11-live-iphone-privacy-v1.jpg`, `docs/evidence/R-02-live-chrome-ru-after-reload-v1.png` |
