@@ -1,0 +1,79 @@
+W3C Nu Html Checker (vnu.jar 26.11.28, the same version as validator.w3.org/nu), run 2026-12-04
+Files: release/site/{index,cv,privacy,404}.html = the files deployed to https://lina-portfolio.freedev.app (build site-2026-12-04.zip)
+Why files and not the URL: InfinityFree's anti-bot check answers the online validator with a small JS challenge page (<html><body><script src=/aes.js>), so validator.w3.org/nu?doc=... checks that page, not the site (see A-03-live-validator-antibot.png).
+
+=== index.html  errors: 0
+"index.html":80.9-80.62: info warning: Empty heading.
+"index.html":118.11-118.67: info warning: Empty heading.
+"index.html":123.13-123.69: info warning: Empty heading.
+"index.html":132.11-132.65: info warning: Empty heading.
+"index.html":142.11-142.68: info warning: Empty heading.
+"index.html":155.13-155.65: info warning: Empty heading.
+"index.html":164.11-164.69: info warning: Empty heading.
+"index.html":174.11-174.68: info warning: Empty heading.
+"index.html":185.11-185.67: info warning: Empty heading.
+"index.html":190.13-190.45: info warning: Empty heading.
+"index.html":209.11-209.68: info warning: Empty heading.
+"index.html":19.3-19.52: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “assets/css/base.css” blocked by “style-src” directive.
+"index.html":20.13-20.66: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “assets/css/noscript.css” blocked by “style-src” directive.
+"index.html":21.3-21.55: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “assets/css/journey.css” blocked by “style-src” directive.
+"index.html":22.3-22.36: info warning: Resource violates Content Security Policy (meta tag): external script “content/en.js” blocked by “script-src” directive.
+"index.html":23.3-23.36: info warning: Resource violates Content Security Policy (meta tag): external script “content/ru.js” blocked by “script-src” directive.
+"index.html":24.3-24.36: info warning: Resource violates Content Security Policy (meta tag): external script “content/kk.js” blocked by “script-src” directive.
+"index.html":25.3-25.40: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/i18n.js” blocked by “script-src” directive.
+"index.html":26.3-26.42: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/render.js” blocked by “script-src” directive.
+"index.html":27.3-27.43: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/contact.js” blocked by “script-src” directive.
+"index.html":30.3-30.43: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/journey.js” blocked by “script-src” directive.
+"index.html":31.3-31.42: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/motion.js” blocked by “script-src” directive.
+"index.html":32.3-32.44: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/terminal.js” blocked by “script-src” directive.
+"index.html":33.3-33.40: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/main.js” blocked by “script-src” directive.
+
+=== cv.html  errors: 0
+"cv.html":71.9-71.28: info warning: Empty heading.
+"cv.html":90.9-90.61: info warning: Empty heading.
+"cv.html":98.9-98.57: info warning: Empty heading.
+"cv.html":106.9-106.55: info warning: Empty heading.
+"cv.html":114.9-114.59: info warning: Empty heading.
+"cv.html":122.9-122.63: info warning: Empty heading.
+"cv.html":130.9-130.57: info warning: Empty heading.
+"cv.html":139.9-139.55: info warning: Empty heading.
+"cv.html":142.11-142.43: info warning: Empty heading.
+"cv.html":151.9-151.57: info warning: Empty heading.
+"cv.html":19.3-19.52: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “assets/css/base.css” blocked by “style-src” directive.
+"cv.html":20.13-20.66: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “assets/css/noscript.css” blocked by “style-src” directive.
+"cv.html":21.3-21.50: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “assets/css/cv.css” blocked by “style-src” directive.
+"cv.html":22.3-22.36: info warning: Resource violates Content Security Policy (meta tag): external script “content/en.js” blocked by “script-src” directive.
+"cv.html":23.3-23.36: info warning: Resource violates Content Security Policy (meta tag): external script “content/ru.js” blocked by “script-src” directive.
+"cv.html":24.3-24.36: info warning: Resource violates Content Security Policy (meta tag): external script “content/kk.js” blocked by “script-src” directive.
+"cv.html":25.3-25.40: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/i18n.js” blocked by “script-src” directive.
+"cv.html":26.3-26.42: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/render.js” blocked by “script-src” directive.
+"cv.html":27.3-27.43: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/contact.js” blocked by “script-src” directive.
+"cv.html":28.3-28.44: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/terminal.js” blocked by “script-src” directive.
+"cv.html":29.3-29.40: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/main.js” blocked by “script-src” directive.
+
+=== privacy.html  errors: 0
+"privacy.html":67.7-67.36: info warning: Empty heading.
+"privacy.html":19.3-19.52: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “assets/css/base.css” blocked by “style-src” directive.
+"privacy.html":20.13-20.66: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “assets/css/noscript.css” blocked by “style-src” directive.
+"privacy.html":21.3-21.36: info warning: Resource violates Content Security Policy (meta tag): external script “content/en.js” blocked by “script-src” directive.
+"privacy.html":22.3-22.36: info warning: Resource violates Content Security Policy (meta tag): external script “content/ru.js” blocked by “script-src” directive.
+"privacy.html":23.3-23.36: info warning: Resource violates Content Security Policy (meta tag): external script “content/kk.js” blocked by “script-src” directive.
+"privacy.html":24.3-24.40: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/i18n.js” blocked by “script-src” directive.
+"privacy.html":25.3-25.42: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/render.js” blocked by “script-src” directive.
+"privacy.html":26.3-26.43: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/contact.js” blocked by “script-src” directive.
+"privacy.html":27.3-27.44: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/terminal.js” blocked by “script-src” directive.
+"privacy.html":28.3-28.40: info warning: Resource violates Content Security Policy (meta tag): external script “assets/js/main.js” blocked by “script-src” directive.
+
+=== 404.html  errors: 0
+"404.html":69.7-69.54: info warning: Empty heading.
+"404.html":20.3-20.53: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “/assets/css/base.css” blocked by “style-src” directive.
+"404.html":21.13-21.67: info warning: Resource violates Content Security Policy (meta tag): external stylesheet “/assets/css/noscript.css” blocked by “style-src” directive.
+"404.html":22.3-22.37: info warning: Resource violates Content Security Policy (meta tag): external script “/content/en.js” blocked by “script-src” directive.
+"404.html":23.3-23.37: info warning: Resource violates Content Security Policy (meta tag): external script “/content/ru.js” blocked by “script-src” directive.
+"404.html":24.3-24.37: info warning: Resource violates Content Security Policy (meta tag): external script “/content/kk.js” blocked by “script-src” directive.
+"404.html":25.3-25.41: info warning: Resource violates Content Security Policy (meta tag): external script “/assets/js/i18n.js” blocked by “script-src” directive.
+"404.html":26.3-26.43: info warning: Resource violates Content Security Policy (meta tag): external script “/assets/js/render.js” blocked by “script-src” directive.
+"404.html":27.3-27.44: info warning: Resource violates Content Security Policy (meta tag): external script “/assets/js/contact.js” blocked by “script-src” directive.
+"404.html":28.3-28.45: info warning: Resource violates Content Security Policy (meta tag): external script “/assets/js/terminal.js” blocked by “script-src” directive.
+"404.html":29.3-29.41: info warning: Resource violates Content Security Policy (meta tag): external script “/assets/js/main.js” blocked by “script-src” directive.
+
