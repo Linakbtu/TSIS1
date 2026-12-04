@@ -21,6 +21,7 @@
   var histPos = 0;
   var opener = null;     // element that had focus before opening
   var welcomed = false;
+  var submitted = null;  // last command text, until the field has been confirmed empty (D-16)
 
   function t(path, vars) { return LK.i18n.t(path, vars); }
   function c() { return LK.i18n.content(); }
@@ -211,6 +212,7 @@
   }
 
   function onInputKey(e) {
+    if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Tab") submitted = null; // field changed on purpose
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.stopPropagation();
       if (!history.length) return;
@@ -222,6 +224,38 @@
     } else if (e.key === "Tab" && !e.shiftKey) {
       if (complete()) { e.preventDefault(); syncCursor(); } // otherwise Tab moves focus as usual (no keyboard trap)
     }
+  }
+
+  /* ---------- submitting a line (D-16) ----------
+   * The field is emptied after every command. On iPhone, the keyboard's predictive text can commit its
+   * pending word just after the form is submitted and put the command back into the field, so the next
+   * text was appended to it ("help. [name]"). So the field is cleared again after the keyboard has
+   * finished (next task), and the first input event after a command drops the old command text if the
+   * keyboard re-inserted it. */
+  function clearInput() {
+    els.input.value = "";
+    syncCursor();
+  }
+
+  function submitLine() {
+    var value = els.input.value;
+    submitted = value.trim();
+    clearInput();
+    execute(value);
+    window.setTimeout(function () {
+      if (submitted !== null && els.input.value.trim() === submitted) clearInput();
+    }, 0);
+  }
+
+  function onInput(e) {
+    if (submitted && e.inputType !== "insertFromPaste") {
+      var value = els.input.value;
+      if (value.slice(0, submitted.length).toLowerCase() === submitted.toLowerCase()) {
+        els.input.value = value.slice(submitted.length).replace(/^[\s.]+/, ""); // ". " = iOS double-space shortcut
+      }
+    }
+    submitted = null;
+    syncCursor();
   }
 
   /* The CSS block cursor shows only while the field is empty. */
@@ -297,6 +331,7 @@
     input.setAttribute("autocomplete", "off");
     input.setAttribute("autocapitalize", "off");
     input.setAttribute("spellcheck", "false");
+    input.setAttribute("autocorrect", "off"); // Safari only; set here so the HTML stays valid (D-16)
     input.setAttribute("enterkeyhint", "send");
     var field = el("span", "terminal__field");
     field.appendChild(input);
@@ -305,13 +340,10 @@
     form.appendChild(field);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var value = input.value;
-      input.value = "";
-      syncCursor();
-      execute(value);
+      submitLine();
     });
     input.addEventListener("keydown", onInputKey);
-    input.addEventListener("input", syncCursor);
+    input.addEventListener("input", onInput);
     els.field = field;
 
     var chips = el("div", "terminal__chips");
