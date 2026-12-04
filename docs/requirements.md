@@ -92,7 +92,7 @@ Project: personal website of Lina Kaldanova · Course: Software Engineering, TSI
 - **AC-11:** *Given* the terminal is open, *When* I type `lang ru`, *Then* the whole site switches to Russian.
 
 **US07:** As a mobile visitor, I want the site to fit my phone, so that I can read it without zooming.
-- **AC-12:** *Given* a phone 360 px wide, *When* I go through the journey, *Then* there's no horizontal scrolling, body text is at least 16 px and buttons are at least 44 px tall.
+- **AC-12:** *Given* a phone 360 px wide, *When* I go through the journey, *Then* there's no horizontal scrolling, body text is at least 16 px, small UI labels are at least 14 px, and buttons are at least 44 px tall. *(Clarified 4 Dec 2026, D-13: small UI labels such as tags, chapter-nav labels and the footer may be 14–15 px.)*
 
 **US08:** As a careful visitor, I want to know what data the site uses, so that I can trust it.
 - **AC-13:** *Given* the privacy page, *Then* it explains what's published and what's not, what's stored (language only), how the form works and how to ask for removal, in all three languages.
