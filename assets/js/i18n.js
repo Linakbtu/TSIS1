@@ -143,7 +143,7 @@
     }
   }
 
-  /* Switch language without reloading (used by the terminal in iteration 2, AC-11). */
+  /* Switch language without reloading (used by the terminal's `lang` command, AC-11). */
   function set(lang) {
     if (!isSupported(lang)) return false;
     i18n.current = lang;

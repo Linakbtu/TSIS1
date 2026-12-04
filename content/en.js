@@ -1,7 +1,7 @@
 /* English content — Lina Kaldanova personal website.
  * ALL visitor-facing text lives here (and in ru.js / kk.js with the SAME keys).
  * Placeholders in {curly} braces are filled in by JavaScript.
- * Facts come only from Lina. Items marked VERIFY must be checked by Lina before launch.
+ * Facts come only from Lina.
  */
 window.SITE_CONTENT = window.SITE_CONTENT || {};
 window.SITE_CONTENT.en = {
