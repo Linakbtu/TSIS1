@@ -1,14 +1,18 @@
 /* contact.js — the "postcard" contact form and copy-email button (FR-08, AC-08, AC-09, NFR-05).
  * Validates name / email / message with length limits, shows an error summary and per-field errors
  * from contact.form.errors in the current language, moves focus to the first invalid field, and on
- * success opens a mailto: link with an encoded subject and body. Nothing is sent to a server.
+ * success opens a mailto: link with an encoded subject and body (or, if that link would be too long for
+ * email apps, shows an error instead, R-03). Nothing is sent to a server.
  * Exposes window.LK.contact. Text is set with textContent only (no HTML strings). */
 (function () {
   "use strict";
 
   var LK = (window.LK = window.LK || {});
 
-  var LIMITS = { nameMax: 80, emailMax: 254, messageMin: 10, messageMax: 1000 };
+  /* mailtoMax (R-03): some email apps (e.g. Outlook on Windows) cut or ignore mailto: links longer than
+   * about 2000 characters. Encoded Cyrillic takes 6 characters per letter (%D0%B0), so a long ru/kk message
+   * can pass messageMax and still be too long; then the form shows an error instead of opening the app. */
+  var LIMITS = { nameMax: 80, emailMax: 254, messageMin: 10, messageMax: 1000, mailtoMax: 1900 };
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var FIELDS = ["name", "email", "message"];
 
@@ -107,6 +111,8 @@
       ev.preventDefault();
       var values = readValues(form);
       state.errors = validate(values);
+      var mailto = state.errors.length ? "" : buildMailto(values);
+      if (mailto.length > LIMITS.mailtoMax) state.errors = [{ field: "message", key: "mailtoTooLong" }];
       showErrors(form, state.errors);
 
       if (state.errors.length) {
@@ -118,7 +124,7 @@
 
       state.statusKey = "contact.form.success";
       setStatus(form, state.statusKey);
-      window.location.href = buildMailto(values); // AC-09: opens the visitor's email app
+      window.location.href = mailto; // AC-09: opens the visitor's email app
     });
 
     /* Re-translate visible errors and status when the language changes (no focus move). */

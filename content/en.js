@@ -235,7 +235,8 @@ window.SITE_CONTENT.en = {
         emailInvalid: "Please enter a valid email, e.g. name@example.com.",
         messageRequired: "Please write a message.",
         messageTooShort: "Message must be at least 10 characters.",
-        messageTooLong: "Message must be 1000 characters or fewer."
+        messageTooLong: "Message must be 1000 characters or fewer.",
+        mailtoTooLong: "This message is too long for your email app to open. Please shorten it, or copy the address above and write from your own email."
       },
       success: "Your email app should open now. If nothing happened, write to l_kaldanova@kbtu.kz.",
       privacyNote: "Nothing is sent to or stored on this website."
