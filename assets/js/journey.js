@@ -388,11 +388,15 @@
   function setupPinned() {
     var gsap = window.gsap;
     var ScrollTrigger = window.ScrollTrigger;
+    var y = window.pageYOffset;
     root.classList.add("is-pinned");
     measureHeader();
-    /* Very long translations or a short window: fall back to the stacked road instead of clipping text. */
+    /* Very long translations or a short window: fall back to the stacked road instead of clipping text.
+     * Adding and removing is-pinned can make the browser's scroll anchoring move the page; go back to where
+     * it was before setupFlow() creates the course-card triggers, or they all fire at once (R-04). */
     if (panelsOverflow()) {
       root.classList.remove("is-pinned");
+      if (window.pageYOffset !== y) window.scrollTo({ top: y, behavior: "instant" });
       return setupFlow();
     }
     state.mode = "pinned";
@@ -420,8 +424,11 @@
     setCoin(0);
     els.road.addEventListener("wheel", onWheel, { passive: false });
 
-    /* Positions change on refresh (resize, language); re-measure and re-apply for the current x. */
+    /* Positions change on refresh (resize, language); re-measure and re-apply for the current x.
+     * A panel can also stop fitting after setup (window made shorter, web fonts arriving late): then the
+     * page is rebuilt, and the check above switches to the stacked road instead of clipping text (R-04). */
     var onRefresh = function () {
+      if (panelsOverflow()) { refit(); return; }
       measureExtents();
       updatePinned(visibleX());
     };
@@ -468,6 +475,27 @@
       gsap.set(els.coin, { clearProps: "transform" });
       state.mode = "static";
     };
+  }
+
+  /* R-04: rebuild the modes on the same chapter (as after a language change). setupPinned() then sees the
+   * overflow and builds the stacked road. Once per frame at most; the stacked road stays until the next
+   * media-query change or reload, even if the window grows again. */
+  var refitQueued = false;
+  function refit() {
+    if (refitQueued) return;
+    refitQueued = true;
+    window.requestAnimationFrame(function () {
+      refitQueued = false;
+      if (state.mode !== "pinned" || !state.mm || !panelsOverflow()) return;
+      var current = state.current;
+      state.mm.revert();
+      /* Jump in the stacked layout before building: new course-card triggers fire at once for every card
+       * above the scroll position, and the old pinned position is far below the chapter (9 / 9). */
+      goTo(current, { instant: true });
+      build();
+      window.ScrollTrigger.refresh();
+      goTo(current, { instant: true });
+    });
   }
 
   function setupStatic() {
@@ -568,6 +596,13 @@
     document.addEventListener("lk:langchange", onLangChange);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", function () { measureHeader(); onScroll(); });
+    /* Web fonts that arrive after pinned mode was built change text size: check the fit again (R-04). */
+    if (document.fonts && document.fonts.addEventListener) {
+      document.fonts.addEventListener("loadingdone", function () {
+        if (state.mode === "pinned" && panelsOverflow()) refit();
+        else if (state.mode === "pinned") window.ScrollTrigger.refresh();
+      });
+    }
 
     /* Initial #hash (e.g. ?lang=kk#projects): jump now, again once the modes are built, and again after
      * load when ScrollTrigger has measured everything. */
