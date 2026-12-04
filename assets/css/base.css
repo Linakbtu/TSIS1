@@ -93,7 +93,6 @@
   --tap: 44px;          /* minimum touch target */
   --max-width: 68rem;
   --focus: 3px solid var(--blue);
-  --shadow: 0 2px 10px rgba(31, 26, 36, 0.08);
 
   /* Editorial Motion (DD-07): ink outlines and hard offset shadows */
   --border: 1.5px solid var(--ink);
