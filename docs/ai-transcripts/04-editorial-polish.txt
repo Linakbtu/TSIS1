@@ -1,0 +1,789 @@
+
+❯ Iteration 2, task 3: finish the Editorial Motion look across the whole site,
+  without adding dependencies.
+  Re-read the "Concept" section in AGENTS.md and the reference
+  docs/design-reference/editorial-motion.dc.html (match its look; don't copy
+  its mockup syntax).
+
+  1. Fonts. Self-host Inter Tight (800, and 500 if used) and Inter (400, 600)
+  as woff2 in assets/fonts/, from Google Fonts (SIL OFL).
+     Include the Latin, Cyrillic and Cyrillic Extended subsets, add the OFL
+  license files, and use font-display: swap.
+     Make a temporary test page that renders ӘәҒғҚқҢңӨөҰұҮүҺһІі Ёё Щщ in both
+  fonts so I can check it, then delete the page. Fill in THIRD_PARTY.md.
+  2. Cursor follower: a lilac circle (mix-blend-mode: multiply) that follows
+  the pointer smoothly (GSAP quickTo or rAF) and grows over links, buttons and
+  cards.
+     Only enable it for (hover: hover) and (pointer: fine) and when motion is
+  allowed. Never hide the native cursor. Use pointer-events: none and
+  aria-hidden. It must not appear above the open terminal dialog.
+  3. Magnetic buttons: the hero CTA and the form submit pull slightly toward
+  the pointer (max about 12 px) and spring back on leave. Desktop pointer only.
+  4. Card tilt: outlined cards tilt slightly with perspective on hover, and the
+  offset shadow turns lilac, as in the reference. They must also have a clear
+  :focus-visible style for keyboard users. Make sure the tilt doesn't break the
+  pinned horizontal track.
+  5. Reveals: big headings slide up out of a masked line when they enter the
+  viewport; body text fades in, staggered.
+     Language switching cross-fades the text.
+  6. Classic view (cv.html): apply the same visual language (type, outlines,
+  offset-shadow cards, kicker labels) but no motion. Keep it print-friendly.
+  7. 404: "This road doesn't exist", in the editorial style, with the LK coin
+  rolling off a broken line (static under reduced motion).
+  8. Favicon and Open Graph: the LK favicon. If you add Open Graph meta, the
+  description must come from content in the current language.
+  9. List every text and background colour pair you used with its contrast
+  ratio. Each must be at least 4.5:1, or 3:1 for text 24 px and up.
+
+  All motion must be off under prefers-reduced-motion and when the header pause
+  button is active. Don't change any facts in content/*.js.
+  Show a plan first. At the end, list what changed and the file sizes before
+  and after, and add any bugs you find to the Defects table in docs/testing.md.
+
+⏺ I'll explore the repo first (read-only), then write the plan.
+
+  Searched for 4 patterns, read 4 files, ran 4 shell commands (ctrl+o to expand)
+
+⏺ I've finished reading the code and am writing the plan now.
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/pasted-content-id-770b-iterat-joyful-lemon-o
+     f-339623ef-11d0-4263-a321-5ef492d33bba.md · /plan to edit
+     Iteration 2, task 3: finish the Editorial Motion look (plan)
+
+     Context
+
+     The journey (hero, marquee, pinned road, coin, counter) and the terminal
+     are done. Still missing from the AGENTS.md concept:
+     - The fonts are a system stack. Inter Tight and Inter are still TODO in
+       THIRD_PARTY.md.
+     - The pointer effects aren't built: cursor follower, magnetic buttons, card
+       tilt.
+     - Headings don't reveal on scroll yet.
+     - cv.html and 404.html still use the plain iteration-1 look.
+     - The favicon uses Georgia.
+
+     Goal: finish the look on every page without new dependencies (GSAP is
+     already self-hosted) and without changing any facts in content/*.js.
+     ACs touched: FR-09 / AC-05 (motion and reduced motion), FR-10 / AC-04
+     (classic view), FR-12 / AC-14 (404), NFR-03 (contrast, focus, motion),
+     FR-02 / AC-02 (meta in the current language), AC-12 (no horizontal scroll,
+     44 px targets).
+
+     What I found in the code:
+     - journey.js already owns the pause state: it sets html.is-motion-paused in
+       updateToggle(). The terminal is a native <dialog> opened with
+       showModal(), so it sits in the browser's top layer, above any z-index.
+     - i18n.applyMeta() already sets the title and description from
+       meta.titles.* and meta.description.
+     - notFound.title already says "This road doesn't exist" (and the kk/ru
+       equivalents). No content change is needed.
+     - tools/check-i18n.js and tools/check-sizes.js don't exist yet. I'll
+       measure sizes with a one-off command and won't create those tools in this
+       task.
+     - Current deployable size is 306,240 bytes (see the table at the end). I'll
+       record it per file again at the end.
+
+     Steps and files
+
+     1. Fonts (checkpoint: you check the test page)
+
+     - Download with curl from fonts.googleapis.com/css2, using a Chrome user
+       agent so the CSS lists woff2 files:
+       - Inter Tight 800 and Inter 400/600/700. 700 is needed because existing
+         font-weight: 700 rules would otherwise use synthetic bold.
+       - Inter Tight 500 is skipped: nothing uses it, including the reference.
+       - Subsets: latin, cyrillic and cyrillic-ext. Ә Ғ Қ Ң Ө Ұ Ү Һ are in
+         cyrillic-ext. І і, Ё and Щ are in cyrillic.
+       - Files go to
+         assets/fonts/inter-tight-800-{latin,cyrillic,cyrillic-ext}.woff2 and
+         assets/fonts/inter-{…}.woff2. If Google serves one variable file per
+         subset for all Inter weights, I'll keep a single file per subset.
+     - Licenses: assets/fonts/OFL-Inter.txt and OFL-InterTight.txt, from the
+       google/fonts repo.
+     - base.css:
+       - Add @font-face rules with Google's unicode-range per subset and
+         font-display: swap.
+       - New token --font-display: "Inter Tight", <fallbacks>. --font-body
+         becomes "Inter", <current stack>.
+       - h1/h2, .hero__name, .panel__title, .panel__num and the marquee use
+         --font-display 800.
+     - Temporary font-test.html at the root renders ӘәҒғҚқҢңӨөҰұҮүҺһІі Ёё Щщ in
+       both fonts and every weight.
+     - I'll take a headless-Chrome screenshot of the test page and stop so you
+       can look at it. After your OK, I delete the page. If a glyph falls back
+       to another font, I pick another OFL font before going on.
+     - THIRD_PARTY.md:
+       - Fill in source, version and download date. The version comes from the
+         /s/inter/vNN/ path in Google's URL, because fontTools isn't installed
+         and I can't read the version from the font file.
+       - Monospace row: "none, system monospace stack". The terminal keeps
+         --font-mono.
+     - Inline SVG coins (header logo, road coin, postcard stamp) change from
+       Georgia to --font-display 800.
+
+     2–5. New assets/js/motion.js (home page only, loaded after journey.js)
+
+     One file for the pointer effects and reveals. It exposes nothing new:
+     window.LK.motion holds init only, and main.js calls it.
+
+     - Gate. fx = matchMedia("(hover: hover) and (pointer: fine)") &&
+       matchMedia("(prefers-reduced-motion: no-preference)") &&
+       !html.is-motion-paused.
+       - journey.js updateToggle() will dispatch lk:motionchange, a one-line
+         addition.
+       - motion.js listens for that event and for media-query changes. It
+         toggles html.has-fx, and all pointer effects are scoped to that class
+         in CSS and JS.
+     - Cursor follower:
+       - <div class="cursor" aria-hidden="true"> is created by JS and has
+         position: fixed; pointer-events: none.
+       - Look: lilac, mix-blend-mode: multiply, opacity: .85.
+       - z-index 60: above the header (50) and the chapter nav (40). It can't go
+         above the terminal, because showModal() puts the dialog in the top
+         layer. It is also hidden with html:has(dialog[open]) .cursor { opacity:
+         0 }.
+       - Movement: gsap.quickTo(x/y, 0.35s).
+       - It grows from 28 px to 72 px with a CSS scale transition over a,
+         button, .card, input, textarea, found with pointerover delegation.
+       - It hides on pointerleave from the document and on touch/pen pointers.
+         The native cursor is never touched.
+     - Magnetic buttons (.hero__cta and the postcard submit, marked
+       data-magnetic):
+       - Pull: quickTo x/y toward the pointer, capped at 12 px. They spring back
+         with elastic.out(1, 0.4).
+       - The CTA's CSS transform hover scale moves into GSAP so CSS and GSAP
+         don't write the same property. Its colour change stays in CSS.
+     - Card tilt (CSS only, in journey.css, under .has-fx):
+       - Hover: .card:hover { transform: perspective(900px) rotateX(5deg)
+         rotateY(-7deg) translateY(-8px); box-shadow: 18px 24px 0 var(--lilac) }
+         with a 0.45 s --ease-out transition, as in the reference.
+       - Pinned track: transforms don't change offsetLeft or scrollWidth
+         (journey.js measures layout px), and pinned panels clip overflow. I'll
+         check that the lift and shadow aren't cut off at 1280×720. If they are,
+         pinned cards get a smaller lift and shadow (−4 px, 12 px/14 px).
+       - Focus: .card:has(:focus-visible) gets the lilac shadow plus the
+         existing blue outline on the focused element.
+       - I won't add tabindex to static cards. That would add about 20 extra tab
+         stops with nothing to activate, which hurts keyboard users.
+     - Reveals (IntersectionObserver, not ScrollTrigger):
+       - Why: IO sees the transformed position inside the pinned track, so it
+         works in pinned, flow and static modes without the containerAnimation
+         problems from D-07.
+       - Headings: .panel__title gets an inner <span class="reveal-line"
+         data-i18n="…">. I move the data-i18n attribute from the h2 to the span
+         so language changes keep the mask. The h2 clips its overflow, and the
+         span slides from translateY(105%) to 0.
+       - Body text: .panel__place, .panel__lead and cards fade in with an 80 ms
+         stagger through a CSS --i variable. Cards fade by opacity only, so the
+         reveal doesn't fight the tilt transform.
+       - Hidden start states only apply under html.has-reveal. That class is set
+         only when IO exists and motion is allowed, so without JS, with reduced
+         motion or after a GSAP failure, everything is visible.
+       - Focusing an element inside an unrevealed group reveals the group at
+         once. Pressing pause reveals everything at once.
+     - Language change: i18n.set() stays synchronous, because the terminal
+       prints in the new language right after calling it. motion.js listens for
+       lk:langchange and fades main from 0 to 1 over 0.3 s.
+       - This is a quick fade after the swap, not a true two-copy cross-fade,
+         which would need duplicate DOM.
+       - It's skipped when motion is off. Switcher links reload the page, so
+         they get the normal hero reveal instead.
+     - base.css reduced-motion block: no change needed. Everything new is gated
+       by the class or media query.
+
+     6. Classic view (cv.html, cv.css, no motion, no motion.js)
+
+     - Intro:
+       - Kicker line (01) —  + hero.kicker.
+       - Two-line display name built from hero.firstName (ink) and hero.lastName
+         (burgundy). The size is fluid with clamp() so «КАЛДАНОВА» fits at 360
+         px.
+       - Role, then the TOC as ink-outlined pills.
+     - Sections: each h2 gets an aria-hidden kicker number (02…09) in the
+       display font. .card already has the outline and hard shadow, so I just
+       make sure every group uses it.
+     - Print: keep the current print sheet. I'll add a rule that removes shadows
+       and outlines and prints the name in black (the name uses
+       --font-display).
+
+     7. 404 (404.html + a small .page--404 block in base.css)
+
+     - Layout: aria-hidden kicker (404), then a giant display headline
+       notFound.title with the last word not split (the text comes from
+       content), then the lead text and the two existing buttons.
+     - Inline SVG scene (aria-hidden): a road line that breaks off at a jagged
+       gap, with the LK coin.
+       - The CSS animation rolls the coin to the edge, tips it and drops it. It
+         runs once (about 2.5 s), so no pause control is needed (WCAG 2.2.2).
+       - Under reduced motion the coin rests tipped at the edge.
+
+     8. Favicon + Open Graph
+
+     - favicon.svg redrawn with path-based "LK": web fonts don't load in
+       favicons, and it's original geometry. Add <meta name="theme-color"
+       content="#FBF6F0">.
+     - Open Graph on all 4 pages:
+       - og:type, og:title and og:description with English defaults copied
+         verbatim from en.js, like the existing description.
+       - i18n.applyMeta() also updates og:title and og:description from
+         meta.titles.<page> and meta.description in the current language.
+       - No og:image and no og:url: both need an absolute URL. Added as
+         TODO(Lina): add after the InfinityFree domain is known.
+       - Note: crawlers don't run JS, so they'll read the English defaults.
+     - Header polish to match the reference: lang links and nav as 1.5 px
+       ink-outlined pills (active one is ink-filled), round outlined terminal
+       and pause buttons. 44 px targets are kept.
+
+     9. Contrast
+
+     - I'll compute every text/background pair with a small Node script in the
+       scratchpad, using the WCAG formula. That includes text under the multiply
+       cursor (ink, burgundy and cream-on-burgundy multiplied by lilac) and
+       lilac on blue (terminal help terms).
+     - Any pair under 4.5:1 (or 3:1 for text 24 px and up) gets fixed.
+     - The full table goes in the final report and as comments in base.css.
+     - Note: --muted in base.css is #4A4352, but AGENTS.md lists #3A3342. Both
+       pass. I'll keep the code value and report the difference rather than
+       change it silently.
+
+     10. Docs
+
+     - docs/testing.md §5: new D-09… rows for any bugs found while building and
+       testing.
+     - THIRD_PARTY.md as in step 1.
+     - No other doc rewrites.
+
+     Files
+
+     - New:
+       - assets/fonts/*.woff2 + 2 OFL files
+       - assets/js/motion.js
+       - temporary font-test.html (deleted)
+     - Edited:
+       - assets/css/base.css, journey.css, cv.css
+       - assets/js/journey.js (one event dispatch), i18n.js (og meta), main.js
+         (call LK.motion.init)
+       - index.html (span-wrapped panel titles, data-magnetic, motion.js script,
+         og meta, coin font)
+       - cv.html, 404.html, privacy.html (og meta, logo font)
+       - assets/img/favicon.svg, THIRD_PARTY.md, docs/testing.md
+     - content/*.js: no changes.
+
+     Verification
+
+     1. python3 -m http.server 8000, then headless Chrome screenshots at 360,
+        768 and 1280 px of index, cv, privacy, 404 (/nope) and font-test, in kk,
+        ru and en.
+     2. Check that document.fonts reports Inter and Inter Tight loaded.
+     3. Run in Chrome with the reduced-motion flag
+        (--force-prefers-reduced-motion):
+        - no .cursor element, no has-fx or has-reveal classes
+        - all text has opacity 1
+        - stacked road
+     4. Pause button: has-fx is removed and the reveals complete.
+     5. Pinned 1280×720: hover a card through CDP and check it isn't clipped.
+        The counter still reaches 0 → 9 / 9 and the stops (D-06) are unchanged.
+     6. Open the terminal: the cursor is hidden. lang kk swaps the text and the
+        fade runs.
+     7. Check that document.documentElement.scrollWidth === innerWidth at 360
+        and 768 px. The console has no errors.
+     8. Print preview of cv.html (PDF through headless Chrome).
+     9. File sizes before and after with ls -l. Every HTML/JS file must be under
+        1 MB and the total well under 2 MB (the fonts are expected to add about
+        150–300 KB).
+
+     For you to check by hand:
+     - the Kazakh glyphs on the test page
+     - the cursor, magnetic buttons and tilt with a real mouse, in Safari and
+       Chrome
+     - the 404 animation on the deployed host
+
+     Sizes before (deployable files)
+
+     index.html 15,793 · cv.html 10,350 · 404.html 4,394 · privacy.html 4,200 ·
+     base.css 13,100 · journey.css 19,532 · cv.css 2,345 · terminal.css 5,372 ·
+     journey.js 22,242 · render.js 12,374 · terminal.js 13,208 · contact.js
+     6,715 · i18n.js 5,597 · main.js 1,442 · favicon.svg 351 · GSAP 73,357 +
+     44,683 · content 12,482 / 18,785 / 19,226 · total 306,240 B
+
+⏺ Plan approved. Starting step 1: downloading the fonts.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Inter comes as one variable file per subset. Next I'll download the three
+  subsets of each family and the OFL licenses.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Fonts total about 133 KB. Now I'm adding the @font-face rules and display
+  tokens to base.css.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the temporary font test page, then a screenshot.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ I've stopped at the step 1 checkpoint, as planned. The fonts are downloaded
+  and wired into base.css, and the temporary test page renders every glyph you
+  asked about. I'm waiting for your OK before steps 2–9.
+
+  What I saw in headless Chrome: the screenshot
+  (/private/tmp/claude-501/s/277845984187/scratchpad/font-test.png) shows
+  ӘәҒғҚқҢңӨөҰұҮүҺһІі Ёё Щщ and «ЛИНА КАЛДАНОВА» in Inter Tight 800 and Inter
+  400, 600 and 700. All six font files report as loaded, and none of the letters
+  fall back to another font.
+
+  What I added:
+  - Six font files in assets/fonts/, from Google Fonts in the Latin, Cyrillic
+    and Cyrillic Extended subsets:
+    - Inter Tight 800 (Google version v9), about 40 KB.
+    - Inter 400–700 (version v20), about 93 KB. Google serves Inter as one file
+      per subset that covers all three weights.
+  - License files: OFL-Inter.txt and OFL-InterTight.txt, from the google/fonts
+    repository.
+  - base.css (assets/css/base.css): the font rules with font-display: swap, plus
+    new --font-display and --font-body settings. Nothing on the site uses the
+    new fonts' headings yet; that comes with the later steps.
+
+  Please check by hand: the local server is still running, so open
+  http://localhost:8765/font-test.html in Safari and Chrome. On the last line,
+  any letter that looks like a typewriter (Courier) font is missing from Inter
+  Tight.
+
+  Reply OK and I'll delete font-test.html and continue: THIRD_PARTY.md, cursor
+  follower, magnetic buttons, card tilt, reveals, classic view, 404, favicon and
+  Open Graph, and the contrast table. If any letter looks wrong, I'll switch to
+  another free (OFL) font first.
+
+❯ OK — all letters render correctly in Safari and Chrome. Delete font-test.html
+  and continue with steps 2–9.
+
+⏺ Deleting the test page and continuing.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now THIRD_PARTY.md:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Next: display typography, header polish and the coin font in base.css and the
+  HTML.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now journey.css: display fonts, the round pause button, and the new cursor,
+  tilt and reveal rules.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Now the new assets/js/motion.js:
+
+⏺ Write(assets/js/motion.js)
+  ⎿  Wrote 205 lines to assets/js/motion.js
+      1 /* motion.js — home page pointer effects and reveals (FR-09, NFR-
+        03; iteration 2, task 3).
+      2  *   Cursor follower — a lilac circle (mix-blend-mode: multiply)
+        that follows the pointer and grows over
+      3  *                     links, buttons, fields and cards. Decorati
+        ve: aria-hidden, pointer-events: none.
+      4  *                     The native cursor is never hidden.
+      5  *   Magnetic        — [data-magnetic] buttons (hero CTA, form su
+        bmit) lean up to 12 px toward the pointer.
+      6  *   Card tilt       — pure CSS under html.has-fx (journey.css).
+     … +199 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the Open Graph tags and theme-color on all four pages, plus the update in
+  i18n.js.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the path-based LK favicon (web fonts don't load inside favicons):
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Favicon looks right at 256, 32 and 16 px. Next, the classic view. Checking
+  what the remaining renderers output:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Now cv.css, plus a shared .kicker style and the 404 styles in base.css:
+⏺ Write(assets/css/cv.css)
+  ⎿  Added 55 lines, removed 17 lines
+       1 -/* cv.css — classic view (cv.html): plain, animation-free layou
+         -t plus a print stylesheet (FR-10). */                          
+       1 +/* cv.css — classic view (cv.html), FR-10. Same visual language
+         + as the journey (Inter Tight display type,                     
+       2 + * kicker labels, 1.5 px ink outlines, hard offset-shadow cards
+         +) but NO motion: no transitions, no                            
+       3 + * animation, no tilt, and motion.js is not loaded on this page
+         +. Plus a print stylesheet.                                     
+       4 + * Contrast: ink on cream ~16:1, burgundy on cream ~10:1, blue 
+         +on cream ~10.6:1, ink on white ~17:1. */                       
+       5 
+       6  .cv-intro {
+       4 -  padding: var(--space-8) 0 var(--space-4);                    
+       5 -  border-bottom: 1px solid var(--line);                        
+       7 +  padding: var(--space-8) 0 var(--space-6);                    
+       8 +  border-bottom: var(--border);                                
+       9  }
+       7 -.cv-intro h1 { color: var(--burgundy); margin-bottom: var(--spa
+         -ce-2); }                                                       
+       8 -.cv-intro__eyebrow { margin-bottom: var(--space-2); font-size: 
+         -var(--fs-small); }                                             
+       9 -.cv-intro__role { font-size: 1.125rem; font-weight: 700; color:
+         - var(--blue); }                                                
+      10 +.cv-intro__eyebrow { margin-bottom: var(--space-4); font-size: 
+         +var(--fs-small); }                                             
+      11 
+      11 -/* In-page section links */                                    
+      12 +/* Two-line display name: first name ink, surname burgundy. cla
+         +mp() keeps «КАЛДАНОВА» inside 328 px at 360 px. */             
+      13 +.cv-name {                                                     
+      14 +  margin: 0 0 var(--space-4);                                  
+      15 +  color: var(--ink);                                           
+      16 +  font-size: clamp(2.75rem, 11vw, 6.5rem);                     
+      17 +  line-height: 0.9;                                            
+      18 +  letter-spacing: -0.045em;                                    
+      19 +  text-transform: uppercase;                                   
+      20 +  overflow-wrap: normal;                                       
+      21 +}                                                              
+      22 +.cv-name__first, .cv-name__last { display: block; }            
+      23 +.cv-name__last { color: var(--burgundy); }                     
+      24 +.cv-intro__role { max-width: 38rem; font-size: 1.125rem; font-w
+         +eight: 700; color: var(--blue); line-height: 1.35; }           
+      25 +                                                               
+      26 +/* In-page section links: ink-outlined pills */                
+      27  .cv-toc {
+      28    display: flex;
+      29    flex-wrap: wrap;
+      15 -  gap: var(--space-1) var(--space-2);                          
+      16 -  margin: var(--space-4) 0;                                    
+      30 +  gap: var(--space-2);                                         
+      31 +  margin: var(--space-6) 0 var(--space-4);                     
+      32    padding: 0;
+      33    list-style: none;
+      34  }
+     ...
+      36    display: inline-flex;
+      37    align-items: center;
+      38    min-height: var(--tap);
+      24 -  padding: 0 var(--space-3);                                   
+      25 -  border: 1px solid var(--line);                               
+      39 +  padding: 0 var(--space-4);                                   
+      40 +  border: var(--border);                                       
+      41    border-radius: 999px;
+      42    background: var(--white);
+      43 +  color: var(--ink);             /* ink on white ~17:1 */      
+      44    font-size: var(--fs-small);
+      45    font-weight: 600;
+      46    text-decoration: none;
+      47  }
+      32 -.cv-toc a:hover { text-decoration: underline; }                
+      48 +.cv-toc a:hover { background: var(--ink); color: var(--cream); 
+         +}                                                              
+      49 
+      34 -.cv-section { border-bottom: 1px solid var(--line); scroll-marg
+         -in-top: 10rem; }                                               
+      50 +/* Sections: outlined chapter number above each heading, like t
+         +he journey panels (decorative, aria-hidden). */                
+      51 +.cv-section { border-bottom: var(--border); scroll-margin-top: 
+         +10rem; }                                                       
+      52  .cv-section:last-child { border-bottom: 0; }
+      36 -.cv-section h3 { margin-top: var(--space-2); }                 
+      53 +.cv-section h2 { color: var(--ink); font-size: clamp(2rem, 6vw,
+         + 3rem); margin-bottom: var(--space-6); }                       
+      54 +.cv-section h3 { margin-top: var(--space-2); color: var(--ink);
+         + }                                                             
+      55 +.cv-kicker {                                                   
+      56 +  display: block;                                              
+      57 +  margin-bottom: var(--space-2);                               
+      58 +  color: var(--lilac);                                         
+      59 +  font-family: var(--font-display);                            
+      60 +  font-size: clamp(3rem, 12vw, 5rem);                          
+      61 +  font-weight: 800;                                            
+      62 +  line-height: 0.85;                                           
+      63 +  letter-spacing: -0.05em;                                     
+      64 +}                                                              
+      65 +@supports (-webkit-text-stroke: 1px) {                         
+      66 +  .cv-kicker { color: transparent; -webkit-text-stroke: 1.5px v
+         +ar(--ink); }                                                   
+      67 +}                                                              
+      68 +.cv .grid { gap: var(--space-8) var(--space-6); } /* room for t
+         +he offset shadows */                                           
+      69 +.cv-future { max-width: 46rem; }                               
+      70 +.cv-future h3 { margin-top: 0; }                               
+      71 
+      72  @media (min-width: 768px) {
+      73    .cv-section { scroll-margin-top: 5rem; }
+     ...
+      78    @page { margin: 15mm; }
+      79 
+      80    body { background: #fff; color: #000; font-size: 11pt; line-h
+          eight: 1.45; }
+      47 -  h1, h2, h3, .cv-intro h1, .cv-intro__role, .path__when { colo
+         -r: #000; }                                                     
+      81 +  h1, h2, h3, .cv-name, .cv-name__last, .cv-intro__role, .path_
+         +_when, .kicker { color: #000; }                                
+      82 +  .cv-name { font-size: 28pt; }                                
+      83 +  .cv-section h2 { font-size: 16pt; margin-bottom: 6pt; }      
+      84 
+      85    .skip-link,
+      86    .site-header,
+     ...
+       88    .cv-toc,
+       89    .cv-print,
+       90    .cv-intro__eyebrow,
+       91 +  .cv-kicker,                                                 
+       92    .postcard,
+       93    [data-copy-email],
+       94    .copy-status,
+       95    noscript { display: none; }
+       96 
+       97    .section, .cv-intro { padding: 8pt 0; }
+       61 -  .cv-section { border-bottom: 0; }                           
+       98 +  .cv-intro, .cv-section { border-bottom: 0; }                
+       99    h2 { break-after: avoid; margin-top: 10pt; }
+       63 -  .card, .course-group, .path__step { break-inside: avoid; box
+          --shadow: none; border-color: #999; background: #fff; }        
+      100 +  .card, .course-group, .path__step { break-inside: avoid; box
+          +-shadow: none; border: 1px solid #999; background: #fff; }    
+      101 +  .cv .grid { gap: 8pt; }                                     
+      102    .grid--2, .grid--3 { grid-template-columns: 1fr 1fr; }
+      103 
+      104    .tag, .project__status { background: #fff; color: #000; bord
+           er: 1px solid #999; }
+
+⏺ Now the 404 page markup:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now a small Chrome DevTools test helper (Node 22's built-in WebSocket,
+  scratchpad only) so I can hover, emulate reduced motion and take screenshots.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ First test: the home page at 1280×720.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The hero now renders in Inter Tight and the header and buttons match the
+  reference, with the cursor tracking. Next I'll scroll into the pinned track to
+  check the reveals, card tilt clipping and the course counter. · summary
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Tilt works and isn't clipped: the card bottom is at 370 px, the panel edge at
+  606 px. But the marquee shows through the header much more than a 96 %-opaque
+  background should allow. Investigating:
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The same see-through header shows up in the original commit, so I'm logging it
+  as D-09; I'll check the other screenshots next. · summary
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ Pinned panels, reveals and the 9 / 9 counter all work. Next: reduced motion,
+  the pause button, the terminal language switch, and the 360 px and 768 px
+  layouts.
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ At 360 px the Kazakh nav now wraps onto a third header row: Inter is wider
+  than the system font it replaced. I'll tighten the phone-size nav and measure
+  it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The Russian nav still wraps at 360 px. Measuring each link:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The Russian nav was already 440 px wide before this task, so it still wraps to
+  two rows at 399 px; shortening its labels in content/ru.js is left to you.
+  Kazakh and English now fit on one row at 360 px, and I'm moving on to the
+  classic view and the 404 and privacy pages. · summary
+
+  Read 4 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ The 404 coin rests about 4 px above the broken piece. I'll lower it and
+  enlarge the scene a little, then check the cv print output.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Print output is clean. The two name lines touch at 28 pt, so I'll give them
+  line-height: 1 in print. Then the contrast calculations:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Every text pair passes, including text under the multiply cursor (lowest is
+  6.07:1). Last functional check: Tab-focusing into a chapter that hasn't
+  revealed yet.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Focus now fades the chapter to full opacity with the lilac card shadow and
+  scrolls the link into view. Next I'm checking the contrast note in base.css
+  and the Defects table. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Final regression run after the last edits, plus syntax checks and the
+  after-sizes:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Steps 2–9 are done and font-test.html is deleted. The checks I ran in headless
+  Chrome (listed below) found no console errors. I didn't run Lighthouse, the
+  W3C validator or Safari, and I haven't committed anything.
+
+  What changed
+
+  - Fonts:
+    - Inter Tight 800 and Inter 400–700 are self-hosted in assets/fonts/, with
+      the license files, and loaded with font-display: swap.
+    - All headings, the hero name, chapter numbers and the marquee now use Inter
+      Tight.
+    - THIRD_PARTY.md is filled in. The terminal keeps the system monospace font.
+  - Cursor, magnetic buttons, reveals: in the new motion.js
+    (assets/js/motion.js), home page only.
+    - Cursor: a lilac circle follows the mouse, grows over links, buttons,
+      fields and cards, and hides while the terminal is open. The normal cursor
+      stays visible.
+    - Magnetic buttons: the hero CTA and the form submit lean up to 12 px toward
+      the pointer and spring back.
+    - Reveals: chapter titles slide up out of a mask and the text fades in one
+      item after another. Tabbing into a chapter shows all of it at once.
+    - Language switch: after lang in the terminal, the new text fades in. This
+      is a quick fade after the swap, not a true two-copy cross-fade.
+    - Off switches: all of it stays off with reduced motion or with the pause
+      button on. Pause sends one new event from journey.js
+      (assets/js/journey.js).
+  - Card tilt: cards tilt and lift on hover, and the shadow turns lilac. In the
+    pinned track a tilted card ends at 370 px and the panel edge is at 606 px,
+    so nothing is cut off.
+    - Keyboard focus inside a card gives it the lilac shadow and keeps the blue
+      outline.
+    - I didn't make every card a Tab stop; that would add about 20 stops with
+      nothing to activate.
+  - Header: the language links are outlined pills, and the terminal and pause
+    buttons are round outlined buttons, as in the reference.
+  - Classic view: two-line name with the surname in burgundy, kicker line,
+    outlined numbers 02–09, outlined section pills, skills and future plan in
+    cards. Nothing moves. It prints cleanly to 7 pages with no shadows.
+  - 404: a giant "This road doesn't exist" and a broken road. The LK coin rolls
+    off the edge once (3 s, so no pause button is needed) and lands on the
+    broken piece. With reduced motion it just sits there.
+  - Favicon and Open Graph:
+    - The LK favicon is now drawn with shapes instead of a font; it's readable
+      at 16 px.
+    - og:title, og:description and theme-color are on all four pages, and
+      i18n.js (assets/js/i18n.js) switches the Open Graph text to the current
+      language.
+  - No changes to content/*.js.
+
+  Two bugs added to docs/testing.md
+
+  - D-09 (was already there before this task): the blue marquee showed through
+    the header as a grey strip, because the header background was 4 %
+    transparent. The header is now solid cream.
+  - D-10: Inter is wider than the old font, so the Kazakh nav wrapped onto a
+    second row at 360 px. Kazakh and English now fit on one row. Russian still
+    wraps at 360 px; it did before this task too. Fixing it would need shorter
+    labels in content/ru.js, so that's your call.
+
+  Contrast (all pass)
+
+  ┌───────────────────────────────────────────┬────────────────────┐
+  │             Text / background             │       Ratio        │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ ink on cream                              │ 15.87              │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ ink on white                              │ 17.05              │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ ink on tag tint                           │ 14.27              │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ muted on cream / white                    │ 8.82 / 9.48        │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ blue on cream / white                     │ 10.36 / 11.14      │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ burgundy on cream / white                 │ 9.35 / 10.04       │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ dark burgundy on cream                    │ 11.91              │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ cream on burgundy / dark burgundy         │ 9.35 / 11.91       │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ cream on blue                             │ 10.36              │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ cream on ink                              │ 15.87              │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ error on cream / white / error tint       │ 7.30 / 7.84 / 7.11 │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ success on white                          │ 7.74               │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ lilac on blue (terminal)                  │ 5.09               │
+  ├───────────────────────────────────────────┼────────────────────┤
+  │ any of these pairs under the lilac cursor │ 6.07 or higher     │
+  └───────────────────────────────────────────┴────────────────────┘
+
+  Lilac against cream is only 2.04:1. That's fine because lilac is only used for
+  shadows and the cursor, never for text or the focus outline; the focus
+  outline is blue at 10.36:1.
+
+  File sizes
+
+  - Total: 306,164 → 472,187 bytes. The fonts are about 133 KB of that.
+  - Largest HTML/JS files: gsap.min.js 73 KB, journey.js 22 KB (both well under
+    1 MB).
+  - Changed files, before → after (bytes):
+    - base.css 13,100 → 18,567
+    - journey.css 19,532 → 22,438
+    - cv.css 2,345 → 4,023
+    - index.html 15,793 → 16,660
+    - cv.html 10,350 → 11,669
+    - 404.html 4,394 → 5,981
+    - privacy.html 4,200 → 4,730
+    - i18n.js 5,597 → 6,072
+    - journey.js 22,242 → 22,357
+    - main.js 1,442 → 1,540
+    - motion.js new, 8,809
+
+  Requirements covered: FR-09 / AC-05, FR-10 / AC-04, FR-12 / AC-14, NFR-03,
+  FR-02 / AC-02, AC-12.
+
+  What I checked (headless Chrome, kk/ru/en)
+
+  - No sideways page scroll at 360, 768 and 1280 px.
+  - Pinned track still works and the counter reaches 9 / 9.
+  - Reduced motion: nothing hidden, no effects, stacked chapters.
+  - Pause turns off the effects and shows all text; play turns them back on.
+  - Cursor is hidden while the terminal is open.
+  - lang kk updates the title and Open Graph text.
+
+  Please check by hand
+
+  1. With a real mouse in Safari and Chrome: the cursor, the magnetic CTA and
+     submit button, and card tilt in the pinned track.
+  2. On a phone, there should be no cursor circle. Headless Chrome reports a
+     mouse even at phone sizes, so I couldn't test this.
+  3. The 404 coin animation on InfinityFree. Locally, Python's server doesn't
+     use 404.html, so I opened that page directly.
+  4. Lighthouse and the W3C validator.
+  5. After you know the domain, add og:image and og:url. There's a TODO(Lina)
+     comment in each page. Until then, link previews read the English text in
+     the HTML, because crawlers don't run JavaScript.
+
+  The test server is still running at http://localhost:8765.
+
+  Suggested commit message:
+  feat(ui): Editorial Motion finish — fonts, cursor, magnetic buttons, tilt,
+  reveals, classic view, 404 (FR-09, FR-10, FR-12, NFR-03)
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
