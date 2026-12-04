@@ -384,7 +384,7 @@ main:focus { outline: none; }
   font-size: var(--fs-small);
   font-weight: 700;
 }
-.project__context { color: var(--muted); font-size: var(--fs-small); }
+.project__context { color: var(--muted); font-size: var(--fs-base); } /* a sentence, so body size (R-09, AC-12) */
 .project__note { color: var(--muted); font-style: italic; }
 
 /* Courses */
