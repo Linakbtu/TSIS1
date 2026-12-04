@@ -1,4 +1,4 @@
-# Force HTTPS (enable only after SSL is installed)
+# Force HTTPS (301). Active since SSL was installed; second layer behind the .app HSTS preload (TC-17)
 RewriteEngine On
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteCond %{HTTPS} off
